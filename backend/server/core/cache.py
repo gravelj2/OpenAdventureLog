@@ -74,7 +74,7 @@ def cached_provider(prefix: str, key_fn: Callable[..., tuple], timeout: Optional
     a provider error is retried on the next request. ``key_fn`` receives the call's
     arguments and returns the key parts; it must not include API keys or user ids, so
     the cached data is the same for everyone. Never use this for user-scoped
-    integrations (Immich, Strava).
+    integrations (Immich, Wanderer, Endurain).
     """
     import functools
 

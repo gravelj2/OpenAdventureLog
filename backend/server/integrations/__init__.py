@@ -1,1 +1,1 @@
-"""External services a user connects: Immich, Strava, Wanderer and Endurain."""
+"""External services a user connects: Immich, Wanderer and Endurain."""
