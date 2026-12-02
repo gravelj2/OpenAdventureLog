@@ -1,7 +1,7 @@
 from django.contrib import admin
 from allauth.account.decorators import secure_admin_login
 
-from integrations.models import EndurainIntegration, ImmichIntegration, StravaToken, WandererIntegration
+from integrations.models import EndurainIntegration, ImmichIntegration, WandererIntegration
 
 admin.site.login = secure_admin_login(admin.site.login)
 
@@ -38,33 +38,6 @@ class ImmichIntegrationAdmin(admin.ModelAdmin):
         (
             'Credentials',
             {'classes': ('collapse',), 'fields': ('api_key',)},
-        ),
-    )
-
-
-@admin.register(StravaToken)
-class StravaTokenAdmin(admin.ModelAdmin):
-    list_display = (
-        'user',
-        'athlete_id',
-        'expires_at',
-        'scope',
-        'updated_at',
-    )
-    list_filter = ('scope',)
-    search_fields = ('user__username', 'athlete_id')
-    autocomplete_fields = ('user',)
-    readonly_fields = ('updated_at',)
-
-    fieldsets = (
-        (None, {'fields': ('user', 'athlete_id', 'scope', 'expires_at', 'updated_at')}),
-        (
-            'OAuth tokens',
-            {
-                'classes': ('collapse',),
-                'fields': ('access_token', 'refresh_token'),
-                'description': 'OAuth tokens are stored for Strava sync.',
-            },
         ),
     )
 
