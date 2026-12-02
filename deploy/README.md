@@ -1,0 +1,143 @@
+# Deploying OpenAdventureLog
+
+This is the runbook for the fork's own server. Everything happens on the server, as your normal
+user, in the checkout folder (`/opt/openadventurelog` below). Nothing deploys automatically: you
+run `deploy/deploy.sh` when you want a new version live.
+
+| Script | When |
+| --- | --- |
+| `deploy/deploy.sh` | First install, and every update after it |
+| `deploy/rollback.sh <commit>` | Undo a release that did **not** change the database (seconds) |
+| `deploy/restore.sh backups/<folder>` | Undo a release that **did** change the database |
+
+## How it fits together
+
+```
+/opt/openadventurelog/                  a clone of this repo, always matching GitHub's main
+├── docker-compose.yml                  from the repo (upstream's file, unchanged)
+├── docker-compose.override.yml         server only, gitignored: build from source, names, tsdproxy labels
+├── .env                                server only, gitignored, chmod 600: passwords and SITE_URL
+├── backups/                            server only, gitignored: one folder per deploy + deploy-history.log
+└── deploy/                             these scripts
+```
+
+- **Why an override file.** `docker compose` loads `docker-compose.override.yml` on top of
+  `docker-compose.yml` by itself whenever no `-f` flag is given. That lets the repo keep upstream's
+  compose file untouched (easy merges) while the server builds the fork instead of pulling
+  upstream's published image. It also renames the containers to `openadventurelog` and
+  `openadventurelog-db`, so they cannot clash with another AdventureLog on the same host.
+- **Do not use `scripts/deploy.sh` or `scripts/restore.sh`.** Those upstream scripts pass `-f`,
+  which skips the override and would start upstream's image. Plain `docker compose ...` commands
+  in this folder are fine.
+- **Images.** Each build is tagged `openadventurelog:<commit>` (first 12 characters) as well as
+  `openadventurelog:current`, which is what the app container runs. The newest five are kept, which
+  is what makes `rollback.sh` instant.
+- **Migrations** run automatically when the app container starts.
+
+## First install
+
+1. Install the tools (once):
+
+   ```bash
+   sudo pacman -S --needed git curl jq openssl docker docker-compose docker-buildx
+   ```
+
+   (`docker-buildx` is optional; without it the build falls back to Docker's slower classic
+   builder, which works but prints much more output.)
+
+   Your user must be in the `docker` group (`groups` lists it). If it is not:
+   `sudo usermod -aG docker $USER`, then log out and back in.
+
+2. Clone into the empty folder:
+
+   ```bash
+   git clone https://github.com/gravelj2/OpenAdventureLog.git /opt/openadventurelog
+   ```
+
+3. Run the deploy script:
+
+   ```bash
+   /opt/openadventurelog/deploy/deploy.sh
+   ```
+
+   On the first run it asks three questions and writes `.env`:
+   - **Site URL:** `https://openadventurelog.<your-tailnet>.ts.net`. It must match the address
+     you open in the browser exactly, because login cookies and CSRF checks are tied to it.
+   - **Host port:** defaults to `8016`, so it does not collide with another app already on `8015`.
+   - **Admin email.**
+
+   The database password is generated. Registration is turned off (invite-only); create accounts
+   from the admin page. The first build takes a while. At the end the script prints the admin login,
+   which is shown only once; save it in your password manager.
+
+4. Open the site URL and log in. tsdproxy picks the container up from its labels; the first
+   request can take a few seconds while it gets a certificate.
+
+## Every deploy
+
+```bash
+/opt/openadventurelog/deploy/deploy.sh
+```
+
+What it does, in order, stopping at the first problem:
+
+1. Refuses if the checkout is not on `main` or has local edits.
+2. Fetches `main` and lists the new commits. If any database migrations are included it says so,
+   because those can only be undone with a backup restore.
+3. Checks GitHub CI for the new commit through GitHub's public API (no token). It refuses if any
+   check failed or is still running. Docs-only commits can have no CI results; then check the
+   Actions tab yourself and re-run with `--skip-ci`.
+4. Asks you to confirm.
+5. Backs up to `backups/<date>-<time>-<commit running before>/`: `.env`, `database.sql` and
+   `media.tar.gz`.
+6. Fast-forwards the checkout and builds the image. If the build fails, the checkout goes back
+   and the running app is never touched.
+7. Restarts and waits up to 5 minutes for the health check. On failure it prints the app logs and
+   the command that undoes the deploy.
+8. Appends a line to `backups/deploy-history.log` and prints how to undo this deploy.
+
+Options: `--rebuild` rebuilds and restarts with no new commits (for example after changing `.env`
+or the override). `--skip-ci` skips step 3.
+
+## Undoing a deploy
+
+The summary at the end of each deploy prints the right command. Older entries are in
+`backups/deploy-history.log`.
+
+**No migration in between:** `deploy/rollback.sh <previous commit>`. It switches the container
+back to the image kept for that commit. It refuses if migrations changed in between.
+
+**The release changed the database:** `deploy/restore.sh backups/<folder>`. It sets the code back to
+the commit the backup was taken on, recreates the database from the dump and starts the app. Add
+`--with-media` to also replace uploaded files (rarely needed; deploys do not change them). Anything
+written to the site after the backup is lost.
+
+After either one, the next `deploy.sh` offers the same commits again, so fix or revert them on GitHub
+first.
+
+## Everyday commands
+
+Run these in `/opt/openadventurelog`:
+
+```bash
+docker compose ps                     # status and health
+docker compose logs -f app            # follow the app logs
+docker compose restart app            # restart without rebuilding
+tail backups/deploy-history.log       # what was deployed when
+docker image ls openadventurelog      # kept images
+docker builder prune                  # reclaim build cache if the disk fills up
+```
+
+`backups/` grows by one folder per deploy. Delete old folders when you no longer need them; they
+are not a replacement for the off-server backups (restic to the NAS).
+
+## Troubleshooting
+
+- **Login fails or "CSRF verification failed".** `SITE_URL` in `.env` must match the browser
+  address exactly (scheme and host, no trailing slash). Fix it, then run `deploy/deploy.sh --rebuild`.
+- **tsdproxy does not serve the site.** Check its logs. The override labels point it at port 80
+  inside the container. If tsdproxy reaches containers through published host ports instead, set
+  `tsdproxy.container_port` in `docker-compose.override.yml` to your `HOST_PORT`, then run
+  `docker compose up -d`.
+- **"Cannot talk to Docker".** Start it with `sudo systemctl enable --now docker`, or add your user
+  to the `docker` group.

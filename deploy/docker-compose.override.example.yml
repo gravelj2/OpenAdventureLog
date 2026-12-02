@@ -1,0 +1,31 @@
+# Server-only settings for OpenAdventureLog. deploy/deploy.sh copies this to
+# docker-compose.override.yml (gitignored) on the first run; edit the copy, not this file.
+#
+# Docker Compose loads docker-compose.override.yml automatically on top of docker-compose.yml
+# whenever no -f flag is given, so every plain `docker compose ...` in this folder uses it.
+# Do not use the upstream scripts/deploy.sh or scripts/restore.sh: they pass -f, which skips
+# this file and would run upstream's published image instead of this fork.
+
+# A fixed project name keeps container, volume and network names predictable
+# (volumes: openadventurelog_postgres_data, openadventurelog_adventurelog_media).
+name: openadventurelog
+
+services:
+  app:
+    # Build the fork from this checkout instead of pulling upstream's ghcr.io image.
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: aio
+    # deploy.sh also tags each build as openadventurelog:<commit> for rollback.
+    image: openadventurelog:current
+    # Distinct from upstream's "adventurelog" so both can run on one host.
+    container_name: openadventurelog
+    labels:
+      tsdproxy.enable: "true"
+      tsdproxy.name: "openadventurelog"
+      # The app listens on port 80 inside the container (HOST_PORT in .env is the host side).
+      tsdproxy.container_port: "80"
+
+  db:
+    container_name: openadventurelog-db

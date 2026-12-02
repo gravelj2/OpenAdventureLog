@@ -4,6 +4,10 @@
 .pnpm-store/
 .env
 
+# fork: server-only deploy files (see deploy/README.md)
+docker-compose.override.yml
+backups/
+
 # Cursor IDE configuration
 .cursor/
 .cursorrules
