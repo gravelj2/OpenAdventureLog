@@ -15,7 +15,6 @@
 	import LightbubOnIcon from '~icons/mdi/lightbulb-on';
 
 	import { addToast } from '#lib/toasts.js';
-	import StravaGpxList from './transportation/StravaGpxList.svelte';
 
 	interface Props {
 		// Props
@@ -251,9 +250,6 @@
 						{$t('adventures.upload')}
 					</button>
 				</div>
-				{#if contentType === 'transportation'}
-					<StravaGpxList {start_date} {end_date} {user} />
-				{/if}
 				{#if attachmentError}
 					<div class="alert alert-error mt-2 py-2">
 						<span class="text-sm">{attachmentError}</span>

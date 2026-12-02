@@ -5,7 +5,6 @@
 	import LoadingIcon from '~icons/mdi/loading';
 
 	interface Props {
-		stravaEnabled?: boolean;
 		endurainEnabled?: boolean;
 		/** A file is being read. */
 		busy?: boolean;
@@ -14,14 +13,7 @@
 		onManual: () => void;
 	}
 
-	let {
-		stravaEnabled = false,
-		endurainEnabled = false,
-		busy = false,
-		onFile,
-		onProvider,
-		onManual
-	}: Props = $props();
+	let { endurainEnabled = false, busy = false, onFile, onProvider, onManual }: Props = $props();
 
 	/** What the server reads. Keep in step with `SUPPORTED_EXTENSIONS` in the backend. */
 	const ACCEPT = '.gpx,.fit,.tcx,.kml,.kmz';
@@ -77,14 +69,9 @@
 		/>
 	</label>
 
-	{#if stravaEnabled || endurainEnabled}
+	{#if endurainEnabled}
 		<div class="divider my-2 text-xs text-base-content/60">{$t('activities.or_import_from')}</div>
 		<div class="flex flex-wrap justify-center gap-2">
-			{#if stravaEnabled}
-				<button type="button" class="btn btn-outline btn-sm" onclick={() => onProvider('strava')}>
-					Strava
-				</button>
-			{/if}
 			{#if endurainEnabled}
 				<button type="button" class="btn btn-outline btn-sm" onclick={() => onProvider('endurain')}>
 					Endurain

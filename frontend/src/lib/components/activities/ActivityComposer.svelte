@@ -67,7 +67,6 @@
 	type Step = 'source' | 'import' | 'review';
 	let step = $state<Step>(untrack(() => (activity ? 'review' : 'source')));
 	let provider = $state<'strava' | 'endurain'>('strava');
-	let stravaEnabled = $state(false);
 	let endurainEnabled = $state(false);
 
 	let draft = $state(
@@ -205,11 +204,9 @@
 			const response = await fetch('/api/integrations');
 			if (response.ok) {
 				const integrations = await response.json();
-				stravaEnabled = Boolean(integrations.strava?.user);
 				endurainEnabled = Boolean(integrations.endurain?.exists);
 			}
 		} catch {
-			stravaEnabled = false;
 			endurainEnabled = false;
 		}
 	});
@@ -218,7 +215,6 @@
 <div class="space-y-4">
 	{#if step === 'source'}
 		<ActivitySourcePicker
-			{stravaEnabled}
 			{endurainEnabled}
 			busy={reading}
 			onFile={chooseFile}

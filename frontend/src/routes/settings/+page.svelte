@@ -47,8 +47,6 @@
 	let public_url: string = $derived(data.props.publicUrl);
 	let immichIntegration = $state<ImmichIntegration | null>(null);
 	let googleMapsEnabled = $state(false);
-	let stravaGlobalEnabled = $state(false);
-	let stravaUserEnabled = $state(false);
 	let wandererEnabled = $state(false);
 	let wandererIntegration: WandererIntegration | null = $state(null);
 	let endurainEnabled = $state(false);
@@ -93,8 +91,6 @@
 		const nextEmails = data.props.emails;
 		const nextImmich = data.props.immichIntegration;
 		const nextGoogleMaps = data.props.googleMapsEnabled;
-		const nextStravaGlobal = data.props.stravaGlobalEnabled;
-		const nextStravaUser = data.props.stravaUserEnabled;
 		const nextWandererEnabled = data.props.wandererEnabled;
 		const nextWanderer = data.props.wandererIntegration;
 		const nextEndurainEnabled = data.props.endurainEnabled;
@@ -112,8 +108,6 @@
 			}
 			immichIntegration = nextImmich;
 			googleMapsEnabled = nextGoogleMaps;
-			stravaGlobalEnabled = nextStravaGlobal;
-			stravaUserEnabled = nextStravaUser;
 			wandererEnabled = nextWandererEnabled;
 			wandererIntegration = nextWanderer;
 			endurainEnabled = nextEndurainEnabled;
@@ -635,8 +629,6 @@
 						{user}
 						bind:immichIntegration
 						bind:googleMapsEnabled
-						bind:stravaGlobalEnabled
-						bind:stravaUserEnabled
 						bind:wandererEnabled
 						bind:wandererIntegration
 						bind:endurainEnabled

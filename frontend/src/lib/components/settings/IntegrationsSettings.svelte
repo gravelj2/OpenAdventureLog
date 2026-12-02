@@ -10,7 +10,6 @@
 	} from '#lib/types.js';
 	import ImmichLogo from '#lib/assets/immich.svg';
 	import GoogleMapsLogo from '#lib/assets/google_maps.svg';
-	import StravaLogo from '#lib/assets/strava.svg';
 	import WandererLogoSrc from '#lib/assets/wanderer.svg';
 	import EndurainLogo from '#lib/assets/endurain.png';
 	import { BUILTIN_INTEGRATIONS } from './integrationCatalog';
@@ -26,8 +25,6 @@
 		user: User;
 		immichIntegration?: ImmichIntegration | null;
 		googleMapsEnabled?: boolean;
-		stravaGlobalEnabled?: boolean;
-		stravaUserEnabled?: boolean;
 		wandererEnabled?: boolean;
 		wandererIntegration?: WandererIntegration | null;
 		endurainEnabled?: boolean;
@@ -38,8 +35,6 @@
 		user,
 		immichIntegration = $bindable(null),
 		googleMapsEnabled = $bindable(false),
-		stravaGlobalEnabled = $bindable(false),
-		stravaUserEnabled = $bindable(false),
 		wandererEnabled = $bindable(false),
 		wandererIntegration = $bindable(null),
 		endurainEnabled = $bindable(false),
@@ -157,32 +152,6 @@
 			immichIntegration = null;
 		} else {
 			addToast('error', $t('immich.immich_error'));
-		}
-	}
-
-	async function stravaAuthorizeRedirect() {
-		const res = await fetch('/api/integrations/strava/authorize/', {
-			method: 'GET',
-			headers: { 'Content-Type': 'application/json' }
-		});
-		if (res.ok) {
-			const data = await res.json();
-			window.location.href = data.auth_url;
-		} else {
-			addToast('error', $t('strava.authorization_error'));
-		}
-	}
-
-	async function stravaDisconnect() {
-		const res = await fetch('/api/integrations/strava/', {
-			method: 'DELETE',
-			headers: { 'Content-Type': 'application/json' }
-		});
-		if (res.ok) {
-			addToast('success', $t('strava.disconnected'));
-			stravaUserEnabled = false;
-		} else {
-			addToast('error', $t('strava.disconnect_error'));
 		}
 	}
 
@@ -769,64 +738,6 @@
 					</div>
 				{/if}
 			</div>
-
-			<!-- Strava (personal, when instance-enabled) -->
-			{#if stravaGlobalEnabled}
-				<div class="rounded-xl border border-base-300 bg-base-200/60 p-5">
-					<div class="flex items-start gap-4">
-						<img
-							src={StravaLogo}
-							alt="Strava"
-							class="w-10 h-10 shrink-0 rounded-lg object-contain bg-base-100 p-1.5"
-						/>
-						<div class="min-w-0 flex-1">
-							<div class="flex items-start justify-between gap-3">
-								<h3 class="text-lg font-semibold">Strava</h3>
-								{#if stravaUserEnabled}
-									<span class="badge badge-success badge-sm shrink-0"
-										>{$t('settings.connected')}</span
-									>
-								{:else}
-									<span class="badge badge-error badge-outline badge-sm shrink-0">
-										{$t('settings.disconnected')}
-									</span>
-								{/if}
-							</div>
-							<p class="text-sm text-base-content/80 mt-1">
-								{$t('strava.strava_integration_desc')}
-							</p>
-							<a
-								class="inline-block text-sm link link-primary mt-1"
-								href="https://adventurelog.app/docs/configuration/strava_integration.html"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{$t('settings.integrations_hub.learn_more')}
-							</a>
-						</div>
-					</div>
-
-					<div class="mt-4">
-						{#if !stravaUserEnabled}
-							<button
-								type="button"
-								class="btn btn-primary w-full sm:w-auto"
-								onclick={stravaAuthorizeRedirect}
-							>
-								{$t('settings.integrations_hub.connect')}
-							</button>
-						{:else}
-							<button
-								type="button"
-								class="btn btn-sm btn-error btn-outline"
-								onclick={stravaDisconnect}
-							>
-								{$t('settings.integrations_hub.disconnect')}
-							</button>
-						{/if}
-					</div>
-				</div>
-			{/if}
 		</div>
 	</section>
 
@@ -900,49 +811,6 @@
 					{/if}
 				</div>
 			</div>
-
-			<!-- Strava (instance, when not globally enabled) -->
-			{#if !stravaGlobalEnabled}
-				<div class="rounded-xl border border-base-300 bg-base-200/60 p-5">
-					<div class="flex items-start gap-4">
-						<img
-							src={StravaLogo}
-							alt="Strava"
-							class="w-10 h-10 shrink-0 rounded-lg object-contain bg-base-100 p-1.5"
-						/>
-						<div class="min-w-0 flex-1">
-							<div class="flex items-start justify-between gap-3">
-								<h3 class="text-lg font-semibold">Strava</h3>
-								<span class="badge badge-warning badge-sm shrink-0">{$t('settings.disabled')}</span>
-							</div>
-							<p class="text-sm text-base-content/80 mt-1">
-								{$t('strava.strava_integration_desc')}
-							</p>
-						</div>
-					</div>
-
-					<div class="mt-4 space-y-2">
-						<p class="text-sm text-base-content/80">{$t('strava.not_enabled')}</p>
-						{#if user.is_staff}
-							<p class="text-sm text-base-content/80">
-								{$t('immich.need_help')}
-								<a
-									class="link link-primary"
-									href="https://adventurelog.app/docs/configuration/strava_integration.html"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{$t('navbar.documentation')}
-								</a>
-							</p>
-						{:else}
-							<p class="text-sm text-base-content/80">
-								{$t('google_maps.google_maps_integration_desc_no_staff')}
-							</p>
-						{/if}
-					</div>
-				</div>
-			{/if}
 		</div>
 	</section>
 
