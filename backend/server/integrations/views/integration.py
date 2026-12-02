@@ -3,7 +3,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from integrations.models import EndurainIntegration, ImmichIntegration, StravaToken, WandererIntegration
+from integrations.models import EndurainIntegration, ImmichIntegration, WandererIntegration
 from integrations.serializers import IntegrationStatusSerializer
 
 
@@ -32,10 +32,6 @@ class IntegrationStatusView(APIView):
                 'web_url': immich_web_url(immich.server_url) if immich else None,
             },
             'google_maps': settings.GOOGLE_MAPS_API_KEY != '',
-            'strava': {
-                'global': settings.STRAVA_CLIENT_ID != '' and settings.STRAVA_CLIENT_SECRET != '',
-                'user': StravaToken.objects.filter(user=request.user).exists(),
-            },
             'wanderer': {'exists': WandererIntegration.objects.filter(user=request.user).exists()},
             'endurain': {'exists': EndurainIntegration.objects.filter(user=request.user).exists()},
         })

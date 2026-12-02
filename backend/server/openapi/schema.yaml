@@ -61,7 +61,7 @@ info:
     | 409 | It conflicts with the current state, e.g. it already exists (`conflict`). |
     | 413 | The upload would exceed your media storage (`media_quota_exceeded`). |
     | 429 | Too many requests (`throttled`). Servers can turn on rate limits. |
-    | 502 / 503 / 504 | An outside service (a map provider, Immich, Strava…) failed, is not set up, or timed out. |
+    | 502 / 503 / 504 | An outside service (a map provider, Immich, Endurain…) failed, is not set up, or timed out. |
 
     ## Lists and pagination
 
@@ -6455,7 +6455,7 @@ paths:
               schema:
                 type: object
                 description: An activity normalized from Endurain, in the same units
-                  as Strava activities, with `export_gpx`.
+                  as other imported activities, with `export_gpx`.
           description: ''
         '401':
           content:
@@ -6959,261 +6959,6 @@ paths:
           description: Nothing found, or not connected.
         '503':
           description: Your Immich server is unreachable (`immich.server_down`).
-  /api/integrations/strava/:
-    delete:
-      operationId: integrations_strava_destroy
-      summary: Disconnect Strava
-      tags:
-      - Integrations
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '204':
-          description: Disconnected.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          description: You have not connected Strava (`strava.not_authorized`).
-  /api/integrations/strava/activities/:
-    get:
-      operationId: strava_activities
-      description: |-
-        Newest first, a page at a time, optionally between two dates. Strava's own paging:
-        there is no total count.
-      summary: List your Strava activities
-      parameters:
-      - in: query
-        name: end_date
-        schema:
-          type: string
-          minLength: 1
-        description: ISO 8601 date or date-time; activities before it.
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-      - in: query
-        name: per_page
-        schema:
-          type: integer
-          maximum: 200
-          minimum: 1
-          default: 30
-      - in: query
-        name: start_date
-        schema:
-          type: string
-          minLength: 1
-        description: ISO 8601 date or date-time; activities after it.
-      tags:
-      - Integrations
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StravaActivityList'
-          description: ''
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-          description: The request was not valid. `fields` lists the problems for
-            each input.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '404':
-          description: You have not connected Strava (`strava.not_authorized`).
-        '502':
-          description: Strava failed (`strava.fetch_failed`, `strava.connection_failed`).
-  /api/integrations/strava/activities/{activity_id}/:
-    get:
-      operationId: strava_activity
-      summary: Get a Strava activity
-      parameters:
-      - in: path
-        name: activity_id
-        schema:
-          type: string
-        description: The Strava activity id.
-        required: true
-      tags:
-      - Integrations
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 'An activity normalized from Strava: distances in meters,
-                  times in seconds, speeds in m/s, plus `export_gpx`, `timezone` (IANA)
-                  and convenience units (`distance_km`, `average_speed_kmh`, ...).'
-          description: ''
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          description: You have not connected Strava (`strava.not_authorized`).
-        '502':
-          description: Strava failed (`strava.fetch_failed`, `strava.connection_failed`).
-  /api/integrations/strava/activities/{activity_id}/gpx/:
-    get:
-      operationId: strava_activity_gpx
-      description: |-
-        Builds the track from Strava's streams (position, altitude, time, heart rate, cadence), so
-        it can be imported without downloading the file from Strava first.
-      summary: Get a Strava activity as GPX
-      parameters:
-      - in: path
-        name: activity_id
-        schema:
-          type: string
-        description: The Strava activity id.
-        required: true
-      tags:
-      - Integrations
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/gpx+xml:
-              schema:
-                type: string
-                format: binary
-          description: The recorded track as GPX.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          description: Not connected (`strava.not_authorized`), or the activity has
-            no GPS data (`strava.gpx_unavailable`).
-        '502':
-          description: Strava failed (`strava.fetch_failed`, `strava.connection_failed`).
-  /api/integrations/strava/authorize/:
-    get:
-      operationId: strava_authorize
-      description: |-
-        Returns the Strava page where you approve access. Strava then sends the browser to
-        `callback/`, which finishes the connection.
-      summary: Start connecting Strava
-      tags:
-      - Integrations
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StravaAuthorize'
-          description: ''
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-  /api/integrations/strava/callback/:
-    get:
-      operationId: strava_callback
-      description: Strava sends the browser here after you approve access. Not called
-        by API clients.
-      summary: Finish connecting Strava
-      parameters:
-      - in: query
-        name: code
-        schema:
-          type: string
-        description: From Strava.
-        required: true
-      - in: query
-        name: state
-        schema:
-          type: string
-        description: From `authorize/`, passed back by Strava.
-        required: true
-      tags:
-      - Integrations
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '302':
-          description: Connected; redirects to the settings page of the app.
-        '400':
-          description: Missing code, or the approval expired or started elsewhere
-            (`strava.invalid_state`).
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '502':
-          description: Strava failed (`strava.fetch_failed`, `strava.connection_failed`).
   /api/integrations/wanderer/:
     get:
       operationId: integrations_wanderer_retrieve
@@ -15730,11 +15475,6 @@ components:
         google_maps:
           type: boolean
           description: Whether the server has a Google Maps key.
-        strava:
-          type: object
-          additionalProperties: {}
-          description: '`{global, user}`: the server can use Strava; you connected
-            it.'
         wanderer:
           type: object
           additionalProperties: {}
@@ -15747,7 +15487,6 @@ components:
       - endurain
       - google_maps
       - immich
-      - strava
       - wanderer
     InviteCreateRequest:
       type: object
@@ -19800,35 +19539,6 @@ components:
         * `Squash` - Squash
         * `Racquetball` - Racquetball
         * `VirtualRow` - Virtual Rowing
-    StravaActivityList:
-      type: object
-      properties:
-        activities:
-          type: array
-          items:
-            type: object
-            additionalProperties: {}
-        count:
-          type: integer
-          description: Activities on this page.
-        page:
-          type: integer
-        per_page:
-          type: integer
-      required:
-      - activities
-      - count
-      - page
-      - per_page
-    StravaAuthorize:
-      type: object
-      properties:
-        auth_url:
-          type: string
-          format: uri
-          description: Send the browser here to approve access on Strava's site.
-      required:
-      - auth_url
     Subscription:
       type: object
       properties:
@@ -21973,7 +21683,7 @@ tags:
 - name: World travel
   description: Countries, regions and cities, and which of them you have visited.
 - name: Integrations
-  description: Immich, Strava, Wanderer and Endurain.
+  description: Immich, Wanderer and Endurain.
 - name: Billing
   description: Subscriptions on hosted (cloud) servers.
 - name: Server

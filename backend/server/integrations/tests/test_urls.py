@@ -3,7 +3,7 @@ import uuid
 from django.test import SimpleTestCase
 from django.urls import resolve
 
-from integrations.views import EndurainViewSet, ImmichViewSet, IntegrationStatusView, StravaViewSet, WandererViewSet
+from integrations.views import EndurainViewSet, ImmichViewSet, IntegrationStatusView, WandererViewSet
 
 PREFIX = '/api/integrations'
 
@@ -30,7 +30,5 @@ class IntegrationRoutingTests(SimpleTestCase):
 
     def test_overview_and_other_integrations(self):
         self.assertIs(resolve(f'{PREFIX}/').func.view_class, IntegrationStatusView)
-        self.assertEqual(self.view_for(f'{PREFIX}/strava/authorize/'), (StravaViewSet, {'get': 'authorize'}))
-        self.assertEqual(self.view_for(f'{PREFIX}/strava/')[0], StravaViewSet)
         self.assertEqual(self.view_for(f'{PREFIX}/wanderer/')[0], WandererViewSet)
         self.assertEqual(self.view_for(f'{PREFIX}/endurain/')[0], EndurainViewSet)

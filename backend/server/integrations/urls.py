@@ -3,11 +3,10 @@
 from django.urls import include, path
 
 from core.routers import SingletonRouter
-from integrations.views import EndurainViewSet, ImmichViewSet, IntegrationStatusView, StravaViewSet, WandererViewSet
+from integrations.views import EndurainViewSet, ImmichViewSet, IntegrationStatusView, WandererViewSet
 
 router = SingletonRouter()
 router.register(r'immich', ImmichViewSet, basename='immich')
-router.register(r'strava', StravaViewSet, basename='strava')
 router.register(r'wanderer', WandererViewSet, basename='wanderer')
 router.register(r'endurain', EndurainViewSet, basename='endurain')
 

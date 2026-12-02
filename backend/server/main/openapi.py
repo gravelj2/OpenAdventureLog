@@ -62,7 +62,7 @@ context next to them, for example the storage numbers on `413 media_quota_exceed
 | 409 | It conflicts with the current state, e.g. it already exists (`conflict`). |
 | 413 | The upload would exceed your media storage (`media_quota_exceeded`). |
 | 429 | Too many requests (`throttled`). Servers can turn on rate limits. |
-| 502 / 503 / 504 | An outside service (a map provider, Immich, Strava…) failed, is not set up, or timed out. |
+| 502 / 503 / 504 | An outside service (a map provider, Immich, Endurain…) failed, is not set up, or timed out. |
 
 ## Lists and pagination
 
@@ -124,7 +124,7 @@ TAGS = [
     {'name': 'Backup', 'description': 'Export and restore your whole account.'},
     {'name': 'Jobs', 'description': 'Exports, imports and PDFs that run in the background: poll them and download the result.'},
     {'name': 'World travel', 'description': 'Countries, regions and cities, and which of them you have visited.'},
-    {'name': 'Integrations', 'description': 'Immich, Strava, Wanderer and Endurain.'},
+    {'name': 'Integrations', 'description': 'Immich, Wanderer and Endurain.'},
     {'name': 'Billing', 'description': 'Subscriptions on hosted (cloud) servers.'},
     {'name': 'Server', 'description': 'Information about this server.'},
 ]

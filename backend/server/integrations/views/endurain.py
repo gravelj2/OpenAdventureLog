@@ -49,7 +49,7 @@ class EndurainActivitiesQuerySerializer(serializers.Serializer):
 
 ENDURAIN_ACTIVITY = {
     'type': 'object',
-    'description': 'An activity normalized from Endurain, in the same units as Strava activities, with `export_gpx`.',
+    'description': 'An activity normalized from Endurain, in the same units as other imported activities, with `export_gpx`.',
 }
 ACTIVITY_ID = OpenApiParameter('activity_id', int, OpenApiParameter.PATH, description='The Endurain activity id.')
 _NOT_CONNECTED = OpenApiResponse(description='You have not connected Endurain (`endurain.not_authorized`).')
