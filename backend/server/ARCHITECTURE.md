@@ -12,7 +12,7 @@ dependencies point, and how to find your way from a URL to the code and its test
 | `jobs`             | Background work: the `BackgroundJob` a user can follow, the `job_task`/`start_job` helpers, the scheduled maintenance, and the admin and API for both. It does not know any other app; they queue jobs through it. See [Background jobs](API.md#background-jobs).                                           |
 | `adventures`       | The product: locations, collections, trips and their day plan, transport, lodging, notes, media, comments, sharing, backups.                                                                                                                                                                                |
 | `users`            | Accounts, sign-in and API keys, public profiles, invitations.                                                                                                                                                                                                                                               |
-| `integrations`     | Immich, Strava, Wanderer and Endurain.                                                                                                                                                                                                                                                                      |
+| `integrations`     | Immich, Wanderer and Endurain.                                                                                                                                                                                                                                                                              |
 | `billing`, `cloud` | Stripe and hosted-mode access. Only active in cloud deployments.                                                                                                                                                                                                                                            |
 | `main`             | The project: settings, root URLs, sessions.                                                                                                                                                                                                                                                                 |
 
@@ -84,7 +84,7 @@ they cover.
   fine; cloud-metadata and link-local addresses never are.
 - `integrations/services/server_urls.py` cleans up and validates those server URLs when they are saved.
 
-Calls to a fixed vendor (Google, OpenStreetMap, Wikipedia, Strava) can use plain `requests`.
+Calls to a fixed vendor (Google, OpenStreetMap, Wikipedia) can use plain `requests`.
 
 **The day plan runs inside migrations.** `services/day_plan/registry.py` fetches models with `apps.get_model` so data
 migrations can run the engine against historical models. Keep the package `__init__` free of imports of
@@ -108,7 +108,7 @@ different handling.
 ```
 adventures/tests/   access/  backup/  collections/  day_plan/  geocoding/  locations/
                     media/  providers/  search/  stats/
-core/tests/         integrations/tests/ (immich, strava, wanderer, endurain)
+core/tests/         integrations/tests/ (immich, wanderer, endurain)
 jobs/tests/         (the queue, the jobs API, clean-up, admin)
 users/tests/        worldtravel/tests/   main/tests/   billing/tests/   cloud/tests/
 ```
