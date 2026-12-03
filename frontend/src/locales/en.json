@@ -1380,6 +1380,8 @@
 		"copy_coordinates": "Copy coordinates",
 		"copy_map_link": "Copy map link",
 		"coordinates_copied": "Coordinates copied",
+		"copy_address": "Copy address",
+		"address_copied": "Address copied",
 		"more": "More actions",
 		"activities": "Activities",
 		"photos_and_files": "Photos & files",

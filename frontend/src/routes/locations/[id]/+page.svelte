@@ -28,6 +28,7 @@
 	import CashMultiple from '~icons/mdi/cash-multiple';
 	import { DEFAULT_CURRENCY, formatMoney, toMoneyValue } from '#lib/money.js';
 	import ExternalMapLinks from '#lib/components/shared/ExternalMapLinks.svelte';
+	import CopyButton from '#lib/components/shared/CopyButton.svelte';
 	import { osmWebLink } from '#lib/map/openIn.js';
 	import { contentImagesToGeoJson, EMPTY_IMAGE_PIN_GEOJSON } from '#lib/map/imagePins.js';
 	import ImageOutline from '~icons/mdi/image-outline';
@@ -862,6 +863,13 @@
 												<LinkVariant class="h-4 w-4" />
 											</button>
 										</div>
+										{#if adventure.location}
+											<CopyButton
+												text={adventure.location}
+												label={$t('detail.copy_address')}
+												copied={$t('detail.address_copied')}
+											/>
+										{/if}
 									</div>
 									<ExternalMapLinks
 										placeName={adventure.name}

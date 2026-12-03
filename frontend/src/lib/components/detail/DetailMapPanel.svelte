@@ -51,7 +51,7 @@
 		<div class="min-w-0 flex-1">
 			<h2 class="text-lg font-bold text-base-content">{title}</h2>
 			{#if hint}
-				<p class="field-hint truncate">{hint}</p>
+				<p class="field-hint break-words select-text">{hint}</p>
 			{/if}
 		</div>
 	</div>

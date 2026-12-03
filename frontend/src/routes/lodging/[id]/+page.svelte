@@ -35,6 +35,7 @@
 	import LodgingModal from '#lib/components/lodging/LodgingModal.svelte';
 	import { DEFAULT_CURRENCY, formatMoney, toMoneyValue } from '#lib/money.js';
 	import ExternalMapLinks from '#lib/components/shared/ExternalMapLinks.svelte';
+	import CopyButton from '#lib/components/shared/CopyButton.svelte';
 	import { contentImagesToGeoJson, EMPTY_IMAGE_PIN_GEOJSON } from '#lib/map/imagePins.js';
 
 	interface Props {
@@ -252,9 +253,23 @@
 						</DetailMapPin>
 						{#snippet footer()}
 							<div class="flex flex-wrap items-center justify-between gap-3">
-								<span class="font-mono text-sm text-base-content/80">
-									{lodging?.latitude}, {lodging?.longitude}
-								</span>
+								<div class="flex items-center gap-1">
+									<span class="font-mono text-sm text-base-content/80">
+										{lodging?.latitude}, {lodging?.longitude}
+									</span>
+									<CopyButton
+										text={`${lodging?.latitude}, ${lodging?.longitude}`}
+										label={$t('detail.copy_coordinates')}
+										copied={$t('detail.coordinates_copied')}
+									/>
+									{#if lodging?.location}
+										<CopyButton
+											text={lodging.location}
+											label={$t('detail.copy_address')}
+											copied={$t('detail.address_copied')}
+										/>
+									{/if}
+								</div>
 								<ExternalMapLinks
 									placeName={lodging?.name}
 									latitude={lodging?.latitude}

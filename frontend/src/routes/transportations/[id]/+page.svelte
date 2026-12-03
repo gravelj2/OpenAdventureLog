@@ -38,6 +38,7 @@
 	import CashMultiple from '~icons/mdi/cash-multiple';
 	import { DEFAULT_CURRENCY, formatMoney, toMoneyValue } from '#lib/money.js';
 	import ExternalMapLinks from '#lib/components/shared/ExternalMapLinks.svelte';
+	import CopyButton from '#lib/components/shared/CopyButton.svelte';
 	import { routeLine, type LngLat } from '#lib/map/routeArc.js';
 	import { contentImagesToGeoJson, EMPTY_IMAGE_PIN_GEOJSON } from '#lib/map/imagePins.js';
 
@@ -449,7 +450,12 @@
 											<span class="text-base-content/60"
 												>{$t(`transportation.${end.kind}_location`)}</span
 											>
-											<span class="font-medium">{end.place}</span>
+											<span class="font-medium break-words">{end.place}</span>
+											<CopyButton
+												text={end.place}
+												label={$t('detail.copy_address')}
+												copied={$t('detail.address_copied')}
+											/>
 										</span>
 										<ExternalMapLinks placeName={end.place} showLabel={false} />
 									</div>
