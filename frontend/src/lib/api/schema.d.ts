@@ -939,7 +939,8 @@ export interface paths {
         /**
          * Move or change an itinerary item
          * @description Sending `day_index`, `is_global`, `order` or `span_end_index` moves it (the other items
-         *     close up). `is_optional`, `start_time`, `end_time` and `timezone` change it in place;
+         *     close up). `is_optional`, `start_time`, `end_time`, `timezone`, and for a place `title`
+         *     and `price` (with `price_currency`) change it in place;
          *     times on a lodging or transportation also change its dates.
          */
         patch: operations["collections_itinerary_items_partial_update"];
@@ -4280,6 +4281,10 @@ export interface components {
             /** Format: time */
             end_time?: string | null;
             timezone?: string | null;
+            title?: string | null;
+            /** Format: decimal */
+            price?: string | null;
+            readonly price_currency: (components["schemas"]["PriceCurrencyEnum"] | components["schemas"]["NullEnum"]) | null;
             /** Format: uuid */
             readonly logged_visit: string | null;
             /** @description The placed record's start (date or date-time). */
@@ -5214,6 +5219,14 @@ export interface components {
              * @description Trips keyed by date: the day. Day-based trips accept it instead of `day_index`.
              */
             date?: string | null;
+            /** @description Places only: what this stop is for, shown instead of the place name. */
+            title?: string | null;
+            /**
+             * Format: decimal
+             * @description Places only: what this stop costs. Counts toward the trip total unless optional.
+             */
+            price?: string | null;
+            price_currency?: string | null;
             /**
              * @description The kind of record to place. A `visit` places its location.
              *
@@ -5255,6 +5268,10 @@ export interface components {
             /** Format: time */
             end_time?: string | null;
             timezone?: string | null;
+            title?: string | null;
+            /** Format: decimal */
+            price?: string | null;
+            readonly price_currency: (components["schemas"]["PriceCurrencyEnum"] | components["schemas"]["NullEnum"]) | null;
             /** Format: uuid */
             readonly logged_visit: string | null;
             /** @description The placed record's start (date or date-time). */
@@ -6003,6 +6020,14 @@ export interface components {
              * @description Trips keyed by date: the day. Day-based trips accept it instead of `day_index`.
              */
             date?: string | null;
+            /** @description Places only: what this stop is for, shown instead of the place name. */
+            title?: string | null;
+            /**
+             * Format: decimal
+             * @description Places only: what this stop costs. Counts toward the trip total unless optional.
+             */
+            price?: string | null;
+            price_currency?: string | null;
         };
         /** @description The ``images`` and ``attachments`` fields of records that carry photos and files. */
         PatchedLocationRequest: {

@@ -200,6 +200,10 @@ client-chosen id returns the stored place and visits without creating them again
 A visit has an optional `title` (this fork), such as "Lunch" or "Evening walk", so one place can
 hold several visits on the same day.
 
+A place on a trip plan (an itinerary item whose `content_type` is `location`) also has an optional
+`title` and a cost (`price` with `price_currency`), set when placing it or with a PATCH. Other kinds
+of item refuse them with 400: lodging and transportation keep their cost on their own record.
+
 ## Background jobs
 
 Slow work (exports, restores, imports, PDFs) can run in a worker process instead of the request, so it is not cut off by

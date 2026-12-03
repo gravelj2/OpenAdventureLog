@@ -225,6 +225,11 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
             end_time=params.get('end_time'),
             timezone_name=params.get('timezone') or None,
         )
+        cost_fields = {key: params[key] for key in self.COST_FIELDS if key in params}
+        if cost_fields:
+            serializer = self.get_serializer(item, data=cost_fields, partial=True)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
         item = CollectionItineraryItem.objects.select_related('day', 'content_type').get(pk=item.pk)
         response_data = dict(self.get_serializer(item).data)
         content_object.refresh_from_db()
@@ -264,13 +269,16 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
             'date': item_date,
             'is_global': is_global,
             'order': order,
+            **{key: params[key] for key in self.COST_FIELDS if key in params},
         })
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    PLACEMENT_FIELDS = ('is_optional', 'start_time', 'end_time', 'timezone')
+    # Fork: a location placement's title and cost.
+    COST_FIELDS = ('title', 'price', 'price_currency')
+    PLACEMENT_FIELDS = ('is_optional', 'start_time', 'end_time', 'timezone') + COST_FIELDS
     MOVE_FIELDS = ('day_index', 'is_global', 'order', 'span_end_index')
 
     @extend_schema(request=ItineraryItemUpdateSerializer, responses=ItineraryItemResultSerializer)
@@ -280,7 +288,8 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
         Move or change an itinerary item
 
         Sending `day_index`, `is_global`, `order` or `span_end_index` moves it (the other items
-        close up). `is_optional`, `start_time`, `end_time` and `timezone` change it in place;
+        close up). `is_optional`, `start_time`, `end_time`, `timezone`, and for a place `title`
+        and `price` (with `price_currency`) change it in place;
         times on a lodging or transportation also change its dates.
         """
         instance = self.get_object()

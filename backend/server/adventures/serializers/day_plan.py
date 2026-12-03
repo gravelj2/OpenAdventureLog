@@ -46,6 +46,15 @@ class _PlacementFields(serializers.Serializer):
         required=False, allow_null=True,
         help_text='Trips keyed by date: the day. Day-based trips accept it instead of `day_index`.',
     )
+    title = serializers.CharField(
+        required=False, allow_null=True, allow_blank=True, max_length=200,
+        help_text='Places only: what this stop is for, shown instead of the place name.',
+    )
+    price = serializers.DecimalField(
+        required=False, allow_null=True, max_digits=12, decimal_places=2, min_value=0,
+        help_text='Places only: what this stop costs. Counts toward the trip total unless optional.',
+    )
+    price_currency = serializers.CharField(required=False, allow_null=True, max_length=3)
 
 
 class ItineraryItemCreateSerializer(_PlacementFields):

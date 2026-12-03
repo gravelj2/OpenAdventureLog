@@ -5,6 +5,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from djmoney.models.fields import MoneyField
 
 from core.timezones import validate_timezone
 
@@ -87,6 +88,10 @@ class CollectionItineraryItem(models.Model):
     start_time = models.TimeField(blank=True, null=True)
     end_time = models.TimeField(blank=True, null=True)
     timezone = models.CharField(max_length=50, blank=True, null=True, validators=[validate_timezone])
+    # Fork: a place on the plan can say what it is for ("Dinner at Chez Marie") and what it
+    # costs. Location placements only; lodging and transport keep their cost on their own form.
+    title = models.CharField(max_length=200, blank=True, null=True)
+    price = MoneyField(max_digits=12, decimal_places=2, default_currency='USD', null=True, blank=True)
     logged_visit = models.ForeignKey(
         Visit,
         on_delete=models.SET_NULL,

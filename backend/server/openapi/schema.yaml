@@ -3381,7 +3381,8 @@ paths:
       operationId: collections_itinerary_items_partial_update
       description: |-
         Sending `day_index`, `is_global`, `order` or `span_end_index` moves it (the other items
-        close up). `is_optional`, `start_time`, `end_time` and `timezone` change it in place;
+        close up). `is_optional`, `start_time`, `end_time`, `timezone`, and for a place `title`
+        and `price` (with `price_currency`) change it in place;
         times on a lodging or transportation also change its dates.
       summary: Move or change an itinerary item
       parameters:
@@ -13563,6 +13564,21 @@ components:
           type: string
           nullable: true
           maxLength: 50
+        title:
+          type: string
+          nullable: true
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        price_currency:
+          readOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PriceCurrencyEnum'
+          - $ref: '#/components/schemas/NullEnum'
         logged_visit:
           type: string
           format: uuid
@@ -13603,6 +13619,7 @@ components:
       - object_id
       - object_name
       - order
+      - price_currency
       - span_end_index
       - start_datetime
       - updated_at
@@ -15464,6 +15481,24 @@ components:
           nullable: true
           description: 'Trips keyed by date: the day. Day-based trips accept it instead
             of `day_index`.'
+        title:
+          type: string
+          nullable: true
+          description: 'Places only: what this stop is for, shown instead of the place
+            name.'
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Places only: what this stop costs. Counts toward the trip
+            total unless optional.'
+        price_currency:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 3
         content_type:
           allOf:
           - $ref: '#/components/schemas/PlaceableContentTypeEnum'
@@ -15541,6 +15576,21 @@ components:
           type: string
           nullable: true
           maxLength: 50
+        title:
+          type: string
+          nullable: true
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        price_currency:
+          readOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PriceCurrencyEnum'
+          - $ref: '#/components/schemas/NullEnum'
         logged_visit:
           type: string
           format: uuid
@@ -15586,6 +15636,7 @@ components:
       - object_id
       - object_name
       - order
+      - price_currency
       - span_end_index
       - start_datetime
       - updated_at
@@ -17341,6 +17392,24 @@ components:
           nullable: true
           description: 'Trips keyed by date: the day. Day-based trips accept it instead
             of `day_index`.'
+        title:
+          type: string
+          nullable: true
+          description: 'Places only: what this stop is for, shown instead of the place
+            name.'
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Places only: what this stop costs. Counts toward the trip
+            total unless optional.'
+        price_currency:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 3
     PatchedLocationRequest:
       type: object
       description: The ``images`` and ``attachments`` fields of records that carry

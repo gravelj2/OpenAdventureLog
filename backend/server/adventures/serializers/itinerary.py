@@ -58,6 +58,10 @@ class ContentTypeNameField(serializers.RelatedField):
         return found
 
 
+# Fork: fields only a location placement has.
+PLACE_ONLY_FIELDS = ('title', 'price')
+
+
 class CollectionItineraryItemSerializer(CustomModelSerializer):
     content_type = ContentTypeNameField(queryset=ContentType.objects.all())
     date = serializers.DateField(required=False, allow_null=True, default=None)
@@ -73,7 +77,7 @@ class CollectionItineraryItemSerializer(CustomModelSerializer):
         fields = [
             'id', 'collection', 'content_type', 'object_id', 'item', 'date', 'is_global', 'order',
             'day', 'day_index', 'span_end_index', 'is_optional', 'start_time', 'end_time', 'timezone',
-            'logged_visit', 'start_datetime', 'end_datetime', 'created_at', 'updated_at', 'object_name',
+            'title', 'price', 'price_currency', 'logged_visit', 'start_datetime', 'end_datetime', 'created_at', 'updated_at', 'object_name',
         ]
         read_only_fields = [
             'id', 'created_at', 'updated_at', 'start_datetime', 'end_datetime', 'item', 'object_name',
@@ -104,6 +108,14 @@ class CollectionItineraryItemSerializer(CustomModelSerializer):
                 'date': 'Global items must not have a date.',
                 'is_global': 'Provide either a date or set is_global, not both.',
             })
+
+        content_type = data.get('content_type') or getattr(self.instance, 'content_type', None)
+        if content_type is not None and content_type.model != 'location':
+            for field in PLACE_ONLY_FIELDS:
+                if data.get(field) not in (None, ''):
+                    raise serializers.ValidationError({field: 'Only a place on the plan has a title and cost.'})
+        if 'title' in data:
+            data['title'] = (data['title'] or '').strip() or None
 
         collection = data.get('collection') or getattr(self.instance, 'collection', None)
         if (

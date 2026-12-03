@@ -93,7 +93,7 @@ class CollectionItineraryItemAdmin(admin.ModelAdmin):
 
     fieldsets = (
         (None, {'fields': ('collection', 'content_type', 'object_id', 'object_link')}),
-        ('Placement', {'fields': ('date', 'is_global', 'order')}),
+        ('Placement', {'fields': ('date', 'is_global', 'order', 'is_optional', 'title', 'price')}),
         ('Metadata', {'classes': ('collapse',), 'fields': ('created_at',)}),
     )
 
