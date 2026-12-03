@@ -16,6 +16,7 @@ if [[ $# -eq 2 ]]; then
 fi
 
 require_tools
+take_lock
 require_setup
 require_clean_main
 

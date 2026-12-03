@@ -28,6 +28,7 @@ for arg in "$@"; do
 done
 
 require_tools
+take_lock
 
 # ── 1. First-run setup: the two server-only files ───────────────────────────────────────────
 if [[ ! -f docker-compose.override.yml ]]; then

@@ -15,6 +15,7 @@ OLD_DB="${2:-adventurelog-db}"
 [[ $# -le 2 ]] || die "Usage: deploy/import-adventurelog.sh [old-app-container] [old-db-container]"
 
 require_tools
+take_lock
 require_setup
 require_clean_main
 

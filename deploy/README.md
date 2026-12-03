@@ -10,6 +10,9 @@ run `deploy/deploy.sh` when you want a new version live.
 | `deploy/rollback.sh <commit>` | Undo a release that did **not** change the database (seconds) |
 | `deploy/restore.sh backups/<folder>` | Undo a release that **did** change the database |
 | `deploy/import-adventurelog.sh` | Once: move data from an existing AdventureLog on the same host |
+| `deploy/backup.sh` | Nightly from cron: back up and copy to the NAS |
+
+Only one of these runs at a time; a second one started meanwhile refuses with a message.
 
 ## How it fits together
 
@@ -125,6 +128,64 @@ What it does, in order, stopping at the first problem:
 
 Options: `--rebuild` rebuilds and restarts with no new commits (for example after changing `.env`
 or the override). `--skip-ci` skips step 3.
+
+## Scheduled backups to the NAS
+
+`deploy/backup.sh` takes the same backup a deploy takes (database, uploads with the signing key,
+and `.env`), copies it to a folder on the NAS, checks the copy matches, and prunes old backups on
+both sides.
+
+**Set it up once:**
+
+1. Create the destination folder on the mounted share (use your share's path):
+
+   ```bash
+   mkdir /mnt/<share>/openadventurelog
+   ```
+
+   The script never creates this folder. If the share is not mounted, the folder is missing and the
+   backup fails, so it cannot quietly fill the local disk with "NAS" copies.
+
+2. Add the settings to `.env`:
+
+   ```bash
+   BACKUP_COPY_DIR=/mnt/<share>/openadventurelog
+   BACKUP_KEEP_LOCAL=7     # folders kept in backups/ on the server (deploy backups count too)
+   BACKUP_KEEP_COPY=30     # folders kept on the NAS
+   ```
+
+3. Run it once by hand and check that a folder appears on the NAS:
+
+   ```bash
+   /opt/openadventurelog/deploy/backup.sh
+   ```
+
+4. Schedule it with `crontab -e`, as your normal user, not root:
+
+   ```
+   30 3 * * * /opt/openadventurelog/deploy/backup.sh >>/opt/openadventurelog/backups/backup.log 2>&1
+   ```
+
+Each run appends to `backups/backup.log` and adds a `BACKUP` line to `backups/deploy-history.log`.
+It exits non-zero on any failure (share not mounted, database down, copy mismatch), and the log
+says why. The NAS copy includes `.env`, which holds the database password, so keep that share
+private.
+
+**Restoring from the NAS** (for example after losing the server's disk):
+
+1. Clone the repo into `/opt/openadventurelog` (see First install).
+2. Copy the backup's `.env` into place, so the new install keeps your settings:
+   `cp /mnt/<share>/openadventurelog/<folder>/.env /opt/openadventurelog/`
+3. Run `deploy/deploy.sh`. It sees the existing `.env` and starts an empty instance.
+4. Copy the backup folder in, then restore it:
+
+   ```bash
+   cp -r /mnt/<share>/openadventurelog/<folder> /opt/openadventurelog/backups/
+   /opt/openadventurelog/deploy/restore.sh backups/<folder> --with-media
+   ```
+
+   This sets the code back to the commit the backup was taken on. Run `deploy/deploy.sh` afterwards
+   to move forward to the current version again.
 
 ## Undoing a deploy
 

@@ -11,6 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 [[ $# -eq 1 ]] || die "Usage: deploy/rollback.sh <commit>   (see backups/deploy-history.log)"
 
 require_tools
+take_lock
 require_setup
 require_clean_main
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for deploy.sh, rollback.sh and restore.sh. Not meant to be run directly.
+# Shared helpers for the deploy/ scripts. Not meant to be run directly.
 
 REPO_SLUG="gravelj2/OpenAdventureLog"
 BRANCH="main"
@@ -58,6 +58,24 @@ migrations_between() {
 	git diff --name-only "$1" "$2" | grep -E '/migrations/[^/]+\.py$' || true
 }
 
+# One deploy, backup, rollback, restore or import at a time. The lock is released when the
+# script exits. (flock comes with util-linux on Arch; without it, no lock is taken.)
+take_lock() {
+	command -v flock >/dev/null || return 0
+	mkdir -p backups
+	exec 9>"backups/.lock"
+	flock -n 9 || die "Another deploy, backup, rollback, restore or import is running. Try again when it finishes."
+}
+
+# Reads one KEY=value from .env without running the file as a script.
+env_value() {
+	local value
+	value="$(grep -E "^$1=" .env | tail -n 1 | cut -d= -f2-)" || true
+	value="${value%\"}"
+	value="${value#\"}"
+	printf '%s' "$value"
+}
+
 record() {
 	mkdir -p backups
 	printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$HISTORY"
@@ -65,20 +83,39 @@ record() {
 
 # Backs up .env, the database and the media volume to backups/<date>-<time>-<commit>/ and sets
 # BACKUP to that folder. The commit in the name is what restore.sh sets the code back to.
+# It is written to <folder>.partial and renamed only when complete, so an interrupted backup
+# never looks like a usable one.
 take_backup() {
 	BACKUP="backups/$(date +%Y%m%d-%H%M%S)-$(short "$1")"
+	local tmp="$BACKUP.partial"
 	say "Backing up to $BACKUP"
+	# Backups hold password hashes and .env secrets: readable by this user only.
+	umask 077
 	mkdir -p backups
 	chmod 700 backups
-	mkdir "$BACKUP"
-	cp .env "$BACKUP/"
-	docker compose exec -T db pg_dump -U adventure database >"$BACKUP/database.sql" </dev/null
-	[[ -s "$BACKUP/database.sql" ]] || die "The database dump is empty; stopping before any change."
+	mkdir "$tmp"
+	cp .env "$tmp/"
+	docker compose exec -T db pg_dump -U adventure database >"$tmp/database.sql" </dev/null
+	[[ -s "$tmp/database.sql" ]] || die "The database dump is empty; stopping before any change."
 	if docker volume inspect "$MEDIA_VOLUME" >/dev/null 2>&1; then
-		docker run --rm -v "$MEDIA_VOLUME:/data:ro" -v "$ROOT/$BACKUP:/backup" alpine:3.21 \
-			sh -c "tar czf /backup/media.tar.gz -C /data . && chown $(id -u):$(id -g) /backup/media.tar.gz"
+		docker run --rm -v "$MEDIA_VOLUME:/data:ro" -v "$ROOT/$tmp:/backup" alpine:3.21 \
+			sh -c "tar czf /backup/media.tar.gz -C /data . && chown $(id -u):$(id -g) /backup/media.tar.gz && chmod 600 /backup/media.tar.gz"
 	fi
+	mv "$tmp" "$BACKUP"
 	du -sh "$BACKUP" | sed 's/^/  size: /'
+}
+
+# Deletes all but the newest $2 backup folders in directory $1. Folder names start with the date,
+# so name order is age order. Only names shaped like backup folders are ever touched.
+prune_backups() {
+	local dir="$1" keep="$2" old
+	find "$dir" -mindepth 1 -maxdepth 1 -type d -name '20[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]-*.partial' \
+		-exec rm -rf {} +
+	find "$dir" -mindepth 1 -maxdepth 1 -type d -name '20[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]-*' |
+		sort -r | tail -n +$((keep + 1)) | while read -r old; do
+		rm -rf "$old"
+		echo "  pruned $old"
+	done
 }
 
 wait_healthy() {
