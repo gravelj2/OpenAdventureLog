@@ -14,7 +14,6 @@
 	import Check from '~icons/mdi/check';
 	import CheckCircle from '~icons/mdi/check-circle';
 	import CircleOutline from '~icons/mdi/circle-outline';
-	import Cash from '~icons/mdi/cash';
 	import LinkVariantRemove from '~icons/mdi/link-variant-remove';
 	import Plus from '~icons/mdi/plus';
 	import CalendarRemove from '~icons/mdi/calendar-remove';
@@ -34,7 +33,6 @@
 	import SocialShareModal from '../SocialShareModal.svelte';
 	import { t } from 'svelte-i18n';
 	import { dateFormatFromUser, formatDisplayDate } from '#lib/dateFormat.js';
-	import { DEFAULT_CURRENCY, formatMoney, toMoneyValue } from '#lib/money.js';
 
 	let isCollectionModalOpen: boolean = $state(false);
 	let isWarningModalOpen: boolean = $state(false);
@@ -211,9 +209,6 @@
 	function link() {
 		dispatch('link', adventure);
 	}
-	let adventurePriceLabel = $derived(
-		formatMoney(toMoneyValue(adventure?.price, adventure?.price_currency, DEFAULT_CURRENCY))
-	);
 	// Creator avatar helpers
 	let creatorDisplayName = $derived(
 		adventure.user?.first_name
@@ -509,12 +504,6 @@
 				</span>
 			{/if}
 			<CardRating rating={adventure.rating} />
-			{#if adventurePriceLabel}
-				<span class="inline-flex items-center gap-1 text-base-content/70">
-					<Cash class="h-4 w-4" />
-					{adventurePriceLabel}
-				</span>
-			{/if}
 		</div>
 
 		{#if displayActivityTypes.length > 0}

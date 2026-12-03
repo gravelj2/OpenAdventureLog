@@ -3,7 +3,6 @@
 	import { t, locale } from 'svelte-i18n';
 	import CategoryDropdown from '../CategoryDropdown.svelte';
 	import LocationSearchMap from '../shared/LocationSearchMap.svelte';
-	import MoneyInput from '../shared/MoneyInput.svelte';
 	import MarkdownEditor from '../MarkdownEditor.svelte';
 	import TagComplete from '../TagComplete.svelte';
 	import { DEFAULT_CURRENCY, toMoneyValue } from '#lib/money.js';
@@ -332,15 +331,8 @@
 							{/if}
 						</div>
 
-						<MoneyInput
-							label={$t('adventures.price')}
-							value={moneyValue}
-							{defaultCurrency}
-							on:change={(event) => {
-								location.price = event.detail.amount;
-								location.price_currency = event.detail.currency || defaultCurrency;
-							}}
-						/>
+						<!-- Fork (Phase 3): a place has no price of its own; costs go on its stops in a
+							trip plan. The stored value is kept (backups restore it) but not edited here. -->
 
 						<!-- Rating Field -->
 						<div class="flex flex-col">

@@ -777,6 +777,8 @@ export type ActivityAnalysis = {
 
 export type Visit = {
 	id: string;
+	/** Fork: what this visit was ("Lunch"), so one place can hold several on one day. */
+	title?: string | null;
 	start_date: string;
 	end_date: string;
 	notes: string;
@@ -965,7 +967,11 @@ export type CollectionItineraryItem = {
 	start_time?: string | null; // HH:MM:SS
 	end_time?: string | null;
 	timezone?: string | null;
-	logged_visit?: string | null; // UUID of the visit created by Log visit
+	logged_visit?: string | null; // UUID of the visit logged or linked from this stop
+	/** Fork: a place's stop can have its own title and cost (location placements only). */
+	title?: string | null;
+	price?: number | string | null;
+	price_currency?: string | null;
 	created_at: string; // ISO 8601 date string
 	updated_at?: string;
 	start_datetime: string | null; // Computed property - ISO 8601 date string

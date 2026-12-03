@@ -2185,7 +2185,8 @@
 		"trip_costs": "Trip Costs",
 		"currency": "Currency",
 		"currencies": "Currencies",
-		"no_priced_items": "Add prices to locations, lodging, or transportation to see trip totals by currency.",
+		"no_priced_items": "Add a cost to stops on the plan, lodging, or transportation to see trip totals by currency.",
+		"optional_not_in_total": "Optional, not in the total",
 		"statistics": "Statistics"
 	},
 	"currencies": {

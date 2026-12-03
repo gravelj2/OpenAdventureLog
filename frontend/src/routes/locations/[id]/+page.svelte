@@ -25,8 +25,6 @@
 	import ActivityCard from '#lib/components/cards/ActivityCard.svelte';
 	import TrailCard from '#lib/components/cards/TrailCard.svelte';
 	import NewLocationModal from '#lib/components/locations/LocationModal.svelte';
-	import CashMultiple from '~icons/mdi/cash-multiple';
-	import { DEFAULT_CURRENCY, formatMoney, toMoneyValue } from '#lib/money.js';
 	import ExternalMapLinks from '#lib/components/shared/ExternalMapLinks.svelte';
 	import CopyButton from '#lib/components/shared/CopyButton.svelte';
 	import { osmWebLink } from '#lib/map/openIn.js';
@@ -98,17 +96,6 @@
 	let sunriseSunsetLoading: Record<string, boolean> = $state({});
 	let tab = $state('overview');
 
-	let adventurePriceLabel = $derived(
-		adventure
-			? formatMoney(
-					toMoneyValue(
-						adventure.price,
-						adventure.price_currency,
-						data.user?.default_currency || DEFAULT_CURRENCY
-					)
-				)
-			: null
-	);
 
 	let notFound: boolean = $state(false);
 	let isEditModalOpen: boolean = $state(false);
@@ -952,11 +939,6 @@
 									locationName={adventure.name}
 									canManage={isOwner}
 								/>
-							</DetailFact>
-						{/if}
-						{#if adventurePriceLabel}
-							<DetailFact label={$t('adventures.price')} icon={CashMultiple}>
-								<span class="font-semibold">{adventurePriceLabel}</span>
 							</DetailFact>
 						{/if}
 						{#if adventure.tags && adventure.tags.length > 0}

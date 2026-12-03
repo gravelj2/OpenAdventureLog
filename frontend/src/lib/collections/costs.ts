@@ -7,7 +7,13 @@ export type CostEntry = {
 	currency: string;
 	amount: number;
 	category: CostCategory;
+	/** Fork: an optional stop is listed with its cost but left out of the total. */
+	optional?: boolean;
+	/** What to call the entry when it is listed on its own (optional stops). */
+	label?: string;
 };
+
+export type OptionalCost = { label: string; amount: number; formattedAmount: string };
 
 export type CurrencyBreakdown = {
 	currency: string;
@@ -20,6 +26,7 @@ export type CurrencyBreakdown = {
 		count: number;
 		formattedTotal: string;
 	}>;
+	optional: OptionalCost[];
 };
 
 export function buildCostEntries(
@@ -33,18 +40,30 @@ export function buildCostEntries(
 	const push = (
 		price: number | string | null | undefined,
 		priceCurrency: string | null | undefined,
-		category: CostCategory
+		category: CostCategory,
+		extra: Pick<CostEntry, 'optional' | 'label'> = {}
 	) => {
+		if (price === null || price === undefined || price === '') return;
 		const moneyValue = toMoneyValue(price, priceCurrency, fallback);
 		if (moneyValue.amount === null || moneyValue.amount === undefined) return;
 		entries.push({
 			currency: moneyValue.currency || fallback,
 			amount: moneyValue.amount,
-			category
+			category,
+			...extra
 		});
 	};
 
-	for (const item of current.locations ?? []) push(item.price, item.price_currency, 'location');
+	// Fork (Phase 3): places count by the cost of their stops on the plan, never by the place's
+	// own price. Same rule as the trip book (backend pdf/data.py cost_summary).
+	const placeNames = new Map((current.locations ?? []).map((place) => [place.id, place.name]));
+	for (const stop of current.itinerary ?? []) {
+		if (stop.content_type !== 'location') continue;
+		push(stop.price, stop.price_currency, 'location', {
+			optional: Boolean(stop.is_optional),
+			label: stop.title?.trim() || placeNames.get(stop.object_id) || ''
+		});
+	}
 	for (const item of current.transportations ?? [])
 		push(item.price, item.price_currency, 'transportation');
 	for (const item of current.lodging ?? []) push(item.price, item.price_currency, 'lodging');
@@ -59,18 +78,27 @@ export function summarizeCostEntries(
 ): CurrencyBreakdown[] {
 	const currencyBuckets: Record<
 		string,
-		{ total: number; categories: Record<CostCategory, { total: number; count: number }> }
+		{
+			total: number;
+			categories: Record<CostCategory, { total: number; count: number }>;
+			optional: { label: string; amount: number }[];
+		}
 	> = {};
 
-	for (const { currency, amount, category } of entries) {
+	for (const { currency, amount, category, optional, label } of entries) {
 		if (amount === null || amount === undefined || Number.isNaN(amount)) continue;
 		const safeCurrency = currency || DEFAULT_CURRENCY;
 		currencyBuckets[safeCurrency] ??= {
 			total: 0,
-			categories: {} as Record<CostCategory, { total: number; count: number }>
+			categories: {} as Record<CostCategory, { total: number; count: number }>,
+			optional: []
 		};
 
 		const bucket = currencyBuckets[safeCurrency];
+		if (optional) {
+			bucket.optional.push({ label: label || labels[category], amount });
+			continue;
+		}
 		bucket.total += amount;
 		bucket.categories[category] ??= { total: 0, count: 0 };
 		bucket.categories[category].total += amount;
@@ -94,7 +122,11 @@ export function summarizeCostEntries(
 					count: info.count,
 					formattedTotal: format(info.total, currency)
 				};
-			})
+			}),
+			optional: data.optional.map((entry) => ({
+				...entry,
+				formattedAmount: format(entry.amount, currency)
+			}))
 		}))
 		.sort((a, b) => a.currency.localeCompare(b.currency));
 }

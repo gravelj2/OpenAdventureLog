@@ -40,6 +40,18 @@
 							<span class="font-semibold">{category.formattedTotal}</span>
 						</div>
 					{/each}
+					{#if group.optional.length}
+						<!-- Fork: optional stops are shown with their cost but not added to the total. -->
+						<div class="border-t border-base-content/10 pt-2 space-y-1">
+							<div class="text-xs opacity-60">{$t('collections.optional_not_in_total')}</div>
+							{#each group.optional as extra, index (`${group.currency}-optional-${index}`)}
+								<div class="flex items-center justify-between text-sm italic opacity-80">
+									<span>{extra.label}</span>
+									<span>{extra.formattedAmount}</span>
+								</div>
+							{/each}
+						</div>
+					{/if}
 				</div>
 			{/each}
 		{/if}
