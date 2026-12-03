@@ -254,5 +254,5 @@ class QRCode(Flowable):
 
 
 def map_link(lat: float, lon: float) -> str:
-    """A link that opens the point in whatever maps app the phone has."""
-    return f'https://www.google.com/maps/search/?api=1&query={lat:.6f},{lon:.6f}'
+    """A link that opens the point on OpenStreetMap, which offers to hand it to a maps app."""
+    return f'https://www.openstreetmap.org/?mlat={lat:.6f}&mlon={lon:.6f}#map=16/{lat:.6f}/{lon:.6f}'

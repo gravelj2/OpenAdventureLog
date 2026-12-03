@@ -1,4 +1,3 @@
-from django.conf import settings
 from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -31,7 +30,6 @@ class IntegrationStatusView(APIView):
                 # Links such as a place's spot on the Immich map (#1117).
                 'web_url': immich_web_url(immich.server_url) if immich else None,
             },
-            'google_maps': settings.GOOGLE_MAPS_API_KEY != '',
             'wanderer': {'exists': WandererIntegration.objects.filter(user=request.user).exists()},
             'endurain': {'exists': EndurainIntegration.objects.filter(user=request.user).exists()},
         })

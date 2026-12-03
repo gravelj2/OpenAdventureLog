@@ -534,3 +534,13 @@ class PdfApiTests(BookFixtureMixin, TestCase):
         response = self.client.post(f'/api/collections/{self.folder.id}/pdf/')
         self.assertEqual(response.status_code, 202)
         self.assertEqual(BackgroundJob.objects.get(pk=response.json()['id']).params['options'], {'photos': True, 'journal': None})
+
+
+class WriteInMapLinkTests(TestCase):
+    def test_the_map_link_opens_openstreetmap(self):
+        from adventures.services.exports.pdf.writein import map_link
+
+        self.assertEqual(
+            map_link(48.8584, 2.2945),
+            'https://www.openstreetmap.org/?mlat=48.858400&mlon=2.294500#map=16/48.858400/2.294500',
+        )

@@ -5154,8 +5154,6 @@ export interface components {
             immich: {
                 [key: string]: unknown;
             };
-            /** @description Whether the server has a Google Maps key. */
-            google_maps: boolean;
             /** @description `{exists}` */
             wanderer: {
                 [key: string]: unknown;

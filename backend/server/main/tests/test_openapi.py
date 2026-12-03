@@ -132,7 +132,6 @@ class ContractTestCase(APITestCase):
         jsonschema.validate(response.json(), document)
 
 
-@override_settings(GOOGLE_MAPS_API_KEY='')
 class ResponseContractTests(ContractTestCase):
     def setUp(self):
         self.owner = make_user('contract-owner')
