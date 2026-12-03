@@ -197,6 +197,9 @@ ignored on creation; the response includes their generated ids and parent. Retry
 client-chosen id returns the stored place and visits without creating them again. The standalone
 `POST /api/visits/` endpoint still requires `location`.
 
+A visit has an optional `title` (this fork), such as "Lunch" or "Evening walk", so one place can
+hold several visits on the same day.
+
 ## Background jobs
 
 Slow work (exports, restores, imports, PDFs) can run in a worker process instead of the request, so it is not cut off by

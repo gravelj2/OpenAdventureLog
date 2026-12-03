@@ -51,6 +51,9 @@ def _coordinate_key(point):
 class Visit(models.Model):
     id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, primary_key=True)
     location = models.ForeignKey('Location', on_delete=models.CASCADE, related_name='visits')
+    # Fork: what this visit was, e.g. "Dinner" or "Morning hike", when a place is visited more
+    # than once (even on the same day).
+    title = models.CharField(max_length=200, blank=True, null=True)
     start_date = models.DateTimeField(null=True, blank=True)
     end_date = models.DateTimeField(null=True, blank=True)
     timezone = models.CharField(max_length=50, choices=[(tz, tz) for tz in TIMEZONES], null=True, blank=True)

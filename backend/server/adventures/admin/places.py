@@ -47,7 +47,7 @@ def trigger_geocoding(modeladmin, request, queryset):
 class VisitInline(admin.TabularInline):
     model = Visit
     extra = 0
-    fields = ('start_date', 'end_date', 'timezone', 'notes')
+    fields = ('title', 'start_date', 'end_date', 'timezone', 'notes')
     show_change_link = True
     ordering = ('-start_date',)
 
@@ -164,16 +164,16 @@ class LocationAdmin(CoordinatesDisplayMixin, AdventureLogGeoModelAdmin):
 
 @admin.register(Visit)
 class VisitAdmin(TimestampedAdminMixin, admin.ModelAdmin):
-    list_display = ('location', 'start_date', 'end_date', 'timezone', 'activity_count')
+    list_display = ('location', 'title', 'start_date', 'end_date', 'timezone', 'activity_count')
     list_filter = ('timezone', 'location__user')
-    search_fields = ('location__name', 'notes', 'location__user__username')
+    search_fields = ('location__name', 'title', 'notes', 'location__user__username')
     autocomplete_fields = ('location',)
     date_hierarchy = 'start_date'
     inlines = [ActivityInline]
     readonly_fields = UUID_READONLY + TIMESTAMP_READONLY
 
     fieldsets = (
-        (None, {'fields': ('location', 'start_date', 'end_date', 'timezone', 'notes')}),
+        (None, {'fields': ('location', 'title', 'start_date', 'end_date', 'timezone', 'notes')}),
         ('Metadata', {'classes': ('collapse',), 'fields': UUID_READONLY + TIMESTAMP_READONLY}),
     )
 

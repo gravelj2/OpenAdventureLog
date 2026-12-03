@@ -5475,6 +5475,7 @@ export interface components {
         LocationVisit: {
             /** Format: uuid */
             id?: string;
+            title?: string | null;
             /** Format: date-time */
             start_date?: string | null;
             /** Format: date-time */
@@ -5497,6 +5498,7 @@ export interface components {
         LocationVisitRequest: {
             /** Format: uuid */
             id?: string;
+            title?: string | null;
             /** Format: date-time */
             start_date?: string | null;
             /** Format: date-time */
@@ -6124,6 +6126,7 @@ export interface components {
             end_code?: string | null;
         };
         PatchedVisitRequest: {
+            title?: string | null;
             /** Format: date-time */
             start_date?: string | null;
             /** Format: date-time */
@@ -7690,6 +7693,7 @@ export interface components {
         Visit: {
             /** Format: uuid */
             readonly id: string;
+            title?: string | null;
             /** Format: date-time */
             start_date?: string | null;
             /** Format: date-time */
@@ -7705,6 +7709,7 @@ export interface components {
             readonly updated_at: string;
         };
         VisitRequest: {
+            title?: string | null;
             /** Format: date-time */
             start_date?: string | null;
             /** Format: date-time */

@@ -353,6 +353,7 @@ class BackupRestorer:
     def _visit(self, location, location_export_id, visit_data):
         visit = Visit.objects.create(
             location=location,
+            title=visit_data.get('title') or None,
             start_date=visit_data.get('start_date'),
             end_date=visit_data.get('end_date'),
             timezone=visit_data.get('timezone'),

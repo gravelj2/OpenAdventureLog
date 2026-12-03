@@ -16159,6 +16159,10 @@ components:
         id:
           type: string
           format: uuid
+        title:
+          type: string
+          nullable: true
+          maxLength: 200
         start_date:
           type: string
           format: date-time
@@ -16208,6 +16212,10 @@ components:
         id:
           type: string
           format: uuid
+        title:
+          type: string
+          nullable: true
+          maxLength: 200
         start_date:
           type: string
           format: date-time
@@ -17660,6 +17668,10 @@ components:
     PatchedVisitRequest:
       type: object
       properties:
+        title:
+          type: string
+          nullable: true
+          maxLength: 200
         start_date:
           type: string
           format: date-time
@@ -21127,6 +21139,10 @@ components:
           type: string
           format: uuid
           readOnly: true
+        title:
+          type: string
+          nullable: true
+          maxLength: 200
         start_date:
           type: string
           format: date-time
@@ -21169,6 +21185,10 @@ components:
     VisitRequest:
       type: object
       properties:
+        title:
+          type: string
+          nullable: true
+          maxLength: 200
         start_date:
           type: string
           format: date-time

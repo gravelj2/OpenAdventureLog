@@ -271,6 +271,7 @@ class BackupExporter:
             self.visit_refs[visit.id] = [index, visit_index]
             data['visits'].append({
                 'export_id': visit_index,
+                'title': visit.title,
                 'start_date': ser.iso(visit.start_date),
                 'end_date': ser.iso(visit.end_date),
                 'timezone': visit.timezone,
