@@ -9,6 +9,7 @@ run `deploy/deploy.sh` when you want a new version live.
 | `deploy/deploy.sh` | First install, and every update after it |
 | `deploy/rollback.sh <commit>` | Undo a release that did **not** change the database (seconds) |
 | `deploy/restore.sh backups/<folder>` | Undo a release that **did** change the database |
+| `deploy/import-adventurelog.sh` | Once: move data from an existing AdventureLog on the same host |
 
 ## How it fits together
 
@@ -72,6 +73,32 @@ run `deploy/deploy.sh` when you want a new version live.
 
 4. Open the site URL and log in. tsdproxy picks the container up from its labels; the first
    request can take a few seconds while it gets a certificate.
+
+## Moving data from an existing AdventureLog (once)
+
+If an upstream AdventureLog already runs on this host (containers `adventurelog` and
+`adventurelog-db`), move its data in after the first install:
+
+```bash
+/opt/openadventurelog/deploy/import-adventurelog.sh
+```
+
+Pass the old container names if they differ: `import-adventurelog.sh <app> <db>`. The script:
+
+1. Checks the old database can run on this code. It stops if the old image was newer than the fork
+   (its schema has migrations the fork lacks); merge upstream into the fork and deploy first.
+2. Shows the old data's main counts and asks to confirm.
+3. Stops the old app container so nothing changes mid-copy. The old database keeps running, and
+   nothing in the old stack is modified or deleted.
+4. Backs up this instance, then replaces its database and uploads with the old ones. The uploads
+   include the app's signing key (`.secret_key`), so existing sessions and API keys keep working.
+5. Starts the app, which applies the fork's own migrations, and prints old and new counts side by
+   side.
+
+Afterwards, log in with your old accounts; the admin made on first install is gone. To undo, run
+the `deploy/restore.sh ... --with-media` line it prints, and `docker start adventurelog` brings
+the old app back. Once you are happy, remove the old stack yourself (`docker compose down` in its
+folder; add `-v` only when you are sure, because that deletes its data).
 
 ## Every deploy
 

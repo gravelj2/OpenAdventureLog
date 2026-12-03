@@ -131,19 +131,7 @@ fi
 # ── 4. Back up before anything changes ──────────────────────────────────────────────────────
 BACKUP="none"
 if db_running; then
-	BACKUP="backups/$(date +%Y%m%d-%H%M%S)-$(short "$OLD")"
-	say "Backing up to $BACKUP"
-	mkdir -p backups
-	chmod 700 backups
-	mkdir "$BACKUP"
-	cp .env "$BACKUP/"
-	docker compose exec -T db pg_dump -U adventure database >"$BACKUP/database.sql"
-	[[ -s "$BACKUP/database.sql" ]] || die "The database dump is empty; stopping before any change."
-	if docker volume inspect "$MEDIA_VOLUME" >/dev/null 2>&1; then
-		docker run --rm -v "$MEDIA_VOLUME:/data:ro" -v "$ROOT/$BACKUP:/backup" alpine:3.21 \
-			sh -c "tar czf /backup/media.tar.gz -C /data . && chown $(id -u):$(id -g) /backup/media.tar.gz"
-	fi
-	du -sh "$BACKUP" | sed 's/^/  size: /'
+	take_backup "$OLD"
 else
 	echo "No database is running yet, so there is nothing to back up."
 fi

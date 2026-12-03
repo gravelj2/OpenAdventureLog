@@ -63,6 +63,24 @@ record() {
 	printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$HISTORY"
 }
 
+# Backs up .env, the database and the media volume to backups/<date>-<time>-<commit>/ and sets
+# BACKUP to that folder. The commit in the name is what restore.sh sets the code back to.
+take_backup() {
+	BACKUP="backups/$(date +%Y%m%d-%H%M%S)-$(short "$1")"
+	say "Backing up to $BACKUP"
+	mkdir -p backups
+	chmod 700 backups
+	mkdir "$BACKUP"
+	cp .env "$BACKUP/"
+	docker compose exec -T db pg_dump -U adventure database >"$BACKUP/database.sql" </dev/null
+	[[ -s "$BACKUP/database.sql" ]] || die "The database dump is empty; stopping before any change."
+	if docker volume inspect "$MEDIA_VOLUME" >/dev/null 2>&1; then
+		docker run --rm -v "$MEDIA_VOLUME:/data:ro" -v "$ROOT/$BACKUP:/backup" alpine:3.21 \
+			sh -c "tar czf /backup/media.tar.gz -C /data . && chown $(id -u):$(id -g) /backup/media.tar.gz"
+	fi
+	du -sh "$BACKUP" | sed 's/^/  size: /'
+}
+
 wait_healthy() {
 	say "Starting containers and waiting for the health check (up to 5 minutes)"
 	if ! docker compose up -d --wait --wait-timeout 300; then

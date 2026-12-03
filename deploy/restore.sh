@@ -53,8 +53,8 @@ docker compose stop app
 docker compose up -d --wait db
 
 say "Replacing the database"
-docker compose exec -T db dropdb -U adventure --force database
-docker compose exec -T db createdb -U adventure -T template0 database
+docker compose exec -T db dropdb -U adventure --force database </dev/null
+docker compose exec -T db createdb -U adventure -T template0 database </dev/null
 docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U adventure -d database <"$DIR/database.sql" >/dev/null
 
 if [[ $WITH_MEDIA -eq 1 ]]; then
