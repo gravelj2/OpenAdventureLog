@@ -9,7 +9,6 @@
 		WandererIntegration
 	} from '#lib/types.js';
 	import ImmichLogo from '#lib/assets/immich.svg';
-	import GoogleMapsLogo from '#lib/assets/google_maps.svg';
 	import WandererLogoSrc from '#lib/assets/wanderer.svg';
 	import EndurainLogo from '#lib/assets/endurain.png';
 	import { BUILTIN_INTEGRATIONS } from './integrationCatalog';
@@ -18,13 +17,11 @@
 	import WeatherSunset from '~icons/mdi/weather-sunset';
 	import MapSearch from '~icons/mdi/map-search';
 	import LinkVariant from '~icons/mdi/link-variant';
-	import ServerIcon from '~icons/mdi/server';
 	import Sparkles from '~icons/mdi/sparkles';
 
 	interface Props {
 		user: User;
 		immichIntegration?: ImmichIntegration | null;
-		googleMapsEnabled?: boolean;
 		wandererEnabled?: boolean;
 		wandererIntegration?: WandererIntegration | null;
 		endurainEnabled?: boolean;
@@ -34,7 +31,6 @@
 	let {
 		user,
 		immichIntegration = $bindable(null),
-		googleMapsEnabled = $bindable(false),
 		wandererEnabled = $bindable(false),
 		wandererIntegration = $bindable(null),
 		endurainEnabled = $bindable(false),
@@ -737,79 +733,6 @@
 						{/if}
 					</div>
 				{/if}
-			</div>
-		</div>
-	</section>
-
-	<!-- Instance services -->
-	<section class="bg-base-100 rounded-2xl shadow-xl p-8">
-		<div class="flex items-center gap-4 mb-6">
-			<div class="p-3 bg-accent/10 rounded-xl text-accent">
-				<ServerIcon class="w-6 h-6" />
-			</div>
-			<div>
-				<h2 class="text-2xl font-bold">{$t('settings.integrations_hub.instance_title')}</h2>
-				<p class="text-base-content/80">{$t('settings.integrations_hub.instance_desc')}</p>
-			</div>
-		</div>
-
-		<div class="space-y-4">
-			<!-- Google Maps -->
-			<div class="rounded-xl border border-base-300 bg-base-200/60 p-5">
-				<div class="flex items-start gap-4">
-					<img
-						src={GoogleMapsLogo}
-						alt="Google Maps"
-						class="w-10 h-10 shrink-0 rounded-lg object-contain bg-base-100 p-1.5"
-					/>
-					<div class="min-w-0 flex-1">
-						<div class="flex items-start justify-between gap-3">
-							<h3 class="text-lg font-semibold">Google Maps</h3>
-							{#if googleMapsEnabled}
-								<span class="badge badge-success badge-sm shrink-0">{$t('settings.enabled')}</span>
-							{:else}
-								<span class="badge badge-warning badge-sm shrink-0">{$t('settings.disabled')}</span>
-							{/if}
-						</div>
-						<p class="text-sm text-base-content/80 mt-1">
-							{$t('google_maps.google_maps_integration_desc')}
-						</p>
-						{#if googleMapsEnabled}
-							<a
-								class="inline-block text-sm link link-primary mt-1"
-								href="https://adventurelog.app/docs/configuration/google_maps_integration.html"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{$t('settings.integrations_hub.learn_more')}
-							</a>
-						{/if}
-					</div>
-				</div>
-
-				<div class="mt-4">
-					{#if googleMapsEnabled}
-						<p class="text-sm text-base-content/80">
-							{$t('settings.integrations_hub.google_maps_active_hint')}
-						</p>
-					{:else if user.is_staff}
-						<p class="text-sm text-base-content/80">
-							{$t('immich.need_help')}
-							<a
-								class="link link-primary"
-								href="https://adventurelog.app/docs/configuration/google_maps_integration.html"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{$t('navbar.documentation')}
-							</a>
-						</p>
-					{:else}
-						<p class="text-sm text-base-content/80">
-							{$t('google_maps.google_maps_integration_desc_no_staff')}
-						</p>
-					{/if}
-				</div>
 			</div>
 		</div>
 	</section>

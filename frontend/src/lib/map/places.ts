@@ -7,7 +7,7 @@ import type {
 	Recommendation,
 	RecommendationResponse
 } from '#lib/types.js';
-import { googleContentImage } from '#lib/images.js';
+import { externalContentImage } from '#lib/images.js';
 import type { RecommendationCategory } from '#lib/recommendations/categories.js';
 
 export type PlacesSearchMeta = {
@@ -35,7 +35,6 @@ export function toPlaceResult(result: Record<string, unknown>): PlaceSearchResul
 		website: (result.website as string | null | undefined) ?? null,
 		phone_number: (result.phone_number as string | null | undefined) ?? null,
 		place_id: (result.place_id as string | null | undefined) ?? null,
-		google_maps_url: (result.google_maps_url as string | null | undefined) ?? null,
 		powered_by: result.powered_by ? String(result.powered_by) : undefined,
 		provider: result.provider
 			? String(result.provider)
@@ -90,9 +89,7 @@ export async function enrichPlace(place: PlaceSearchResult): Promise<PlaceSearch
 			description: (details.description as string | null | undefined) ?? place.description ?? null,
 			website: (details.website as string | null | undefined) ?? place.website ?? null,
 			phone_number:
-				(details.phone_number as string | null | undefined) ?? place.phone_number ?? null,
-			google_maps_url:
-				(details.google_maps_url as string | null | undefined) ?? place.google_maps_url ?? null
+				(details.phone_number as string | null | undefined) ?? place.phone_number ?? null
 		};
 	} catch {
 		return place;
@@ -177,7 +174,6 @@ export type QuickAddPayload = {
 	description?: string | null;
 	website?: string | null;
 	phone_number?: string | null;
-	google_maps_url?: string | null;
 	types?: string[];
 	photos?: string[];
 	type?: string;
@@ -210,7 +206,6 @@ async function postQuickAdd<T>(
 		description: payload.description,
 		website: payload.website,
 		phone_number: payload.phone_number,
-		google_maps_url: payload.google_maps_url,
 		types: payload.types || [],
 		photos: payload.photos || [],
 		is_public: false
@@ -271,7 +266,6 @@ export function placeToQuickAddPayload(place: PlaceSearchResult): QuickAddPayloa
 		description: place.description,
 		website: place.website,
 		phone_number: place.phone_number,
-		google_maps_url: place.google_maps_url,
 		types: place.types,
 		photos: place.photos,
 		type: place.type
@@ -288,24 +282,11 @@ export function recommendationToQuickAddPayload(rec: Recommendation): QuickAddPa
 		description: rec.description,
 		website: rec.website,
 		phone_number: rec.phone_number,
-		google_maps_url: rec.google_maps_url,
 		rating: rec.rating,
 		review_count: rec.review_count,
 		types: rec.types,
 		photos: rec.photos
 	};
-}
-
-/**
- * A smaller copy of an app Google photo (`/api/places/photo/?...`) for thumbnails.
- * Other addresses are returned unchanged.
- */
-export function placePhotoThumbnail(url: string, size = 200): string {
-	if (!url.startsWith('/api/places/photo/')) return url;
-	const [path, query = ''] = url.split('?');
-	const params = new URLSearchParams(query);
-	params.set('size', String(size));
-	return `${path}?${params.toString()}`;
 }
 
 /** Photo URLs to import after save (matches LocationModal quick-start add-details flow). */
@@ -319,10 +300,7 @@ export function extractGooglePhotoUrls(
 	}
 	return (images ?? [])
 		.map((img) => img?.image)
-		.filter(
-			(url): url is string =>
-				typeof url === 'string' && /^(https?:\/\/|\/api\/places\/photo\/)/i.test(url.trim())
-		)
+		.filter((url): url is string => typeof url === 'string' && /^https?:\/\//i.test(url.trim()))
 		.slice(0, 5);
 }
 
@@ -336,10 +314,10 @@ export function placeToLocationPrefill(place: PlaceSearchResult) {
 		longitude: place.lng,
 		description: place.description,
 		rating: place.rating ?? NaN,
-		link: place.website || place.google_maps_url || null,
+		link: place.website || null,
 		tags: place.types?.slice(0, 8) || [],
 		photos: photoUrls,
-		images: photoUrls.map((url, i) => googleContentImage(`place-${i}`, url, i === 0))
+		images: photoUrls.map((url, i) => externalContentImage(`place-${i}`, url, i === 0))
 	};
 }
 
@@ -353,10 +331,10 @@ export function recommendationToLocationPrefill(rec: Recommendation) {
 		longitude: rec.longitude,
 		description: rec.description,
 		rating: rec.rating ?? NaN,
-		link: rec.website || rec.google_maps_url || null,
+		link: rec.website || null,
 		tags: rec.types?.slice(0, 8) || [],
 		photos: photoUrls,
-		images: photoUrls.map((url, i) => googleContentImage(`rec-${i}`, url, i === 0))
+		images: photoUrls.map((url, i) => externalContentImage(`rec-${i}`, url, i === 0))
 	};
 }
 
@@ -373,7 +351,7 @@ export function recommendationToLodgingPrefill(
 		type: '',
 		description: rec.description,
 		rating: rec.rating,
-		link: rec.website || rec.google_maps_url || null,
+		link: rec.website || null,
 		check_in: null,
 		check_out: null,
 		timezone: null,
@@ -387,7 +365,7 @@ export function recommendationToLodgingPrefill(
 		collection: collectionId,
 		created_at: '',
 		updated_at: '',
-		images: (rec.photos || []).map((url, i) => googleContentImage(`rec-${i}`, url, i === 0)),
+		images: (rec.photos || []).map((url, i) => externalContentImage(`rec-${i}`, url, i === 0)),
 		attachments: []
 	} as Lodging;
 }
@@ -443,10 +421,8 @@ export async function refetchPins(): Promise<import('#lib/types.js').Pin[]> {
 export function formatProviderLabel(provider?: string | null): string | null {
 	const normalized = (provider || '').trim().toLowerCase();
 	if (!normalized) return null;
-	if (normalized === 'google') return 'Google Maps';
 	if (normalized === 'osm' || normalized === 'nominatim') return 'OpenStreetMap';
-	if (normalized === 'mixed') return 'Google Maps + OpenStreetMap';
-	if (normalized === 'google+wikipedia') return 'Google Maps + Wikipedia';
+	if (normalized === 'osm+wikipedia') return 'OpenStreetMap + Wikipedia';
 	if (normalized === 'wikipedia') return 'Wikipedia';
 	return provider || null;
 }

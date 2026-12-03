@@ -71,7 +71,7 @@ function isDecided(url: URL): boolean {
 const PARIS = { lat: 48.8584, lon: 2.2945 };
 
 /**
- * The backend answers place lookups by calling Nominatim, Wikipedia and Google. Those calls
+ * The backend answers place lookups by calling Nominatim, Overpass and Wikipedia. Those calls
  * are slow, rate-limited and can fail, which made location creation flaky in practice (one
  * run saw a 502 from `/api/places/reverse/`). The browser reaches them through the app's own
  * `/api/places/*` routes, so they are answered here instead.

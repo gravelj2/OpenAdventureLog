@@ -17,7 +17,7 @@
 	import { formatProviderLabel } from '#lib/map/places.js';
 	import ImageDisplayModal from '#lib/components/ImageDisplayModal.svelte';
 	import ImageFrame from '#lib/components/ImageFrame.svelte';
-	import { googleContentImage } from '#lib/images.js';
+	import { externalContentImage } from '#lib/images.js';
 	import { page } from '$app/state';
 	import { dateFormatFromUser, formatDisplayDate } from '#lib/dateFormat.js';
 
@@ -133,7 +133,7 @@
 
 	function openPhotoUrls(urls: string[], title: string, subtitle = '', startIndex = 0) {
 		selectedPhotos = urls.map((url, index) =>
-			googleContentImage(`photo-${index}`, url, index === 0)
+			externalContentImage(`photo-${index}`, url, index === 0)
 		);
 		photoTitle = title;
 		photoSubtitle = subtitle;
@@ -224,9 +224,7 @@
 		selectionKind === 'place'
 			? formatProviderLabel(place?.provider || place?.powered_by)
 			: selectionKind === 'recommendation' && recommendation
-				? recommendation.source === 'google'
-					? 'Google Maps'
-					: 'OpenStreetMap'
+				? 'OpenStreetMap'
 				: null
 	);
 	let selectionKey = $derived(
@@ -436,7 +434,7 @@
 								class="aspect-square rounded-lg overflow-hidden border border-base-300 hover:ring-2 ring-primary w-full"
 								onclick={() => openPhotoUrls(externalPhotoUrls, title || '', subtitle || '', i)}
 							>
-								<ImageFrame source="google" className="w-full h-full">
+								<ImageFrame source="url" className="w-full h-full">
 									<img src={photo} alt="" class="w-full h-full object-cover" />
 								</ImageFrame>
 							</button>
@@ -559,9 +557,9 @@
 						{place.phone_number}
 					</a>
 				{/if}
-				{#if place.website || place.google_maps_url}
+				{#if place.website}
 					<a
-						href={place.website || place.google_maps_url}
+						href={place.website}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="btn btn-ghost btn-sm gap-2 justify-start"
@@ -583,9 +581,9 @@
 						{recommendation.phone_number}
 					</a>
 				{/if}
-				{#if recommendation.website || recommendation.google_maps_url}
+				{#if recommendation.website}
 					<a
-						href={recommendation.website || recommendation.google_maps_url}
+						href={recommendation.website}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="btn btn-ghost btn-sm gap-2 justify-start"

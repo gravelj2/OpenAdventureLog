@@ -16,7 +16,6 @@
 	let storedInitialVisitDate: string | null = $state(null);
 
 	let modal: HTMLDialogElement;
-	let googleMapsEnabled = $state(false);
 	let pendingGooglePhotoUrls: string[] = $state([]);
 
 	// Whether a save/create occurred during this modal session
@@ -144,8 +143,8 @@
 		if (typeof prefill.latitude === 'number') location.latitude = prefill.latitude;
 		if (typeof prefill.longitude === 'number') location.longitude = prefill.longitude;
 		if (typeof prefill.rating === 'number') location.rating = prefill.rating;
-		if (!location.link && (prefill.website || prefill.google_maps_url)) {
-			location.link = prefill.website || prefill.google_maps_url;
+		if (!location.link && prefill.website) {
+			location.link = prefill.website;
 		}
 		if (!location.description && prefill.description) {
 			location.description = prefill.description;
@@ -167,17 +166,6 @@
 		);
 		if (photos.length > 0) {
 			pendingGooglePhotoUrls = photos;
-		}
-	}
-
-	async function loadIntegrations() {
-		try {
-			const res = await fetch('/api/integrations/');
-			if (!res.ok) return;
-			const integrations = await res.json();
-			googleMapsEnabled = Boolean(integrations?.google_maps);
-		} catch {
-			googleMapsEnabled = false;
 		}
 	}
 
@@ -269,8 +257,6 @@
 		if (!isEditMode && locationToEdit) {
 			initPendingGooglePhotosFromPrefill(locationToEdit);
 		}
-
-		void loadIntegrations();
 	});
 
 	function close() {
@@ -408,7 +394,6 @@
 			{#if steps[0].selected && !isEditMode}
 				<!-- Main Content -->
 				<LocationQuickStart
-					googleEnabled={googleMapsEnabled}
 					collectionId={collection?.id || null}
 					itineraryDate={storedInitialVisitDate}
 					itineraryLabel={itineraryDayLabel}

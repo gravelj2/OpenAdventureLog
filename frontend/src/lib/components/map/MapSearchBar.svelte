@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { run } from 'svelte/legacy';
 
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import type { MapSearchMode, Pin, PlaceSearchResult } from '#lib/types.js';
 	import { searchPlaces } from '#lib/map/places.js';
@@ -40,7 +40,6 @@
 
 	let placeResults: PlaceSearchResult[] = $state([]);
 	let showDropdown = $state(false);
-	let searchTimeout: ReturnType<typeof setTimeout>;
 	let placeProvider: string | null = null;
 
 	const modes: {
@@ -89,14 +88,19 @@
 			searchError = null;
 			return;
 		}
-		clearTimeout(searchTimeout);
 		if (query.trim().length < 3) {
 			placeResults = [];
 			searchError = null;
 			isSearching = false;
-			return;
 		}
-		searchTimeout = setTimeout(runPlaceSearch, 300);
+	}
+
+	// Place search runs on Enter, not while typing: the public Nominatim server does not allow
+	// search-as-you-type.
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || mode !== 'places') return;
+		event.preventDefault();
+		void runPlaceSearch();
 	}
 
 	async function runPlaceSearch() {
@@ -137,8 +141,6 @@
 	function handleRandomClick() {
 		dispatch('random');
 	}
-
-	onMount(() => () => clearTimeout(searchTimeout));
 </script>
 
 <div class="flex flex-col gap-1.5 sm:gap-2 w-full min-w-0">
@@ -187,6 +189,8 @@
 							: $t('map.search_places_placeholder')}
 						bind:value={query}
 						oninput={handleInput}
+						onkeydown={handleKeydown}
+						enterkeyhint="search"
 						onfocus={() => {
 							if (mode === 'places' && placeResults.length) showDropdown = true;
 						}}

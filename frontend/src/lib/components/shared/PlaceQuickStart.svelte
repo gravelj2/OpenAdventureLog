@@ -39,7 +39,6 @@
 		website?: string | null;
 		phone_number?: string | null;
 		place_id?: string | null;
-		google_maps_url?: string | null;
 		powered_by?: string;
 		provider?: string;
 	};
@@ -57,7 +56,6 @@
 
 	interface Props {
 		mode?: 'location' | 'lodging';
-		googleEnabled?: boolean;
 		collectionId?: string | null;
 		itineraryDate?: string | null;
 		itineraryLabel?: string | null;
@@ -66,7 +64,6 @@
 
 	let {
 		mode = 'location',
-		googleEnabled = false,
 		collectionId = null,
 		itineraryDate = null,
 		itineraryLabel = null,
@@ -85,7 +82,6 @@
 	let isEnrichingDescription = $state(false);
 	let isQuickAdding = $state(false);
 	let quickAddedLocation: any = $state(null);
-	let searchTimeout: ReturnType<typeof setTimeout>;
 	let selectedMarker: { lng: number; lat: number } | null = $state(null);
 	let locationData: LocationData | null = $state(null);
 	let selectedQuickAddCategory: Category | null = $state(null);
@@ -96,10 +92,8 @@
 	function formatProviderLabel(provider?: string | null): string | null {
 		const normalized = (provider || '').trim().toLowerCase();
 		if (!normalized) return null;
-		if (normalized === 'google') return 'Google Maps';
 		if (normalized === 'osm' || normalized === 'nominatim') return 'OpenStreetMap';
-		if (normalized === 'mixed') return 'Google Maps + OpenStreetMap';
-		if (normalized === 'google+wikipedia') return 'Google Maps + Wikipedia';
+		if (normalized === 'osm+wikipedia') return 'OpenStreetMap + Wikipedia';
 		if (normalized === 'wikipedia') return 'Wikipedia';
 		return provider || null;
 	}
@@ -121,7 +115,6 @@
 			website: result.website || null,
 			phone_number: result.phone_number || null,
 			place_id: result.place_id || null,
-			google_maps_url: result.google_maps_url || null,
 			powered_by: result.powered_by,
 			provider: result.provider || result.powered_by
 		};
@@ -252,8 +245,7 @@
 				review_count: details.review_count ?? selectedLocation.review_count ?? null,
 				description: details.description || selectedLocation.description || null,
 				website: details.website || selectedLocation.website || null,
-				phone_number: details.phone_number || selectedLocation.phone_number || null,
-				google_maps_url: details.google_maps_url || selectedLocation.google_maps_url || null
+				phone_number: details.phone_number || selectedLocation.phone_number || null
 			};
 		} catch (error) {
 			console.error('Place details enrichment error:', error);
@@ -285,11 +277,12 @@
 		}
 	}
 
-	function handleSearchInput() {
-		clearTimeout(searchTimeout);
-		searchTimeout = setTimeout(() => {
-			searchLocations(searchQuery);
-		}, 300);
+	// fork: search when asked (Enter or the button), not on every keystroke: the public
+	// OpenStreetMap search does not allow search-as-you-type.
+	function handleSearchKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		void searchLocations(searchQuery);
 	}
 
 	async function selectSearchResult(location: SelectedPlace) {
@@ -464,7 +457,6 @@
 			website: selectedLocation.website || null,
 			phone_number: selectedLocation.phone_number || null,
 			place_id: selectedLocation.place_id || null,
-			google_maps_url: selectedLocation.google_maps_url || null,
 			types: selectedLocation.types || [],
 			selected_category: selectedQuickAddCategory
 		};
@@ -518,7 +510,6 @@
 				description: prefill.description,
 				website: prefill.website,
 				phone_number: prefill.phone_number,
-				google_maps_url: prefill.google_maps_url,
 				types: prefill.types || [],
 				photos: prefill.photos || [],
 				collection: collectionId,
@@ -592,7 +583,6 @@
 		}, 50);
 		return () => {
 			clearTimeout(focusTimer);
-			clearTimeout(searchTimeout);
 		};
 	});
 
@@ -644,34 +634,41 @@
 			<div class="card-body p-6 space-y-4">
 				<div class="flex flex-col">
 					<label class="field-label" for="quickstart-search-location">
-						{#if googleEnabled}
-							{mode === 'lodging' ? 'Search Google Maps for Lodging' : 'Search Google Maps'}
-						{:else}
-							{$t('adventures.search_location')}
-						{/if}
+						{$t('adventures.search_location')}
 					</label>
-					<div class="relative">
-						<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-							<SearchIcon class="w-5 h-5 text-base-content/40" />
+					<div class="flex gap-2">
+						<div class="relative flex-1">
+							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+								<SearchIcon class="w-5 h-5 text-base-content/40" />
+							</div>
+							<input
+								type="text"
+								id="quickstart-search-location"
+								bind:value={searchQuery}
+								onkeydown={handleSearchKeydown}
+								enterkeyhint="search"
+								placeholder={$t('adventures.search_placeholder') ||
+									'Enter city, location, or landmark...'}
+								class="input w-full pl-10 pr-4"
+								class:input-primary={selectedLocation}
+							/>
+							{#if searchQuery && !selectedLocation}
+								<button
+									class="absolute inset-y-0 right-0 pr-3 flex items-center"
+									onclick={clearSelection}
+								>
+									<ClearIcon class="w-4 h-4 text-base-content/40 hover:text-base-content" />
+								</button>
+							{/if}
 						</div>
-						<input
-							type="text"
-							id="quickstart-search-location"
-							bind:value={searchQuery}
-							oninput={handleSearchInput}
-							placeholder={$t('adventures.search_placeholder') ||
-								'Enter city, location, or landmark...'}
-							class="input w-full pl-10 pr-4"
-							class:input-primary={selectedLocation}
-						/>
-						{#if searchQuery && !selectedLocation}
-							<button
-								class="absolute inset-y-0 right-0 pr-3 flex items-center"
-								onclick={clearSelection}
-							>
-								<ClearIcon class="w-4 h-4 text-base-content/40 hover:text-base-content" />
-							</button>
-						{/if}
+						<button
+							type="button"
+							class="btn btn-primary"
+							onclick={() => searchLocations(searchQuery)}
+							disabled={isSearching || searchQuery.trim().length < 3}
+						>
+							{$t('navbar.search')}
+						</button>
 					</div>
 				</div>
 
@@ -847,7 +844,7 @@
 				</div>
 			</div>
 
-			{#if googleEnabled && supportsCategory}
+			{#if supportsCategory}
 				<div class="card bg-base-100 border border-base-300">
 					<div class="card-body p-4">
 						<div class="flex flex-col gap-2">
@@ -883,7 +880,7 @@
 				{$t('adventures.cancel') || 'Cancel'}
 			</button>
 
-			{#if selectedLocation && selectedMarker && googleEnabled}
+			{#if selectedLocation && selectedMarker}
 				<button class="btn btn-outline sm:flex-1" onclick={continueWithDetails}>
 					<PencilIcon class="w-4 h-4" />
 					{$t('adventures.add_details') || 'Add Details'}

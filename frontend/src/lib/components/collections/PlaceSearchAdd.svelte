@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import type {
 		Collection,
@@ -16,7 +15,6 @@
 		placeToQuickAddPayload,
 		quickAddLocation,
 		resolveQuickAddPayload,
-		placePhotoThumbnail,
 		searchPlaces
 	} from '#lib/map/places.js';
 	import { renderMarkdown } from '#lib/markdown.js';
@@ -76,7 +74,6 @@
 	const DESC_LIMIT = 220;
 	let dayIndex = $state<number | ''>('');
 	const days = $derived(indexedDays(collection));
-	let timer: ReturnType<typeof setTimeout> | undefined;
 	let requestId = 0;
 
 	const alreadyAdded = $derived(
@@ -90,19 +87,25 @@
 	const showDropdown = $derived(open && (searching || searchError || hasSearched));
 
 	function onInput() {
-		clearTimeout(timer);
-		const q = query.trim();
-		if (q.length < MIN_QUERY) {
+		if (query.trim().length < MIN_QUERY) {
 			requestId++;
 			results = [];
 			searching = false;
 			searchError = null;
 			hasSearched = false;
-			return;
 		}
+	}
+
+	// Place search runs on Enter, not while typing: the public Nominatim server does not allow
+	// search-as-you-type.
+	function onKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		const q = query.trim();
+		if (q.length < MIN_QUERY) return;
 		searching = true;
 		open = true;
-		timer = setTimeout(() => void run(q), 300);
+		void run(q);
 	}
 
 	async function run(q: string) {
@@ -137,7 +140,6 @@
 
 	/** Resets the search box and drops the picked place. */
 	export function clear() {
-		clearTimeout(timer);
 		requestId++;
 		query = '';
 		results = [];
@@ -206,8 +208,6 @@
 	function onWindowKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && open) open = false;
 	}
-
-	onDestroy(() => clearTimeout(timer));
 </script>
 
 <svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKeydown} />
@@ -226,6 +226,8 @@
 			aria-label={$t('collection.find_place')}
 			bind:value={query}
 			oninput={onInput}
+			onkeydown={onKeydown}
+			enterkeyhint="search"
 			onfocus={() => {
 				if (hasSearched || searching) open = true;
 			}}
@@ -296,7 +298,7 @@
 					<div class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
 						{#each picked.photos.slice(0, 6) as photo (photo)}
 							<img
-								src={placePhotoThumbnail(photo, 320)}
+								src={photo}
 								alt=""
 								loading="lazy"
 								class="h-24 w-32 shrink-0 rounded-lg object-cover"

@@ -13,7 +13,7 @@
 	import CheckIcon from '~icons/mdi/check';
 	import CloseIcon from '~icons/mdi/close';
 	import ImageIcon from '~icons/mdi/image';
-	import GoogleIcon from '~icons/mdi/google';
+	import GoogleIcon from '~icons/mdi/image-multiple';
 
 	import { addToast } from '#lib/toasts.js';
 	import { startJob, waitForJob } from '#lib/jobs.js';
@@ -125,7 +125,7 @@
 		immichIntegration?: boolean;
 		copyImmichLocally?: boolean;
 		defaultDate?: string;
-		/** Google photo URLs from place search; imported only when the user chooses. */
+		/** Photo URLs that came with a picked place; imported only when the user chooses. */
 		pendingGooglePhotoUrls?: string[];
 		// Import temporary recommendation images (id starting with 'rec-') once objectId is available
 		importInProgress?: boolean;
@@ -163,7 +163,7 @@
 				const blob = await res.blob();
 				const file = new File([blob], 'image.jpg', { type: blob.type || 'image/jpeg' });
 
-				const newImage = await uploadImageToServer(file, { source: 'google' });
+				const newImage = await uploadImageToServer(file, { source: 'url' });
 				if (newImage) {
 					images = images.map((i) => (i.id === img.id ? newImage : i));
 					dispatch('imagesUpdated', images);
@@ -434,8 +434,7 @@
 				body: JSON.stringify({
 					content_type: contentType,
 					object_id: objectId,
-					urls,
-					source: 'google'
+					urls
 				})
 			});
 			const finished = await waitForJob(started.id);
@@ -690,12 +689,7 @@
 								onclick={() => toggleGooglePhotoSelection(url)}
 								disabled={importingGooglePhotos}
 							>
-								<img
-									src={url}
-									alt="Google place"
-									class="w-full h-full object-cover"
-									loading="lazy"
-								/>
+								<img src={url} alt="Place" class="w-full h-full object-cover" loading="lazy" />
 								{#if !deselectedGooglePhotoUrls.has(url)}
 									<div
 										class="absolute top-1 right-1 bg-primary text-primary-content rounded-full p-0.5"
@@ -741,7 +735,7 @@
 				</div>
 
 				{#if !objectId}
-					<p class="text-sm text-warning mt-2">Save the item first to import Google photos.</p>
+					<p class="text-sm text-warning mt-2">Save the item first to import these photos.</p>
 				{/if}
 
 				{#if googlePhotoError}

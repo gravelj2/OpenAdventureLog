@@ -49,7 +49,6 @@ type SessionsListResponse = {
 };
 
 type IntegrationsSummary = {
-	google_maps: boolean;
 	wanderer: { exists: boolean };
 	endurain?: { exists: boolean };
 };
@@ -112,7 +111,6 @@ export const load: PageServerLoad = async (event) => {
 			publicUrl: publicUrlJson.public_url,
 			allowPublicAccess: publicUrlJson.allow_public_access ?? true,
 			socialProviders,
-			googleMapsEnabled: integrations.google_maps,
 			wandererEnabled: integrations.wanderer.exists,
 			wandererIntegration,
 			endurainEnabled: integrations.endurain?.exists ?? false,

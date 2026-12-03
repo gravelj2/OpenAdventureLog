@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import { renderMarkdown } from '#lib/markdown.js';
 	import FetchIcon from '~icons/mdi/download';
-	import type { IntegrationsResponse } from '#lib/integrations.js';
 
 	interface Props {
 		text?: string | null | undefined;
@@ -28,25 +26,12 @@
 	let is_preview = $state(false);
 	let isFetching = $state(false);
 	let fetchError = $state('');
-	let googleMapsEnabled = $state(false);
 
 	let canFetch = $derived(
 		enableFetch && !fetchDisabled && Boolean(fetchName?.trim()) && !isFetching
 	);
 
-	onMount(async () => {
-		if (!enableFetch) return;
-		try {
-			const res = await fetch('/api/integrations/');
-			if (!res.ok) return;
-			const integrations: IntegrationsResponse = await res.json();
-			googleMapsEnabled = Boolean(integrations?.google_maps);
-		} catch {
-			googleMapsEnabled = false;
-		}
-	});
-
-	async function fetchDescription(source: 'wikipedia' | 'google') {
+	async function fetchDescription() {
 		const name = fetchName?.trim();
 		if (!name || isFetching) return;
 
@@ -56,8 +41,7 @@
 		try {
 			const params = new URLSearchParams({
 				name,
-				lang: fetchLang || 'en',
-				source
+				lang: fetchLang || 'en'
 			});
 			const response = await fetch(`/api/places/description/?${params.toString()}`);
 			const data = await response.json().catch(() => ({}));
@@ -65,15 +49,9 @@
 				text = data.extract;
 				return;
 			}
-			fetchError =
-				source === 'google'
-					? $t('adventures.google_maps_error') || 'Failed to fetch description from Google Maps'
-					: $t('adventures.wikipedia_error') || 'Failed to fetch description from Wikipedia';
+			fetchError = $t('adventures.wikipedia_error') || 'Failed to fetch description from Wikipedia';
 		} catch {
-			fetchError =
-				source === 'google'
-					? $t('adventures.google_maps_error') || 'Failed to fetch description from Google Maps'
-					: $t('adventures.wikipedia_error') || 'Failed to fetch description from Wikipedia';
+			fetchError = $t('adventures.wikipedia_error') || 'Failed to fetch description from Wikipedia';
 		} finally {
 			isFetching = false;
 		}
@@ -104,52 +82,19 @@
 		</div>
 
 		{#if enableFetch}
-			{#if googleMapsEnabled}
-				<div class="dropdown dropdown-end">
-					<button
-						type="button"
-						tabindex="0"
-						class="btn btn-ghost btn-xs h-7 min-h-7 gap-1.5"
-						disabled={!canFetch}
-					>
-						{#if isFetching}
-							<span class="loading loading-spinner loading-xs"></span>
-						{:else}
-							<FetchIcon class="w-3.5 h-3.5" />
-						{/if}
-						{$t('adventures.generate_desc')}
-					</button>
-					<ul
-						tabindex="-1"
-						class="dropdown-content menu bg-base-100 rounded-box z-30 w-44 p-1 shadow-lg border border-base-300"
-					>
-						<li>
-							<button type="button" onclick={() => fetchDescription('wikipedia')}>
-								{$t('adventures.wikipedia')}
-							</button>
-						</li>
-						<li>
-							<button type="button" onclick={() => fetchDescription('google')}>
-								{$t('adventures.google_maps')}
-							</button>
-						</li>
-					</ul>
-				</div>
-			{:else}
-				<button
-					type="button"
-					class="btn btn-ghost btn-xs h-7 min-h-7 gap-1.5"
-					onclick={() => fetchDescription('wikipedia')}
-					disabled={!canFetch}
-				>
-					{#if isFetching}
-						<span class="loading loading-spinner loading-xs"></span>
-					{:else}
-						<FetchIcon class="w-3.5 h-3.5" />
-					{/if}
-					{$t('adventures.generate_desc')}
-				</button>
-			{/if}
+			<button
+				type="button"
+				class="btn btn-ghost btn-xs h-7 min-h-7 gap-1.5"
+				onclick={() => fetchDescription()}
+				disabled={!canFetch}
+			>
+				{#if isFetching}
+					<span class="loading loading-spinner loading-xs"></span>
+				{:else}
+					<FetchIcon class="w-3.5 h-3.5" />
+				{/if}
+				{$t('adventures.generate_desc')}
+			</button>
 		{/if}
 	</div>
 

@@ -16,7 +16,6 @@
 	let storedInitialVisitDate: string | null = $state(null);
 
 	let modal: HTMLDialogElement;
-	let googleMapsEnabled = $state(false);
 	let isEditMode = $state(false);
 	let pendingGooglePhotoUrls: string[] = $state([]);
 
@@ -82,8 +81,8 @@
 		if (typeof prefill.latitude === 'number') current.latitude = prefill.latitude;
 		if (typeof prefill.longitude === 'number') current.longitude = prefill.longitude;
 		if (typeof prefill.rating === 'number') current.rating = prefill.rating;
-		if (!current.link && (prefill.website || prefill.google_maps_url)) {
-			current.link = prefill.website || prefill.google_maps_url;
+		if (!current.link && prefill.website) {
+			current.link = prefill.website;
 		}
 		if (!current.description && prefill.description) {
 			current.description = prefill.description;
@@ -96,17 +95,6 @@
 		pendingGooglePhotoUrls = Array.isArray(prefill.photos)
 			? prefill.photos.filter((url: unknown) => typeof url === 'string' && url.trim()).slice(0, 5)
 			: [];
-	}
-
-	async function loadIntegrations() {
-		try {
-			const res = await fetch('/api/integrations/');
-			if (!res.ok) return;
-			const integrations = await res.json();
-			googleMapsEnabled = Boolean(integrations?.google_maps);
-		} catch {
-			googleMapsEnabled = false;
-		}
 	}
 
 	function createEmptyLodging(): Lodging {
@@ -221,8 +209,6 @@
 		} else {
 			setStep(0);
 		}
-
-		void loadIntegrations();
 	});
 
 	function handleDetailsSave(e: CustomEvent) {
@@ -394,7 +380,6 @@
 		<div class="flex-1 min-h-0 overflow-hidden [&>*]:h-full [&>*]:min-h-0">
 			{#if steps[0].selected && !isEditMode}
 				<LodgingQuickStart
-					googleEnabled={googleMapsEnabled}
 					collectionId={collection?.id || null}
 					itineraryDate={storedInitialVisitDate}
 					itineraryLabel={itineraryDayLabel}

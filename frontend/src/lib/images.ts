@@ -15,10 +15,15 @@ export function normalizeContentImage(
 	};
 }
 
-export function googleContentImage(id: string, image: string, isPrimary = false): ContentImage {
-	return normalizeContentImage({ id, image, is_primary: isPrimary, source: 'google' });
+/** A photo that came with a picked place (an http(s) URL), shown before it is imported. */
+export function externalContentImage(id: string, image: string, isPrimary = false): ContentImage {
+	return normalizeContentImage({ id, image, is_primary: isPrimary, source: 'url' });
 }
 
-export function defaultImageSource(source?: ImageSource | null): ImageSource {
-	return source ?? 'upload';
+const IMAGE_SOURCES: readonly string[] = ['upload', 'wikipedia', 'url', 'immich'];
+
+/** Sources this app no longer knows (images once labelled Google) show as plain URLs. */
+export function defaultImageSource(source?: ImageSource | string | null): ImageSource {
+	if (!source) return 'upload';
+	return IMAGE_SOURCES.includes(source) ? (source as ImageSource) : 'url';
 }

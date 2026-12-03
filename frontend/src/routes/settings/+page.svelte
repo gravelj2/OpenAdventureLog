@@ -46,7 +46,6 @@
 	let new_email = $state('');
 	let public_url: string = $derived(data.props.publicUrl);
 	let immichIntegration = $state<ImmichIntegration | null>(null);
-	let googleMapsEnabled = $state(false);
 	let wandererEnabled = $state(false);
 	let wandererIntegration: WandererIntegration | null = $state(null);
 	let endurainEnabled = $state(false);
@@ -90,7 +89,6 @@
 		const nextUser = data.user;
 		const nextEmails = data.props.emails;
 		const nextImmich = data.props.immichIntegration;
-		const nextGoogleMaps = data.props.googleMapsEnabled;
 		const nextWandererEnabled = data.props.wandererEnabled;
 		const nextWanderer = data.props.wandererIntegration;
 		const nextEndurainEnabled = data.props.endurainEnabled;
@@ -107,7 +105,6 @@
 				emails = nextEmails;
 			}
 			immichIntegration = nextImmich;
-			googleMapsEnabled = nextGoogleMaps;
 			wandererEnabled = nextWandererEnabled;
 			wandererIntegration = nextWanderer;
 			endurainEnabled = nextEndurainEnabled;
@@ -628,7 +625,6 @@
 					<IntegrationsSettings
 						{user}
 						bind:immichIntegration
-						bind:googleMapsEnabled
 						bind:wandererEnabled
 						bind:wandererIntegration
 						bind:endurainEnabled

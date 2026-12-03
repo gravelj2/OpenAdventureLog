@@ -199,7 +199,7 @@
 				form.append('image', file);
 				form.append('object_id', item.id);
 				form.append('content_type', contentType || 'location');
-				form.append('source', img.source || 'google');
+				form.append('source', img.source || 'url');
 
 				const upload = await fetch('/locations?/image', {
 					method: 'POST',

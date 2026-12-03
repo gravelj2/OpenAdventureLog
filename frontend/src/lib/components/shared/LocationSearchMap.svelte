@@ -3,6 +3,7 @@
 	import FullMap from '#lib/components/map/FullMap.svelte';
 	import { Marker } from 'svelte-maplibre';
 	import { t } from 'svelte-i18n';
+	import { formatProviderLabel } from '#lib/map/places.js';
 
 	import SearchIcon from '~icons/mdi/magnify';
 	import LocationIcon from '~icons/mdi/crosshairs-gps';
@@ -90,7 +91,6 @@
 	let mapCenter: [number, number] = $state([-74.5, 40]);
 	let mapZoom: number | undefined = $state(2);
 	let mapBounds: [[number, number], [number, number]] | null = $state(null);
-	let searchTimeout: ReturnType<typeof setTimeout>;
 	let initialApplied = $state(false);
 	let initialTransportationApplied = $state(false);
 	let isInitializing = false;
@@ -100,17 +100,6 @@
 
 	function isFiniteCoordinatePair(lat: unknown, lng: unknown): boolean {
 		return Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
-	}
-
-	function formatProviderLabel(provider?: string | null): string | null {
-		const normalized = (provider || '').trim().toLowerCase();
-		if (!normalized) return null;
-		if (normalized === 'google') return 'Google Maps';
-		if (normalized === 'osm' || normalized === 'nominatim') return 'OpenStreetMap';
-		if (normalized === 'mixed') return 'Google Maps + OpenStreetMap';
-		if (normalized === 'google+wikipedia') return 'Google Maps + Wikipedia';
-		if (normalized === 'wikipedia') return 'Wikipedia';
-		return provider || null;
 	}
 
 	// Track any provided codes (airport / station / etc)
@@ -169,8 +158,6 @@
 	let endLocationData: LocationMeta | null = $state(null);
 	let isSearchingStart = $state(false);
 	let isSearchingEnd = $state(false);
-	let startSearchTimeout: ReturnType<typeof setTimeout>;
-	let endSearchTimeout: ReturnType<typeof setTimeout>;
 
 	async function applyInitialSelection(selection: GeoSelection) {
 		selectedLocation = selection;
@@ -340,28 +327,12 @@
 		}
 	}
 
-	function handleSearchInput() {
-		if (isInitializing) return;
-		clearTimeout(searchTimeout);
-		searchTimeout = setTimeout(() => {
-			searchLocations(searchQuery);
-		}, 300);
-	}
-
-	function handleStartSearchInput() {
-		if (isInitializing) return;
-		clearTimeout(startSearchTimeout);
-		startSearchTimeout = setTimeout(() => {
-			searchStartLocation(startSearchQuery);
-		}, 300);
-	}
-
-	function handleEndSearchInput() {
-		if (isInitializing) return;
-		clearTimeout(endSearchTimeout);
-		endSearchTimeout = setTimeout(() => {
-			searchEndLocation(endSearchQuery);
-		}, 300);
+	// Searches run on Enter, not while typing: the public Nominatim server does not allow
+	// search-as-you-type.
+	function onSearchEnter(event: KeyboardEvent, search: () => void) {
+		if (event.key !== 'Enter' || isInitializing) return;
+		event.preventDefault();
+		search();
 	}
 
 	function deriveCode(value: string | undefined, fallback?: string): string | null {
@@ -787,7 +758,8 @@
 						type="text"
 						id="search-start-location"
 						bind:value={startSearchQuery}
-						oninput={handleStartSearchInput}
+						onkeydown={(e) => onSearchEnter(e, () => searchStartLocation(startSearchQuery))}
+						enterkeyhint="search"
 						placeholder={airportMode
 							? $t('adventures.airport_code_examples')
 							: $t('transportation.enter_from_location')}
@@ -861,7 +833,8 @@
 						type="text"
 						id="search-end-location"
 						bind:value={endSearchQuery}
-						oninput={handleEndSearchInput}
+						onkeydown={(e) => onSearchEnter(e, () => searchEndLocation(endSearchQuery))}
+						enterkeyhint="search"
 						placeholder={airportMode
 							? $t('adventures.airport_code_examples')
 							: $t('transportation.enter_to_location')}
@@ -985,7 +958,8 @@
 						type="text"
 						id="search-location"
 						bind:value={searchQuery}
-						oninput={handleSearchInput}
+						onkeydown={(e) => onSearchEnter(e, () => searchLocations(searchQuery))}
+						enterkeyhint="search"
 						placeholder={$t('adventures.search_placeholder')}
 						class="input w-full pl-10 pr-4 bg-base-100/80 focus:bg-base-100"
 						class:input-primary={selectedLocation}

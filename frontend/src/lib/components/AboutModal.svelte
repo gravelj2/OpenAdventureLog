@@ -23,7 +23,6 @@
 	const dispatch = createEventDispatcher();
 	let modal: HTMLDialogElement;
 
-	let integrations: Record<string, boolean> | null = $state(null);
 	let versionCopied = $state(false);
 	let copyResetTimeout: ReturnType<typeof setTimeout> | undefined;
 
@@ -32,15 +31,6 @@
 		if (modal) {
 			modal.showModal();
 		}
-
-		void (async () => {
-			const response = await fetch('/api/integrations');
-			if (response.ok) {
-				integrations = await response.json();
-			} else {
-				integrations = null;
-			}
-		})();
 
 		return () => {
 			if (copyResetTimeout) clearTimeout(copyResetTimeout);
@@ -200,33 +190,17 @@
 						<h2 class="font-semibold text-sm">{$t('about.attributions')}</h2>
 					</div>
 					<div class="space-y-2 text-sm text-base-content/70">
-						{#if integrations?.google_maps}
-							<p class="m-0">
-								{$t('about.nominatim_1')}
-								<a
-									href="https://developers.google.com/maps/terms"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="link link-primary font-medium"
-								>
-									Google Maps Platform
-								</a>
-							</p>
-						{:else if integrations && !integrations.google_maps}
-							<p class="m-0">
-								{$t('about.nominatim_1')}
-								<a
-									href="https://operations.osmfoundation.org/policies/nominatim/"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="link link-primary font-medium"
-								>
-									OpenStreetMap Nominatim
-								</a>
-							</p>
-						{:else}
-							<p class="m-0">{$t('about.generic_attributions')}</p>
-						{/if}
+						<p class="m-0">
+							{$t('about.nominatim_1')}
+							<a
+								href="https://operations.osmfoundation.org/policies/nominatim/"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="link link-primary font-medium"
+							>
+								OpenStreetMap Nominatim
+							</a>
+						</p>
 						<p class="m-0 text-xs text-base-content/55">{$t('about.other_attributions')}</p>
 					</div>
 				</div>

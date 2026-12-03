@@ -34,6 +34,9 @@
 	let error = $state('');
 	let appResults: SearchHit[] = $state([]);
 	let placeItems: Extract<PaletteItem, { kind: 'place' }>[] = $state([]);
+	// The text the current place results belong to. Place search runs on Enter, not while typing:
+	// the public Nominatim server does not allow search-as-you-type.
+	let placeQuery = $state('');
 	let recentSearches: string[] = $state([]);
 	let searchAbort: AbortController | null = null;
 	let scrollContainer: HTMLDivElement | null = $state(null);
@@ -154,12 +157,14 @@
 			return;
 		}
 
-		if (trimmed.length < 3) {
-			placeItems = [];
-			loading = false;
-			return;
-		}
+		if (trimmed !== placeQuery) placeItems = [];
+		loading = false;
+	}, 300);
 
+	async function runPlaceSearch() {
+		const trimmed = query.trim();
+		if (trimmed.length < 3) return;
+		error = '';
 		loading = true;
 		try {
 			const response = await searchPlaces(trimmed);
@@ -170,13 +175,14 @@
 				subtitle: place.location,
 				url: `/map?lat=${place.lat}&lng=${place.lng}&zoom=14`
 			}));
+			placeQuery = trimmed;
 		} catch (err) {
 			error = (err as Error).message || 'Place search failed';
 			placeItems = [];
 		} finally {
 			loading = false;
 		}
-	}, 300);
+	}
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (!$commandPaletteOpen) return;
@@ -209,6 +215,11 @@
 
 		if (event.key === 'Enter') {
 			event.preventDefault();
+			const trimmed = query.trim();
+			if (activeTab === 'places' && trimmed.length >= 3 && trimmed !== placeQuery) {
+				void runPlaceSearch();
+				return;
+			}
 			const item = paletteItems[selectedIndex];
 			if (item) {
 				handleSelectItem(item);
@@ -362,6 +373,8 @@
 					<div class="px-4 py-8 text-center text-base-content/60">
 						{#if activeTab === 'places' && query.trim().length > 0 && query.trim().length < 3}
 							{$t('search.places_min_chars')}
+						{:else if activeTab === 'places' && query.trim() !== placeQuery}
+							{$t('search.places_press_enter')}
 						{:else if query.trim().startsWith('>')}
 							{$t('search.no_actions')}
 						{:else}

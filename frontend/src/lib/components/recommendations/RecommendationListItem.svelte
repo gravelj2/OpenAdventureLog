@@ -2,7 +2,6 @@
 	import { t } from 'svelte-i18n';
 	import type { Recommendation } from '#lib/types.js';
 	import { categoryMeta, type RecommendationCategory } from '#lib/recommendations/categories.js';
-	import { placePhotoThumbnail } from '#lib/map/places.js';
 	import RecommendationAddButton, { type DayOption } from './RecommendationAddButton.svelte';
 	import Star from '~icons/mdi/star';
 	import Check from '~icons/mdi/check-circle';
@@ -69,7 +68,7 @@
 	<button type="button" class="flex w-full items-start gap-3 text-left" onclick={onSelect}>
 		{#if item.photos?.[0]}
 			<img
-				src={placePhotoThumbnail(item.photos[0])}
+				src={item.photos[0]}
 				alt=""
 				loading="lazy"
 				class="h-14 w-14 shrink-0 rounded-lg object-cover"

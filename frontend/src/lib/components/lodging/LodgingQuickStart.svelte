@@ -2,7 +2,6 @@
 	import PlaceQuickStart from '../shared/PlaceQuickStart.svelte';
 
 	interface Props {
-		googleEnabled?: boolean;
 		collectionId?: string | null;
 		itineraryDate?: string | null;
 		itineraryLabel?: string | null;
@@ -10,7 +9,6 @@
 	}
 
 	let {
-		googleEnabled = false,
 		collectionId = null,
 		itineraryDate = null,
 		itineraryLabel = null,
@@ -20,7 +18,6 @@
 
 <PlaceQuickStart
 	mode="lodging"
-	{googleEnabled}
 	{collectionId}
 	{itineraryDate}
 	{itineraryLabel}

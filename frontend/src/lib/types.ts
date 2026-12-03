@@ -196,7 +196,7 @@ export type CollectionSharing = {
 	is_admin?: boolean;
 };
 
-export type ImageSource = 'upload' | 'google' | 'wikipedia' | 'url' | 'immich';
+export type ImageSource = 'upload' | 'wikipedia' | 'url' | 'immich';
 
 export type ContentImage = {
 	id: string;
@@ -849,9 +849,9 @@ export type Recommendation = {
 	id: string;
 	external_id: string;
 	place_id: string | null;
-	source: 'google' | 'osm';
+	source: 'osm';
 	/** Every provider that reported this place. */
-	sources: ('google' | 'osm')[];
+	sources: 'osm'[];
 	category: string;
 	name: string;
 	description: string | null;
@@ -870,7 +870,6 @@ export type Recommendation = {
 	opening_hours: string[] | null;
 	phone_number: string | null;
 	website: string | null;
-	google_maps_url: string | null;
 	photos: string[];
 	is_verified: boolean;
 	quality_score: number;
@@ -887,9 +886,7 @@ export type RecommendationResponse = {
 	category: string;
 	results: Recommendation[];
 	sources_used: {
-		google: number;
 		osm: number;
-		merged: number;
 	};
 	warnings: string[];
 };
@@ -910,7 +907,6 @@ export type PlaceSearchResult = {
 	website?: string | null;
 	phone_number?: string | null;
 	place_id?: string | null;
-	google_maps_url?: string | null;
 	powered_by?: string;
 	provider?: string;
 };

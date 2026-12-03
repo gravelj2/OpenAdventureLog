@@ -47,7 +47,6 @@
 	// True once a search for the current text has finished, so "no results" is not shown early.
 	let searched = $state(false);
 	let menu = $state<HTMLDetailsElement | null>(null);
-	let timer: ReturnType<typeof setTimeout> | null = null;
 	let requestId = 0;
 
 	const groups = $derived.by(() => {
@@ -72,34 +71,40 @@
 	}
 
 	function onQuery() {
-		if (timer) clearTimeout(timer);
-		const text = query.trim();
 		searchError = null;
 		searched = false;
-		if (text.length < 3) {
+		if (query.trim().length < 3) {
 			requestId++;
 			results = [];
 			searching = false;
-			return;
 		}
+	}
+
+	// Place search runs on Enter, not while typing: the public Nominatim server does not allow
+	// search-as-you-type.
+	async function onQueryKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		const text = query.trim();
+		if (text.length < 3) return;
+		searchError = null;
+		searched = false;
 		searching = true;
 		const id = ++requestId;
-		timer = setTimeout(async () => {
-			try {
-				const found = await searchPlaces(text);
-				if (id === requestId) results = found.results.slice(0, 6);
-			} catch (err) {
-				if (id === requestId) {
-					results = [];
-					searchError = err instanceof Error ? err.message : $t('map.search_error');
-				}
-			} finally {
-				if (id === requestId) {
-					searching = false;
-					searched = true;
-				}
+		try {
+			const found = await searchPlaces(text);
+			if (id === requestId) results = found.results.slice(0, 6);
+		} catch (err) {
+			if (id === requestId) {
+				results = [];
+				searchError = err instanceof Error ? err.message : $t('map.search_error');
 			}
-		}, 300);
+		} finally {
+			if (id === requestId) {
+				searching = false;
+				searched = true;
+			}
+		}
 	}
 
 	// A <details> dropdown only closes through its own summary, so close it on any outside click or Esc.
@@ -147,6 +152,8 @@
 						placeholder={$t('recomendations.search_place_placeholder')}
 						bind:value={query}
 						oninput={onQuery}
+						onkeydown={onQueryKeydown}
+						enterkeyhint="search"
 					/>
 					{#if searching}<span class="loading loading-spinner loading-xs"></span>{/if}
 				</label>

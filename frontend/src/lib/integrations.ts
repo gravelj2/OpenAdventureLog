@@ -10,7 +10,6 @@ export type ImmichIntegrationStatus =
 
 export type IntegrationsResponse = {
 	immich?: ImmichIntegrationStatus;
-	google_maps?: boolean;
 	wanderer?: { exists?: boolean };
 	endurain?: { exists?: boolean };
 };
