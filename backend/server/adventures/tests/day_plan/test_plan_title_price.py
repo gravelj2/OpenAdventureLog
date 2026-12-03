@@ -5,13 +5,13 @@ from decimal import Decimal
 
 from djmoney.money import Money
 
-from adventures.models import Collection, CollectionItineraryItem, Location, Lodging, Note
+from adventures.models import Collection, CollectionItineraryItem, Location, Lodging, Note, Visit
 from adventures.services.day_plan import convert_collection
 
-from .base import DayPlanTestBase, item_url, plan_request
+from .base import DayPlanTestBase, item_url, plan_request, utc
 
 
-class PlacementTitlePriceTests(DayPlanTestBase):
+class _TripWithCafe(DayPlanTestBase):
     def setUp(self):
         super().setUp()
         self.trip = self.make_trip()
@@ -23,6 +23,8 @@ class PlacementTitlePriceTests(DayPlanTestBase):
         payload = {'content_type': kind, 'object_id': str(obj.id), 'day_index': day_index, **extra}
         return self.client.post(item_url(self.trip), payload, format='json')
 
+
+class PlacementTitlePriceTests(_TripWithCafe):
     def test_placing_a_place_with_a_title_and_a_euro_cost(self):
         response = self.place(self.cafe, 'location', title='  Breakfast ', price='18.50', price_currency='EUR')
 
@@ -103,3 +105,42 @@ class DatedTripTitlePriceTests(DayPlanTestBase):
         self.assertEqual(response.status_code, 201, response.content)
         row = CollectionItineraryItem.objects.get(pk=response.json()['id'])
         self.assertEqual((row.title, row.price), ('Morning visit', Money(Decimal('22'), 'EUR')))
+
+
+class LoggingTitledStopsTests(_TripWithCafe):
+    """Logging stops as visits: a titled stop is its own event (fork)."""
+
+    def log(self, row_id):
+        return self.client.post(item_url(self.trip, row_id, 'log-visit'), {}, format='json')
+
+    def test_two_titled_stops_at_one_place_on_one_day_log_two_visits(self):
+        breakfast = self.place(self.cafe, 'location', title='Breakfast').json()['id']
+        drink = self.place(self.cafe, 'location', title='Late drink').json()['id']
+
+        self.assertEqual(self.log(breakfast).status_code, 201)
+        self.assertEqual(self.log(drink).status_code, 201)
+
+        visits = Visit.objects.filter(location=self.cafe)
+        self.assertEqual(sorted(visits.values_list('title', flat=True)), ['Breakfast', 'Late drink'])
+        rows = CollectionItineraryItem.objects.filter(pk__in=[breakfast, drink])
+        self.assertEqual(len({row.logged_visit_id for row in rows}), 2)
+
+    def test_an_untitled_visit_that_day_is_reused_and_named(self):
+        Visit.objects.create(location=self.cafe, start_date=utc(2026, 6, 2), end_date=utc(2026, 6, 2))
+        row = self.place(self.cafe, 'location', title='Breakfast').json()['id']
+
+        response = self.log(row)
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(list(Visit.objects.filter(location=self.cafe).values_list('title', flat=True)), ['Breakfast'])
+
+    def test_the_same_title_is_reused_and_untitled_stops_behave_as_before(self):
+        Visit.objects.create(
+            location=self.cafe, title='Breakfast', start_date=utc(2026, 6, 2), end_date=utc(2026, 6, 2)
+        )
+        titled = self.place(self.cafe, 'location', title='breakfast ').json()['id']
+        untitled = self.place(self.cafe, 'location').json()['id']
+
+        self.assertEqual(self.log(titled).status_code, 200)
+        self.assertEqual(self.log(untitled).status_code, 200)
+        self.assertEqual(Visit.objects.filter(location=self.cafe).count(), 1)

@@ -12,21 +12,37 @@ from .registry import item_kind
 from .spans import span_bounds
 
 
-def _visit_on_dates(location_id, start, end):
-    """An existing visit whose dates overlap this stop. The earliest start wins."""
+def _same_title(a, b):
+    return (a or '').strip().casefold() == (b or '').strip().casefold()
+
+
+def _visit_on_dates(location_id, start, end, title=None):
+    """
+    An existing visit whose dates overlap this stop. The earliest start wins.
+
+    Fork: a titled stop ("Dinner") is a separate event, so it never takes over a visit with a
+    different title ("Lunch" the same day). It prefers a visit with its own title, then an
+    untitled one.
+    """
     from adventures.models import Visit
 
-    match = None
-    match_start = None
+    best = None
+    best_key = None
     for visit in Visit.objects.filter(location_id=location_id):
         visit_start = local_date(visit.start_date, visit.timezone)
         visit_end = local_date(visit.end_date, visit.timezone) or visit_start
         if visit_start is None or visit_end is None:
             continue
-        if visit_start <= end and visit_end >= start and (match_start is None or visit_start < match_start):
-            match = visit
-            match_start = visit_start
-    return match
+        if not (visit_start <= end and visit_end >= start):
+            continue
+        if title and visit.title and not _same_title(title, visit.title):
+            continue
+        rank = 0 if (title and _same_title(title, visit.title)) else 1
+        key = (rank, visit_start)
+        if best_key is None or key < best_key:
+            best = visit
+            best_key = key
+    return best
 
 def log_visited(item, visit_date=None):
     """
@@ -55,14 +71,19 @@ def log_visited(item, visit_date=None):
         if start_day is None:
             raise DayPlanError('Choose the date you visited.', code='date_required')
 
-        existing = _visit_on_dates(item.object_id, start_day, end_day or start_day)
+        title = (item.title or '').strip() or None
+        existing = _visit_on_dates(item.object_id, start_day, end_day or start_day, title)
         if existing is not None:
+            if title and not existing.title:
+                existing.title = title
+                existing.save(update_fields=['title', 'updated_at'])
             item.logged_visit = existing
             item.save(update_fields=['logged_visit', 'updated_at'])
             return existing, False
 
         visit = Visit.objects.create(
             location_id=item.object_id,
+            title=title,
             start_date=all_day(start_day),
             end_date=all_day(end_day or start_day),
             timezone=item.timezone or None,
