@@ -30,7 +30,7 @@ serializers/       how records look over the API, grouped by area
 permissions.py     DRF permission classes, built on access/
 access/            who may read or change what (collection roles, guest links, file access)
 services/          the work: anything that touches several models, files, or other servers
-providers/         one module per outside service we call (Google, OpenStreetMap, Wikipedia, ...)
+providers/         one module per outside service we call (OpenStreetMap, Wikipedia, ...)
 models/            the models, grouped by area (a package; import from adventures.models)
 utils/             small pure helpers with no database writes and no HTTP
 admin/             Django admin, one module per area
@@ -84,7 +84,8 @@ they cover.
   fine; cloud-metadata and link-local addresses never are.
 - `integrations/services/server_urls.py` cleans up and validates those server URLs when they are saved.
 
-Calls to a fixed vendor (Google, OpenStreetMap, Wikipedia) can use plain `requests`.
+Calls to a fixed vendor (OpenStreetMap, Wikipedia) can use plain `requests`. OpenStreetMap endpoints, the
+User-Agent and the public Nominatim rate limit live in `core/osm.py`; every OSM call goes through it.
 
 **The day plan runs inside migrations.** `services/day_plan/registry.py` fetches models with `apps.get_model` so data
 migrations can run the engine against historical models. Keep the package `__init__` free of imports of
