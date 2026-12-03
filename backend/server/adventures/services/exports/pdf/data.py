@@ -277,6 +277,10 @@ def apply_story_groups(collection: Collection) -> None:
         if not on('lodging_address'):
             lodging.location = None
             lodging.coordinates = None
+    if not on('costs'):
+        # Fork: the cost of a stop on the plan follows the same group.
+        for item in collection.itinerary_items.all():
+            item.price = None
     notes = [note for note in collection.note_set.all() if not note.is_private]
     for note in notes:
         if not on('note_text'):
@@ -317,14 +321,20 @@ def cost_summary(collection: Collection) -> List[Dict[str, Any]]:
     """
     What the trip costs: one entry per currency with its total and the share of each kind of
     item. The same sums as the web app's cost tab. Empty when nothing has a price.
+
+    Fork (Phase 3): places count by the cost of their stops on the plan, never by the place's
+    own price. Optional stops are listed under ``optional`` and left out of the total.
     """
     buckets: Dict[str, Dict[str, Any]] = {}
+
+    def bucket_for(currency: str) -> Dict[str, Any]:
+        return buckets.setdefault(currency, {'currency': currency, 'total': Decimal(0), 'lines': {}, 'optional': []})
 
     def add(kind: str, price, currency=None) -> None:
         amount, currency = money_parts(price, currency)
         if amount is None:
             return
-        bucket = buckets.setdefault(currency, {'currency': currency, 'total': Decimal(0), 'lines': {}})
+        bucket = bucket_for(currency)
         line = bucket['lines'].setdefault(kind, {'key': kind, 'label': COST_LABELS[kind], 'total': Decimal(0), 'count': 0})
         bucket['total'] += amount
         line['total'] += amount
@@ -334,8 +344,17 @@ def cost_summary(collection: Collection) -> List[Dict[str, Any]]:
         add('lodging', lodging.price, lodging.price_currency)
     for transport in collection.transportation_set.all():
         add('transportation', transport.price, transport.price_currency)
-    for location in collection.locations.all():
-        add('location', location.price)
+    names = {location.id: location.name for location in collection.locations.all()}
+    for item in collection.itinerary_items.all():
+        if item.content_type.model != 'location' or item.price is None:
+            continue
+        if item.is_optional:
+            amount, currency = money_parts(item.price)
+            bucket_for(currency)['optional'].append(
+                {'label': item.title or names.get(item.object_id) or 'Place', 'amount': amount}
+            )
+        else:
+            add('location', item.price)
 
     result = []
     for bucket in sorted(buckets.values(), key=lambda b: b['currency']):

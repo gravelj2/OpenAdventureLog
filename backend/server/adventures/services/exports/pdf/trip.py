@@ -284,6 +284,11 @@ def _essentials(ctx: Ctx) -> List:
                      Paragraph(pdf_markup(format_money(line['total'], bucket['currency'])), s['TableCellRight'])] for line in bucket['lines']]
             rows.append([Paragraph('<b>Total</b>', s['TableCell']), '',
                          Paragraph(f'<b>{pdf_markup(format_money(bucket["total"], bucket["currency"]))}</b>', s['TableCellRight'])])
+            # Fork: optional stops are shown with their cost but not added to the total.
+            for extra in bucket['optional']:
+                rows.append([Paragraph(f'<i>{pdf_markup(extra["label"])}</i>', s['TableCell']),
+                             Paragraph('<i>optional</i>', s['TableCellRight']),
+                             Paragraph(f'<i>{pdf_markup(format_money(extra["amount"], bucket["currency"]))}</i>', s['TableCellRight'])])
             out.append(KeepTogether([grid_table(ctx, ['Spent on', '', bucket['currency']], rows, [50, 20, 30]), Spacer(1, 8)]))
     out.append(PageBreak())
     return out

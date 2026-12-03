@@ -3,9 +3,11 @@ import json
 import zipfile
 from datetime import timedelta
 
+from django.contrib.contenttypes.models import ContentType
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.utils import timezone
+from djmoney.money import Money
 from rest_framework.test import APITestCase
 
 from adventures.models import (
@@ -14,6 +16,7 @@ from adventures.models import (
     ChecklistItem,
     Collection,
     CollectionGuestLink,
+    CollectionItineraryItem,
     CollectionInvite,
     CollectionMember,
     Location,
@@ -189,6 +192,10 @@ class StoryTests(AudienceTestBase):
         self.checklist = Checklist.objects.create(user=self.owner, name='Pack', collection=self.trip)
         ChecklistItem.objects.create(user=self.owner, checklist=self.checklist, name='Headlamp')
         ChecklistItem.objects.create(user=self.owner, checklist=self.checklist, name='Passport no', is_private=True)
+        CollectionItineraryItem.objects.create(
+            collection=self.trip, content_type=ContentType.objects.get_for_model(Location), object_id=self.hut.id,
+            order=0, title='Sunset walk', price=Money(15, 'EUR'),
+        )
 
     def story(self, **params):
         self.as_anonymous()
@@ -221,6 +228,10 @@ class StoryTests(AudienceTestBase):
         self.assertNotIn('shared_with', body)
         self.assertNotIn('share_secret', body)
         self.assertEqual([c['username'] for c in body['collaborators']], ['owner'])
+        # fork: a stop's title is public with the story; its cost follows the costs group.
+        stop = next(i for i in body['itinerary'] if i['object_id'] == str(self.hut.id) and i['title'])
+        self.assertEqual(stop['title'], 'Sunset walk')
+        self.assertNotIn('price', stop)
 
         self.publish(
             'public', costs=True, reservations=True, lodging_address=True, coordinates=True,
@@ -236,6 +247,8 @@ class StoryTests(AudienceTestBase):
         self.assertEqual(body['notes'][0]['content'], 'Book ahead')
         self.assertEqual([n['name'] for n in body['notes']], ['Ferry'])
         self.assertEqual([i['name'] for i in body['checklists'][0]['items']], ['Headlamp'])
+        stop = next(i for i in body['itinerary'] if i['object_id'] == str(self.hut.id) and i['title'])
+        self.assertEqual((stop['price'], stop['price_currency']), ('15.00', 'EUR'))
 
     @override_settings(ALLOW_PUBLIC_ACCESS=True)
     def test_members_still_see_the_private_plan_and_can_preview_the_story(self):

@@ -32,7 +32,7 @@ IMAGE_FIELDS = ('id', 'image', 'is_primary', 'source', 'content_type', 'object_i
 ITEM_FIELDS = (
     'id', 'collection', 'content_type', 'object_id', 'item', 'date', 'is_global', 'order', 'day',
     'day_index', 'span_end_index', 'is_optional', 'start_time', 'end_time', 'timezone',
-    'start_datetime', 'end_datetime', 'object_name',
+    'start_datetime', 'end_datetime', 'object_name', 'title',
 )
 DAY_FIELDS = ('id', 'collection', 'index', 'date', 'name', 'description')
 
@@ -71,6 +71,14 @@ def _location(data, groups, location_public):
     if groups.get('costs'):
         picked.update(_pick(data, ('price', 'price_currency')))
     picked['attachments'] = _attachments(data.get('attachments'), groups)
+    return picked
+
+
+def _item(data, groups):
+    """A stop on the plan. Fork: its title is public with it; its cost follows ``costs``."""
+    picked = _pick(data, ITEM_FIELDS)
+    if groups.get('costs'):
+        picked.update(_pick(data, ('price', 'price_currency')))
     return picked
 
 
@@ -178,7 +186,7 @@ def build_story_payload(data, collection, viewer=None):
     story['checklists'] = [_checklist(c, groups) for c in data.get('checklists') or []]
 
     story['itinerary'] = [
-        _pick(item, ITEM_FIELDS)
+        _item(item, groups)
         for item in data.get('itinerary') or []
         if str(item.get('object_id')) not in private_notes
     ]

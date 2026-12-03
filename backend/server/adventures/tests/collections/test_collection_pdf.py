@@ -183,6 +183,7 @@ from decimal import Decimal
 from unittest import mock
 
 from django.contrib.gis.geos import Point
+from djmoney.money import Money
 from django.test import override_settings
 from django.utils import timezone
 from PIL import Image as PILImage
@@ -228,7 +229,7 @@ class BookFixtureMixin:
         food = Category.objects.create(user=self.user, name='food', display_name='Restaurant', icon='🍽')
         self.eiffel = Location.objects.create(
             user=self.user, name='Eiffel Tower', category=food, coordinates=Point(2.2945, 48.8584),
-            description='Book the summit.', rating=4.5, price=31, location='Champ de Mars',
+            description='Book the summit.', rating=4.5, price=99, location='Champ de Mars',
         )
         self.louvre = Location.objects.create(user=self.user, name='Louvre Museum', coordinates=Point(2.3376, 48.8606))
         trip.locations.add(self.eiffel, self.louvre)
@@ -254,8 +255,8 @@ class BookFixtureMixin:
             date=start + timedelta(days=day), order=order, is_global=False, **kw)
         place(Transportation, self.flight, 0, 0)
         place(Lodging, self.hotel, 0, 1)
-        place(Location, self.eiffel, 0, 2, start_time=time(17, 30))
-        place(Location, self.louvre, 1, 0, is_optional=True)
+        place(Location, self.eiffel, 0, 2, start_time=time(17, 30), title='Summit at sunset', price=Money(31, 'USD'))
+        place(Location, self.louvre, 1, 0, is_optional=True, price=Money(22, 'EUR'))
         place(Note, note, 1, 1)
         CollectionItineraryItem.objects.create(
             collection=trip, content_type=ContentType.objects.get_for_model(Checklist), object_id=checklist.id, order=0, is_global=True,
@@ -436,6 +437,9 @@ class CostSummaryTests(BookFixtureMixin, TestCase):
         self.assertEqual(summary['EUR']['total'], Decimal('540'))
         self.assertEqual(summary['USD']['total'], Decimal('811'))
         self.assertEqual([(l['key'], l['count']) for l in summary['USD']['lines']], [('transportation', 1), ('location', 1)])
+        # fork: the Eiffel Tower counts by its stop's cost (31), not the place's own price (99);
+        # the optional Louvre stop is listed but not added.
+        self.assertEqual(summary['EUR']['optional'], [{'label': 'Louvre Museum', 'amount': Decimal('22')}])
 
     def test_nothing_priced_means_nothing_to_show(self):
         self.assertEqual(cost_summary(get_collection_for_pdf(self.make_folder().id)), [])
