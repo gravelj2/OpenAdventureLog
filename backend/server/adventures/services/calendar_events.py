@@ -193,7 +193,7 @@ def _visit_events(
             Prefetch(
                 'visits',
                 queryset=Visit.objects.only(
-                    'id', 'location_id', 'start_date', 'end_date', 'timezone', 'notes'
+                    'id', 'location_id', 'title', 'start_date', 'end_date', 'timezone', 'notes'
                 ),
             ),
             'collections',
