@@ -1,4 +1,4 @@
-"""Places worth visiting near a point, from Google and OpenStreetMap."""
+"""Places worth visiting near a point, from OpenStreetMap."""
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import viewsets
@@ -23,7 +23,7 @@ class RecommendationsViewSet(viewsets.ViewSet):
         responses={
             200: RecommendationResponseSerializer,
             400: OpenApiResponse(description='Invalid input, or `location` could not be found (`location_not_found`).'),
-            503: OpenApiResponse(description='No source could be reached (`upstream_error`) or Google was asked for but is not configured (`not_configured`).'),
+            503: OpenApiResponse(description='OpenStreetMap could not be reached (`upstream_error`).'),
         },
     )
     def list(self, request):
@@ -31,9 +31,8 @@ class RecommendationsViewSet(viewsets.ViewSet):
         Find recommendations nearby
 
         Places to see, eat, drink or stay within `radius` meters of a point, ranked by quality and
-        distance. Google results are topped up with OpenStreetMap when Google finds few places, and
-        the same place from both is merged. Give the point as `lat` and `lon`, or as a `location`
-        name to look up first.
+        distance, from OpenStreetMap. Give the point as `lat` and `lon`, or as a `location` name to
+        look up first.
         """
         params = validated(RecommendationQuerySerializer, request.query_params)
         lang = resolve_request_language(request)
@@ -51,8 +50,6 @@ class RecommendationsViewSet(viewsets.ViewSet):
             lon=float(lon),
             radius=params['radius'],
             category=params['category'],
-            sources=params['sources'],
             limit=params['limit'],
-            lang=lang,
         )
         return Response(RecommendationResponseSerializer(result).data)

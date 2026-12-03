@@ -1,22 +1,10 @@
-"""A 0-100 score that ranks Google and OpenStreetMap places on the same scale."""
+"""A 0-100 score that ranks OpenStreetMap places by notability, distance and completeness."""
 
-import math
 from typing import Any, Dict
-
-PRIOR_RATING = 4.0
-PRIOR_WEIGHT = 20
 
 
 def _quality(place: Dict[str, Any]) -> float:
-    """0-60. Reviews for Google places, notability signals for OpenStreetMap ones."""
-    rating = place.get('rating')
-    if rating:
-        n = place.get('review_count') or 0
-        weighted = (rating * n + PRIOR_RATING * PRIOR_WEIGHT) / (n + PRIOR_WEIGHT)
-        score = max(0.0, (weighted - 2.5) / 2.5) * 40  # 2.5 stars -> 0, 5 stars -> 40
-        score += min(20.0, math.log10(n + 1) * 6) if n else 0.0
-        return min(60.0, score)
-
+    """0-60, from the signals OpenStreetMap has for how notable a place is."""
     score = 0.0
     if place.get('wikidata') or place.get('wikipedia'):
         score += 30

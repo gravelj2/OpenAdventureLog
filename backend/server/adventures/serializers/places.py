@@ -164,11 +164,6 @@ class RecommendationQuerySerializer(LanguageQuerySerializer):
         required=False, help_text='A place name to search around, instead of `lat` and `lon`.'
     )
     radius = serializers.FloatField(default=5000, min_value=1, help_text='Meters. At most 50000.')
-    sources = serializers.ChoiceField(
-        choices=['google', 'osm', 'both'],
-        default='both',
-        help_text='`both` uses Google, and tops up with OpenStreetMap when Google finds few places.',
-    )
     limit = serializers.IntegerField(default=30, min_value=1, max_value=50)
 
     def validate_radius(self, value):
@@ -183,9 +178,9 @@ class RecommendationQuerySerializer(LanguageQuerySerializer):
 class RecommendationSerializer(serializers.Serializer):
     id = serializers.CharField()
     external_id = serializers.CharField()
-    place_id = serializers.CharField(allow_null=True, help_text='A Google place id, when Google knows the place.')
-    source = serializers.CharField(help_text='The provider the result mainly comes from: `google` or `osm`.')
-    sources = serializers.ListField(child=serializers.CharField(), help_text='Every provider that reported it.')
+    place_id = serializers.CharField(allow_null=True, help_text='Pass to `/api/places/details/`.')
+    source = serializers.CharField(help_text='Always `osm`.')
+    sources = serializers.ListField(child=serializers.CharField(), help_text='Always `["osm"]`.')
     category = serializers.CharField()
     name = serializers.CharField()
     description = serializers.CharField(allow_null=True)
@@ -193,17 +188,11 @@ class RecommendationSerializer(serializers.Serializer):
     longitude = serializers.FloatField()
     address = serializers.CharField(allow_null=True)
     distance_km = serializers.FloatField(allow_null=True)
-    rating = serializers.FloatField(allow_null=True)
-    review_count = serializers.IntegerField(allow_null=True)
-    price_level = serializers.IntegerField(allow_null=True, help_text='0 (free) to 4 (very expensive).')
     types = serializers.ListField(child=serializers.CharField())
     primary_type = serializers.CharField(allow_null=True)
-    business_status = serializers.CharField(allow_null=True)
-    is_open_now = serializers.BooleanField(allow_null=True)
     opening_hours = serializers.ListField(child=serializers.CharField(), allow_null=True)
     phone_number = serializers.CharField(allow_null=True)
     website = serializers.CharField(allow_null=True)
-    google_maps_url = serializers.CharField(allow_null=True)
     photos = serializers.ListField(child=serializers.CharField())
     is_verified = serializers.BooleanField()
     quality_score = serializers.FloatField(help_text='0 to 100; results are sorted by it.')
@@ -215,9 +204,7 @@ class RecommendationSerializer(serializers.Serializer):
 
 
 class RecommendationSourcesSerializer(serializers.Serializer):
-    google = serializers.IntegerField()
-    osm = serializers.IntegerField()
-    merged = serializers.IntegerField(help_text='Places both providers reported, combined into one result.')
+    osm = serializers.IntegerField(help_text='Places OpenStreetMap returned, before `limit` was applied.')
 
 
 class RecommendationResponseSerializer(serializers.Serializer):
@@ -225,4 +212,4 @@ class RecommendationResponseSerializer(serializers.Serializer):
     category = serializers.CharField()
     results = RecommendationSerializer(many=True)
     sources_used = RecommendationSourcesSerializer()
-    warnings = serializers.ListField(child=serializers.CharField(), help_text='Problems with one provider.')
+    warnings = serializers.ListField(child=serializers.CharField(), help_text='Notes about the search, e.g. a capped radius.')

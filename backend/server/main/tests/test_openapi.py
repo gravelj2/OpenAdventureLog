@@ -207,20 +207,20 @@ class ResponseContractTests(ContractTestCase):
             'count': 1,
             'category': 'food',
             'results': [{
-                'id': 'google:x', 'external_id': 'x', 'place_id': 'x', 'source': 'google', 'sources': ['google'],
+                'id': 'osm:node:9', 'external_id': '9', 'place_id': None, 'source': 'osm', 'sources': ['osm'],
                 'category': 'food', 'name': 'Cafe', 'description': None, 'latitude': 1.0, 'longitude': 2.0,
-                'address': None, 'distance_km': 0.4, 'rating': 4.5, 'review_count': 10, 'price_level': 2,
-                'types': ['cafe'], 'primary_type': 'cafe', 'business_status': 'OPERATIONAL', 'is_open_now': None,
-                'opening_hours': None, 'phone_number': None, 'website': None, 'google_maps_url': None,
-                'photos': [], 'is_verified': True, 'quality_score': 71.5,
+                'address': None, 'distance_km': 0.4, 'types': ['cafe'], 'primary_type': 'cafe',
+                'opening_hours': ['Mo-Fr 08:00-18:00'], 'phone_number': None, 'website': None,
+                'photos': [], 'is_verified': False, 'quality_score': 41.5, 'osm_type': 'node',
+                'wikipedia': None, 'wikidata': None, 'stars': None, 'cuisine': 'coffee_shop',
             }],
-            'sources_used': {'google': 1, 'osm': 0, 'merged': 0},
+            'sources_used': {'osm': 1},
             'warnings': [],
         }
         with patch('adventures.views.recommendations.get_recommendations', return_value=result):
             response = self.client.get('/api/recommendations/', {'lat': 1, 'lon': 2, 'category': 'food'})
         self.assertMatchesSchema(response, '/api/recommendations/', 'get')
-        self.assertEqual(response.json()['results'][0]['price_level'], 2)
+        self.assertEqual(response.json()['results'][0]['cuisine'], 'coffee_shop')
 
     def test_place_search(self):
         result = ProviderSearchResult(

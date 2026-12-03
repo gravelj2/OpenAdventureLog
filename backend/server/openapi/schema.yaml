@@ -9513,9 +9513,8 @@ paths:
       operationId: recommendations_retrieve
       description: |-
         Places to see, eat, drink or stay within `radius` meters of a point, ranked by quality and
-        distance. Google results are topped up with OpenStreetMap when Google finds few places, and
-        the same place from both is merged. Give the point as `lat` and `lon`, or as a `location`
-        name to look up first.
+        distance, from OpenStreetMap. Give the point as `lat` and `lon`, or as a `location` name to
+        look up first.
       summary: Find recommendations nearby
       parameters:
       - in: query
@@ -9586,22 +9585,6 @@ paths:
           minimum: 1
           default: 5000.0
         description: Meters. At most 50000.
-      - in: query
-        name: sources
-        schema:
-          enum:
-          - google
-          - osm
-          - both
-          type: string
-          default: both
-          minLength: 1
-        description: |-
-          `both` uses Google, and tops up with OpenStreetMap when Google finds few places.
-
-          * `google` - google
-          * `osm` - osm
-          * `both` - both
       tags:
       - Places
       security:
@@ -9632,8 +9615,7 @@ paths:
                 $ref: '#/components/schemas/Error'
           description: Too many requests (`throttled`). Wait and retry.
         '503':
-          description: No source could be reached (`upstream_error`) or Google was
-            asked for but is not configured (`not_configured`).
+          description: OpenStreetMap could not be reached (`upstream_error`).
   /api/regions/:
     get:
       operationId: regions_list
@@ -18868,15 +18850,15 @@ components:
         place_id:
           type: string
           nullable: true
-          description: A Google place id, when Google knows the place.
+          description: Pass to `/api/places/details/`.
         source:
           type: string
-          description: 'The provider the result mainly comes from: `google` or `osm`.'
+          description: Always `osm`.
         sources:
           type: array
           items:
             type: string
-          description: Every provider that reported it.
+          description: Always `["osm"]`.
         category:
           type: string
         name:
@@ -18897,29 +18879,12 @@ components:
           type: number
           format: double
           nullable: true
-        rating:
-          type: number
-          format: double
-          nullable: true
-        review_count:
-          type: integer
-          nullable: true
-        price_level:
-          type: integer
-          nullable: true
-          description: 0 (free) to 4 (very expensive).
         types:
           type: array
           items:
             type: string
         primary_type:
           type: string
-          nullable: true
-        business_status:
-          type: string
-          nullable: true
-        is_open_now:
-          type: boolean
           nullable: true
         opening_hours:
           type: array
@@ -18930,9 +18895,6 @@ components:
           type: string
           nullable: true
         website:
-          type: string
-          nullable: true
-        google_maps_url:
           type: string
           nullable: true
         photos:
@@ -18962,14 +18924,11 @@ components:
           nullable: true
       required:
       - address
-      - business_status
       - category
       - description
       - distance_km
       - external_id
-      - google_maps_url
       - id
-      - is_open_now
       - is_verified
       - latitude
       - longitude
@@ -18978,11 +18937,8 @@ components:
       - phone_number
       - photos
       - place_id
-      - price_level
       - primary_type
       - quality_score
-      - rating
-      - review_count
       - source
       - sources
       - types
@@ -19004,7 +18960,7 @@ components:
           type: array
           items:
             type: string
-          description: Problems with one provider.
+          description: Notes about the search, e.g. a capped radius.
       required:
       - category
       - count
@@ -19014,16 +18970,10 @@ components:
     RecommendationSources:
       type: object
       properties:
-        google:
-          type: integer
         osm:
           type: integer
-        merged:
-          type: integer
-          description: Places both providers reported, combined into one result.
+          description: Places OpenStreetMap returned, before `limit` was applied.
       required:
-      - google
-      - merged
       - osm
     Region:
       type: object

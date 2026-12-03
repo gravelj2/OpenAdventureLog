@@ -2709,9 +2709,8 @@ export interface paths {
         /**
          * Find recommendations nearby
          * @description Places to see, eat, drink or stay within `radius` meters of a point, ranked by quality and
-         *     distance. Google results are topped up with OpenStreetMap when Google finds few places, and
-         *     the same place from both is merged. Give the point as `lat` and `lon`, or as a `location`
-         *     name to look up first.
+         *     distance, from OpenStreetMap. Give the point as `lat` and `lon`, or as a `location` name to
+         *     look up first.
          */
         get: operations["recommendations_retrieve"];
         put?: never;
@@ -6645,11 +6644,11 @@ export interface components {
         Recommendation: {
             id: string;
             external_id: string;
-            /** @description A Google place id, when Google knows the place. */
+            /** @description Pass to `/api/places/details/`. */
             place_id: string | null;
-            /** @description The provider the result mainly comes from: `google` or `osm`. */
+            /** @description Always `osm`. */
             source: string;
-            /** @description Every provider that reported it. */
+            /** @description Always `["osm"]`. */
             sources: string[];
             category: string;
             name: string;
@@ -6661,19 +6660,11 @@ export interface components {
             address: string | null;
             /** Format: double */
             distance_km: number | null;
-            /** Format: double */
-            rating: number | null;
-            review_count: number | null;
-            /** @description 0 (free) to 4 (very expensive). */
-            price_level: number | null;
             types: string[];
             primary_type: string | null;
-            business_status: string | null;
-            is_open_now: boolean | null;
             opening_hours: string[] | null;
             phone_number: string | null;
             website: string | null;
-            google_maps_url: string | null;
             photos: string[];
             is_verified: boolean;
             /**
@@ -6692,14 +6683,12 @@ export interface components {
             category: string;
             results: components["schemas"]["Recommendation"][];
             sources_used: components["schemas"]["RecommendationSources"];
-            /** @description Problems with one provider. */
+            /** @description Notes about the search, e.g. a capped radius. */
             warnings: string[];
         };
         RecommendationSources: {
-            google: number;
+            /** @description Places OpenStreetMap returned, before `limit` was applied. */
             osm: number;
-            /** @description Places both providers reported, combined into one result. */
-            merged: number;
         };
         /** @description Expose a model `coordinates` PointField as read-only latitude/longitude. */
         Region: {
@@ -17460,14 +17449,6 @@ export interface operations {
                 lon?: number;
                 /** @description Meters. At most 50000. */
                 radius?: number;
-                /**
-                 * @description `both` uses Google, and tops up with OpenStreetMap when Google finds few places.
-                 *
-                 *     * `google` - google
-                 *     * `osm` - osm
-                 *     * `both` - both
-                 */
-                sources?: "google" | "osm" | "both";
             };
             header?: never;
             path?: never;
@@ -17508,7 +17489,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description No source could be reached (`upstream_error`) or Google was asked for but is not configured (`not_configured`). */
+            /** @description OpenStreetMap could not be reached (`upstream_error`). */
             503: {
                 headers: {
                     [name: string]: unknown;

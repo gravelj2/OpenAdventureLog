@@ -6,7 +6,7 @@ from core.testing import make_user
 
 SEARCH = 'adventures.views.recommendations.search_places'
 RECO = 'adventures.views.recommendations.get_recommendations'
-EMPTY = {'count': 0, 'category': 'food', 'results': [], 'sources_used': {'google': 0, 'osm': 0, 'merged': 0},
+EMPTY = {'count': 0, 'category': 'food', 'results': [], 'sources_used': {'osm': 0},
          'warnings': []}
 
 
@@ -22,7 +22,8 @@ class RecommendationsViewTests(APITestCase):
         response = self.get(lat=1, lon=2, category='food')
         self.assertEqual(response.status_code, 200)
         kwargs = reco.call_args.kwargs
-        self.assertEqual((kwargs['lat'], kwargs['lon'], kwargs['limit'], kwargs['sources']), (1.0, 2.0, 30, 'both'))
+        self.assertEqual((kwargs['lat'], kwargs['lon'], kwargs['limit'], kwargs['radius']), (1.0, 2.0, 30, 5000))
+        self.assertNotIn('sources', kwargs)
 
     def test_validation(self):
         self.assertEqual(self.get(category='food').status_code, 400)

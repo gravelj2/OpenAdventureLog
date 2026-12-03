@@ -1,59 +1,8 @@
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase
 
-from adventures.services.recommendations.parsers import normalize_price_level, parse_google_places, parse_overpass
+from adventures.services.recommendations.parsers import parse_overpass
 
 ORIGIN = (48.85, 2.29)
-
-
-class GoogleParserTests(SimpleTestCase):
-    def place(self, **extra):
-        base = {
-            'id': 'abc',
-            'displayName': {'text': 'Louvre'},
-            'location': {'latitude': 48.86, 'longitude': 2.33},
-            'types': ['museum'],
-            'rating': 4.7,
-            'userRatingCount': 1000,
-            'businessStatus': 'OPERATIONAL',
-            'priceLevel': 'PRICE_LEVEL_MODERATE',
-            'photos': [{'name': 'places/abc/photos/1'}],
-        }
-        base.update(extra)
-        return base
-
-    @override_settings(GOOGLE_MAPS_API_KEY='k')
-    def test_parses_v1_place(self):
-        [r] = parse_google_places([self.place()], ORIGIN, 'culture')
-        self.assertEqual(r['id'], 'google:abc')
-        self.assertEqual(r['place_id'], 'abc')
-        self.assertEqual(r['price_level'], 2)
-        self.assertEqual(r['category'], 'culture')
-        self.assertEqual(r['photos'], ['/api/places/photo/?name=places%2Fabc%2Fphotos%2F1&size=800'])
-        self.assertGreater(r['distance_km'], 0)
-
-    def test_drops_unusable_places(self):
-        places = [
-            self.place(id=None),
-            self.place(displayName=None),
-            self.place(location={}),
-            self.place(businessStatus='CLOSED_PERMANENTLY'),
-            self.place(rating=2.1, userRatingCount=50),
-        ]
-        self.assertEqual(parse_google_places(places, ORIGIN, 'culture'), [])
-
-    def test_keeps_low_rated_place_with_few_reviews(self):
-        self.assertEqual(len(parse_google_places([self.place(rating=2.5, userRatingCount=3)], ORIGIN, 'culture')), 1)
-
-    @override_settings(GOOGLE_MAPS_API_KEY='k')
-    def test_legacy_photo_reference_and_int_price(self):
-        [r] = parse_google_places([self.place(priceLevel=3, photos=[{'photo_reference': 'ref'}])], ORIGIN, 'food')
-        self.assertEqual(r['price_level'], 3)
-        self.assertEqual(r['photos'], ['/api/places/photo/?reference=ref&size=800'])
-
-    def test_price_level_normalization(self):
-        self.assertEqual(normalize_price_level('PRICE_LEVEL_FREE'), 0)
-        self.assertIsNone(normalize_price_level('nonsense'))
-        self.assertIsNone(normalize_price_level(None))
 
 
 class OverpassParserTests(SimpleTestCase):
@@ -91,3 +40,8 @@ class OverpassParserTests(SimpleTestCase):
         self.assertEqual(r['address'], 'Main 5, Town')
         self.assertEqual(r['photos'], ['https://img/x.jpg'])
         self.assertIsNone(r['distance_km'])
+
+    def test_distance_from_origin(self):
+        data = {'elements': [{'type': 'node', 'id': 1, 'lat': 48.86, 'lon': 2.29, 'tags': {'name': 'X', 'tourism': 'museum'}}]}
+        [r] = parse_overpass(data, ORIGIN, 'culture')
+        self.assertAlmostEqual(r['distance_km'], 1.11, places=2)

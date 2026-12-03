@@ -20,14 +20,6 @@ class GoogleIsNeverCachedTests(SimpleTestCase):
     def setUp(self):
         cache.clear()
 
-    def test_recommendations(self):
-        from adventures.providers.recommendations import google
-
-        with patch.object(google.requests, 'post', return_value=ok({'places': [{'id': 'x'}]})) as post:
-            google.search_nearby(1.0, 2.0, 500, 'key', ['cafe'])
-            google.search_nearby(1.0, 2.0, 500, 'key', ['cafe'])
-        self.assertEqual(post.call_count, 2)
-
     def test_place_search_and_details(self):
         from adventures.providers.places import google
 
