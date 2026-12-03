@@ -21,6 +21,7 @@ from adventures.services.images.fetch import import_remote_images_for_object
 from adventures.services.places.details import get_place_details
 from core.dates import aware_utc_from_date
 from core.errors import ServiceError
+from core.osm_ids import parse_ref, parse_short_id
 from core.parsing import (
     clean_url,
     coerce_bool,
@@ -100,6 +101,11 @@ def fetch_place_details_for_quick_add(payload, fallback_query="", language=None)
     return place_id, details
 
 
+def quick_add_osm_ref(payload):
+    """The OSM element a picked place came from: ``osm_type``/``osm_id``, else its ``place_id``."""
+    return parse_ref(payload.get('osm_type'), payload.get('osm_id')) or parse_short_id(payload.get('place_id'))
+
+
 def preferred_link(payload, details):
     website = clean_url(details.get("website")) or clean_url(payload.get("website"))
     return clean_url(payload.get("link")) or website
@@ -138,6 +144,11 @@ def infer_lodging_type(primary_type, place_types):
         "hostel": "hostel",
         "bed_and_breakfast": "bnb",
         "guest_house": "bnb",
+        "camp_site": "campground",
+        "caravan_site": "campground",
+        "chalet": "cabin",
+        "alpine_hut": "cabin",
+        "wilderness_hut": "cabin",
         "campground": "campground",
         "rv_park": "campground",
         "camping_cabin": "cabin",
@@ -366,6 +377,9 @@ def prepare_location_quick_add(user, payload, can_add_to_collection, language=No
         serializer_payload['category'] = category
     if collection:
         serializer_payload['collections'] = [str(collection.id)]
+    osm_ref = quick_add_osm_ref(payload)
+    if osm_ref:
+        serializer_payload['osm_type'], serializer_payload['osm_id'] = osm_ref
 
     return QuickAdd(
         serializer_payload=serializer_payload,

@@ -9190,7 +9190,8 @@ paths:
         schema:
           type: string
           minLength: 1
-        description: A `place_id` from a search result.
+          pattern: ^[NWR][1-9][0-9]{0,18}$
+        description: 'A `place_id` from a search result: `N123`, `W123` or `R123`.'
         required: true
       tags:
       - Places
@@ -15700,6 +15701,24 @@ components:
           oneOf:
           - $ref: '#/components/schemas/PriceCurrencyEnum'
           - $ref: '#/components/schemas/NullEnum'
+        osm_type:
+          nullable: true
+          description: |-
+            The OpenStreetMap element this place was picked from, with `osm_id`.
+
+            * `node` - Node
+            * `way` - Way
+            * `relation` - Relation
+          oneOf:
+          - $ref: '#/components/schemas/OsmTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        osm_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          nullable: true
       required:
       - attachments
       - city
@@ -15989,6 +16008,24 @@ components:
           oneOf:
           - $ref: '#/components/schemas/PriceCurrencyEnum'
           - $ref: '#/components/schemas/NullEnum'
+        osm_type:
+          nullable: true
+          description: |-
+            The OpenStreetMap element this place was picked from, with `osm_id`.
+
+            * `node` - Node
+            * `way` - Way
+            * `relation` - Relation
+          oneOf:
+          - $ref: '#/components/schemas/OsmTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        osm_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          nullable: true
         quick_add_itinerary_item:
           allOf:
           - $ref: '#/components/schemas/CollectionItineraryItem'
@@ -16071,6 +16108,24 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        osm_type:
+          nullable: true
+          description: |-
+            The OpenStreetMap element this place was picked from, with `osm_id`.
+
+            * `node` - Node
+            * `way` - Way
+            * `relation` - Relation
+          oneOf:
+          - $ref: '#/components/schemas/OsmTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        osm_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
           nullable: true
       required:
       - name
@@ -16798,6 +16853,16 @@ components:
     NullEnum:
       enum:
       - null
+    OsmTypeEnum:
+      enum:
+      - node
+      - way
+      - relation
+      type: string
+      description: |-
+        * `node` - Node
+        * `way` - Way
+        * `relation` - Relation
     PaginatedImmichAssetList:
       type: object
       properties:
@@ -17321,6 +17386,24 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
+        osm_type:
+          nullable: true
+          description: |-
+            The OpenStreetMap element this place was picked from, with `osm_id`.
+
+            * `node` - Node
+            * `way` - Way
+            * `relation` - Relation
+          oneOf:
+          - $ref: '#/components/schemas/OsmTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        osm_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+          nullable: true
     PatchedLodgingRequest:
       type: object
       description: The ``images`` and ``attachments`` fields of records that carry
@@ -17622,9 +17705,13 @@ components:
         phone_number:
           type: string
           nullable: true
+        opening_hours:
+          type: string
+          nullable: true
         source:
           type: string
           nullable: true
+          description: '`osm`, `wikipedia` or `osm+wikipedia`.'
         provider_used:
           type: string
           nullable: true
@@ -17632,6 +17719,7 @@ components:
       - description
       - formatted_address
       - name
+      - opening_hours
       - phone_number
       - provider_used
       - source
@@ -17684,7 +17772,7 @@ components:
         place_id:
           type: string
           nullable: true
-          description: Pass to `/api/places/details/`.
+          description: The OSM element as `N123`, `W123` or `R123`. Pass to `/api/places/details/`.
         type:
           type: string
           nullable: true
@@ -17705,6 +17793,10 @@ components:
         phone_number:
           type: string
           nullable: true
+        opening_hours:
+          type: string
+          nullable: true
+          description: An OSM `opening_hours` value, e.g. `Mo-Fr 09:00-17:00`.
         importance:
           type: number
           format: double
@@ -17724,6 +17816,24 @@ components:
         powered_by:
           type: string
           nullable: true
+        osm_type:
+          nullable: true
+          description: |-
+            The OpenStreetMap element, with `osm_id`.
+
+            * `node` - Node
+            * `way` - Way
+            * `relation` - Relation
+          oneOf:
+          - $ref: '#/components/schemas/OsmTypeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        osm_id:
+          type: integer
+          nullable: true
+        wikipedia:
+          type: string
+          nullable: true
+          description: The OSM `wikipedia` tag, e.g. `fr:Musée du Louvre`.
       required:
       - addresstype
       - category
@@ -17733,6 +17843,9 @@ components:
       - lat
       - lon
       - name
+      - opening_hours
+      - osm_id
+      - osm_type
       - phone_number
       - photos
       - place_id
@@ -17741,6 +17854,7 @@ components:
       - type
       - types
       - website
+      - wikipedia
     PlaceableContentTypeEnum:
       enum:
       - location
@@ -18649,6 +18763,18 @@ components:
           type: string
           minLength: 1
           description: A `place_id` from a place search; fills in missing details.
+        osm_type:
+          allOf:
+          - $ref: '#/components/schemas/OsmTypeEnum'
+          description: |-
+            Locations only: the OpenStreetMap element, with `osm_id`. Read from `place_id` when absent.
+
+            * `node` - Node
+            * `way` - Way
+            * `relation` - Relation
+        osm_id:
+          type: integer
+          minimum: 1
         description:
           type: string
           minLength: 1
@@ -18770,7 +18896,12 @@ components:
           format: double
           description: 0 to 100; results are sorted by it.
         osm_type:
-          type: string
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/OsmTypeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        osm_id:
+          type: integer
           nullable: true
         wikipedia:
           type: string

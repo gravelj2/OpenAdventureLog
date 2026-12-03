@@ -16,6 +16,8 @@ class OverpassParserTests(SimpleTestCase):
         }
         results = parse_overpass(data, ORIGIN, 'culture')
         self.assertEqual([r['id'] for r in results], ['osm:node:1', 'osm:way:2', 'osm:relation:3'])
+        self.assertEqual([r['place_id'] for r in results], ['N1', 'W2', 'R3'])
+        self.assertEqual((results[1]['osm_type'], results[1]['osm_id']), ('way', 2))
         self.assertTrue(results[0]['is_verified'])
         # A way centered on 0,0 keeps its coordinates instead of being dropped as falsy.
         self.assertEqual(results[1]['latitude'], 0.0)

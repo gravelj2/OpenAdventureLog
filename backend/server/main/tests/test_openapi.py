@@ -206,12 +206,12 @@ class ResponseContractTests(ContractTestCase):
             'count': 1,
             'category': 'food',
             'results': [{
-                'id': 'osm:node:9', 'external_id': '9', 'place_id': None, 'source': 'osm', 'sources': ['osm'],
+                'id': 'osm:node:9', 'external_id': '9', 'place_id': 'N9', 'source': 'osm', 'sources': ['osm'],
                 'category': 'food', 'name': 'Cafe', 'description': None, 'latitude': 1.0, 'longitude': 2.0,
                 'address': None, 'distance_km': 0.4, 'types': ['cafe'], 'primary_type': 'cafe',
                 'opening_hours': ['Mo-Fr 08:00-18:00'], 'phone_number': None, 'website': None,
                 'photos': [], 'is_verified': False, 'quality_score': 41.5, 'osm_type': 'node',
-                'wikipedia': None, 'wikidata': None, 'stars': None, 'cuisine': 'coffee_shop',
+                'osm_id': 9, 'wikipedia': None, 'wikidata': None, 'stars': None, 'cuisine': 'coffee_shop',
             }],
             'sources_used': {'osm': 1},
             'warnings': [],
@@ -223,10 +223,11 @@ class ResponseContractTests(ContractTestCase):
 
     def test_place_search(self):
         result = ProviderSearchResult(
-            results=[{'name': 'Eiffel Tower', 'display_name': 'Paris', 'lat': 48.85, 'lon': 2.29, 'place_id': 'x',
+            results=[{'name': 'Eiffel Tower', 'display_name': 'Paris', 'lat': 48.85, 'lon': 2.29, 'place_id': 'W5013364',
                       'type': 'attraction', 'types': [], 'category': None, 'description': None, 'website': None,
-                      'phone_number': None, 'importance': 0.9, 'photos': [], 'addresstype': None,
-                      'provider': 'osm', 'powered_by': 'nominatim'}],
+                      'phone_number': None, 'opening_hours': '24/7', 'importance': 0.9, 'photos': [],
+                      'addresstype': None, 'provider': 'osm', 'powered_by': 'nominatim', 'osm_type': 'way',
+                      'osm_id': 5013364, 'wikipedia': 'fr:Tour Eiffel'}],
             provider_used='osm',
             providers_attempted=['osm'],
         )

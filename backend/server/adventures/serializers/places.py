@@ -8,6 +8,7 @@ services in ``adventures.services.places`` normalize it. They are not model seri
 from rest_framework import serializers
 
 from adventures.services.recommendations.categories import CATEGORY_CHOICES
+from core.osm_ids import OSM_TYPE_CHOICES
 
 
 class LanguageQuerySerializer(serializers.Serializer):
@@ -33,18 +34,26 @@ class PlaceSearchResultSerializer(serializers.Serializer):
     display_name = serializers.CharField(allow_null=True, help_text='The full address or label.')
     lat = serializers.FloatField(allow_null=True)
     lon = serializers.FloatField(allow_null=True)
-    place_id = serializers.CharField(allow_null=True, help_text='Pass to `/api/places/details/`.')
+    place_id = serializers.CharField(
+        allow_null=True, help_text='The OSM element as `N123`, `W123` or `R123`. Pass to `/api/places/details/`.'
+    )
     type = serializers.CharField(allow_null=True)
     types = serializers.ListField(child=serializers.CharField())
     category = serializers.CharField(allow_null=True, help_text='A location category name that fits.')
     description = serializers.CharField(allow_null=True)
     website = serializers.CharField(allow_null=True)
     phone_number = serializers.CharField(allow_null=True)
+    opening_hours = serializers.CharField(allow_null=True, help_text='An OSM `opening_hours` value, e.g. `Mo-Fr 09:00-17:00`.')
     importance = serializers.FloatField(allow_null=True)
     photos = serializers.ListField(child=serializers.CharField(), help_text='Photo URLs, when known.')
     addresstype = serializers.CharField(allow_null=True)
     provider = serializers.CharField(allow_null=True, help_text='Always `osm`.')
     powered_by = serializers.CharField(allow_null=True)
+    osm_type = serializers.ChoiceField(
+        choices=OSM_TYPE_CHOICES, allow_null=True, help_text='The OpenStreetMap element, with `osm_id`.'
+    )
+    osm_id = serializers.IntegerField(allow_null=True)
+    wikipedia = serializers.CharField(allow_null=True, help_text='The OSM `wikipedia` tag, e.g. `fr:Musée du Louvre`.')
 
 
 class PlaceSearchResponseSerializer(serializers.Serializer):
@@ -58,7 +67,9 @@ class PlaceSearchResponseSerializer(serializers.Serializer):
 
 
 class PlaceDetailsQuerySerializer(LanguageQuerySerializer):
-    place_id = serializers.CharField(help_text='A `place_id` from a search result.')
+    place_id = serializers.RegexField(
+        r'^[NWR][1-9][0-9]{0,18}$', help_text='A `place_id` from a search result: `N123`, `W123` or `R123`.'
+    )
     name = serializers.CharField(required=False, default='', help_text='Used to search again if the id is unknown.')
 
 
@@ -69,7 +80,8 @@ class PlaceDetailsSerializer(serializers.Serializer):
     types = serializers.ListField(child=serializers.CharField())
     website = serializers.CharField(allow_null=True)
     phone_number = serializers.CharField(allow_null=True)
-    source = serializers.CharField(allow_null=True)
+    opening_hours = serializers.CharField(allow_null=True)
+    source = serializers.CharField(allow_null=True, help_text='`osm`, `wikipedia` or `osm+wikipedia`.')
     provider_used = serializers.CharField(allow_null=True)
 
 
@@ -163,7 +175,8 @@ class RecommendationSerializer(serializers.Serializer):
     photos = serializers.ListField(child=serializers.CharField())
     is_verified = serializers.BooleanField()
     quality_score = serializers.FloatField(help_text='0 to 100; results are sorted by it.')
-    osm_type = serializers.CharField(required=False, allow_null=True)
+    osm_type = serializers.ChoiceField(choices=OSM_TYPE_CHOICES, required=False, allow_null=True)
+    osm_id = serializers.IntegerField(required=False, allow_null=True)
     wikipedia = serializers.CharField(required=False, allow_null=True)
     wikidata = serializers.CharField(required=False, allow_null=True)
     stars = serializers.CharField(required=False, allow_null=True)

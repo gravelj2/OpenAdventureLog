@@ -245,6 +245,8 @@ class BackupExporter:
             'price_currency': price_currency,
             'link': location.link,
             'is_public': location.is_public,
+            'osm_type': location.osm_type,
+            'osm_id': location.osm_id,
             'longitude': lon,
             'latitude': lat,
             'city': location.city_id,

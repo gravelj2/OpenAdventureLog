@@ -598,6 +598,7 @@ SPECTACULAR_SETTINGS = {
         'CollectionTypeEnum': 'adventures.models.collection.Collection.Type',
         'TripStatusEnum': ['upcoming', 'in_progress', 'completed'],
         'ImageSourceEnum': 'adventures.models.media.ContentImage.Source',
+        'OsmTypeEnum': 'core.osm_ids.OSM_TYPE_CHOICES',  # fork
         'ItineraryContentTypeEnum': ['location', 'lodging', 'transportation', 'note', 'checklist'],
         'PlaceableContentTypeEnum': ['location', 'lodging', 'transportation', 'note', 'checklist', 'visit'],
         'ImageContentTypeEnum': [

@@ -44,7 +44,7 @@ class RecommendationSearchTests(SimpleTestCase):
 
     @patch(OSM)
     def test_limit_and_ordering(self, osm):
-        elements = [node(i) for i in range(12)] + [node(20, 'Famous', wikidata='Q1', website='https://f')]
+        elements = [node(i) for i in range(1, 13)] + [node(20, 'Famous', wikidata='Q1', website='https://f')]
         osm.return_value = ProviderResult(data={'elements': elements})
         result = self.run_search(limit=5)
         scores = [r['quality_score'] for r in result['results']]

@@ -3,6 +3,7 @@
 from typing import Any, Dict, List, Optional
 
 from core.geo import distance_km
+from core.osm_ids import parse_ref, short_id
 
 OSM_TYPE_TAGS = ('tourism', 'leisure', 'amenity', 'natural', 'historic', 'attraction', 'shop', 'sport')
 
@@ -33,6 +34,9 @@ def parse_overpass(data: Dict[str, Any], origin: Optional[tuple], category: str)
         types = [tags[k] for k in OSM_TYPE_TAGS if tags.get(k)]
         if not types:
             continue
+        ref = parse_ref(element.get('type'), element.get('id'))
+        if not ref:
+            continue
 
         street = ' '.join(p for p in (tags.get('addr:street'), tags.get('addr:housenumber')) if p)
         address = ', '.join(
@@ -46,7 +50,7 @@ def parse_overpass(data: Dict[str, Any], origin: Optional[tuple], category: str)
             {
                 'id': f"osm:{element['type']}:{element.get('id')}",
                 'external_id': str(element.get('id')),
-                'place_id': None,
+                'place_id': short_id(*ref),
                 'source': 'osm',
                 'category': category,
                 'name': name,
@@ -62,7 +66,8 @@ def parse_overpass(data: Dict[str, Any], origin: Optional[tuple], category: str)
                 'website': tags.get('website') or tags.get('contact:website') or tags.get('url'),
                 'photos': [tags['image']] if str(tags.get('image', '')).startswith('http') else [],
                 'is_verified': bool(tags.get('wikipedia') or tags.get('wikidata')),
-                'osm_type': element['type'],
+                'osm_type': ref[0],
+                'osm_id': ref[1],
                 'wikipedia': tags.get('wikipedia'),
                 'wikidata': tags.get('wikidata'),
                 'stars': tags.get('stars'),

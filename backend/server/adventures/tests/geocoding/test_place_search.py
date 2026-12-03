@@ -41,6 +41,41 @@ class PlaceSearchTests(SimpleTestCase):
         mock_reverse.assert_not_called()
 
     @patch(OSM_SEARCH)
+    def test_osm_identity_and_tags_are_kept(self, mock_search):
+        mock_search.return_value = ProviderResult(data=[{
+            **PARK, "osm_type": "relation", "osm_id": 8398124, "type": "museum",
+            "extratags": {"website": "https://example.org", "contact:phone": "+1 212 555 0100",
+                          "opening_hours": "Tu-Su 10:00-17:00", "wikipedia": "en:Example Museum",
+                          "image": "https://upload.wikimedia.org/x.jpg", "description": "A museum."},
+        }])
+
+        [result] = search_places("example museum").results
+
+        self.assertEqual(result["place_id"], "R8398124")
+        self.assertEqual((result["osm_type"], result["osm_id"]), ("relation", 8398124))
+        self.assertEqual(result["types"], ["museum"])
+        self.assertEqual(result["website"], "https://example.org")
+        self.assertEqual(result["phone_number"], "+1 212 555 0100")
+        self.assertEqual(result["opening_hours"], "Tu-Su 10:00-17:00")
+        self.assertEqual(result["wikipedia"], "en:Example Museum")
+        self.assertEqual(result["description"], "A museum.")
+        self.assertEqual(result["photos"], ["https://upload.wikimedia.org/x.jpg"])
+
+    @patch(OSM_SEARCH)
+    def test_unsafe_or_missing_values_are_dropped(self, mock_search):
+        mock_search.return_value = ProviderResult(data=[{
+            **PARK, "osm_type": "area", "osm_id": 1, "type": "yes",
+            "extratags": {"website": "javascript:alert(1)", "image": "ftp://x"},
+        }])
+
+        [result] = search_places("park").results
+
+        self.assertIsNone(result["place_id"])
+        self.assertEqual(result["types"], [])
+        self.assertIsNone(result["website"])
+        self.assertEqual(result["photos"], [])
+
+    @patch(OSM_SEARCH)
     def test_an_error_is_reported(self, mock_search):
         mock_search.return_value = ProviderResult(error="OpenStreetMap service error")
 
@@ -83,6 +118,39 @@ class PlaceSearchTests(SimpleTestCase):
         [result] = selection.results
         self.assertEqual(result["name"], "Bethesda Terrace")
         self.assertEqual(result["type"], "attraction")
+
+    @patch(OSM_REVERSE)
+    def test_a_point_on_a_road_does_not_claim_the_road(self, mock_reverse):
+        mock_reverse.return_value = ProviderResult(data={
+            "name": "Main Street", "display_name": "Main Street, Town", "lat": "1", "lon": "2",
+            "osm_type": "way", "osm_id": 77, "category": "highway", "type": "residential",
+        })
+
+        [result] = search_places("1,2").results
+
+        self.assertEqual((result["place_id"], result["osm_type"], result["osm_id"]), (None, None, None))
+
+    @patch(OSM_REVERSE)
+    def test_a_point_on_a_place_keeps_its_identity(self, mock_reverse):
+        mock_reverse.return_value = ProviderResult(data={
+            "name": "Cafe", "display_name": "Cafe, Town", "lat": "1", "lon": "2",
+            "osm_type": "node", "osm_id": 5, "category": "amenity", "type": "cafe",
+        })
+
+        [result] = search_places("1,2").results
+
+        self.assertEqual(result["place_id"], "N5")
+
+    @patch(OSM_REVERSE)
+    def test_an_unnamed_point_does_not_claim_an_identity(self, mock_reverse):
+        mock_reverse.return_value = ProviderResult(data={
+            "name": "", "display_name": "12, Rue X, Paris", "lat": "1", "lon": "2",
+            "osm_type": "node", "osm_id": 6, "category": "amenity", "type": "bench",
+        })
+
+        [result] = search_places("1,2").results
+
+        self.assertIsNone(result["place_id"])
 
     @patch(OSM_REVERSE)
     def test_a_point_with_nothing_there_is_reported(self, mock_reverse):

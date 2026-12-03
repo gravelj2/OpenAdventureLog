@@ -122,18 +122,18 @@ class PlacesViewLanguageTests(TestCase):
     def test_details_forwards_ui_locale(self, mock_details):
         mock_details.return_value = {'description': 'A place'}
         response = self.client.get(
-            '/api/places/details/', {'place_id': 'abc', 'name': 'Tokyo'}, HTTP_X_ADVENTURELOG_LOCALE='ja'
+            '/api/places/details/', {'place_id': 'R1543125', 'name': 'Tokyo'}, HTTP_X_ADVENTURELOG_LOCALE='ja'
         )
         self.assertEqual(response.status_code, 200)
-        mock_details.assert_called_once_with('abc', fallback_query='Tokyo', language='ja')
+        mock_details.assert_called_once_with('R1543125', fallback_query='Tokyo', language='ja')
 
     @patch('adventures.views.places.get_place_details')
     def test_details_explicit_lang_wins(self, mock_details):
         mock_details.return_value = {'description': 'A place'}
         self.client.get(
-            '/api/places/details/', {'place_id': 'abc', 'lang': 'de'}, HTTP_X_ADVENTURELOG_LOCALE='ja'
+            '/api/places/details/', {'place_id': 'R1543125', 'lang': 'de'}, HTTP_X_ADVENTURELOG_LOCALE='ja'
         )
-        mock_details.assert_called_once_with('abc', fallback_query='', language='de')
+        mock_details.assert_called_once_with('R1543125', fallback_query='', language='de')
 
     @patch('adventures.views.places.reverse_geocode')
     def test_reverse_forwards_ui_locale(self, mock_reverse):

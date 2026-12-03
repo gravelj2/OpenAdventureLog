@@ -5306,6 +5306,16 @@ export interface components {
             /** Format: decimal */
             price?: string | null;
             readonly price_currency: (components["schemas"]["PriceCurrencyEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * @description The OpenStreetMap element this place was picked from, with `osm_id`.
+             *
+             *     * `node` - Node
+             *     * `way` - Way
+             *     * `relation` - Relation
+             */
+            osm_type?: (components["schemas"]["OsmTypeEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: int64 */
+            osm_id?: number | null;
         };
         /**
          * @description A category as sent inside a place. ``name`` is enough to pick one of the user's
@@ -5405,6 +5415,16 @@ export interface components {
             /** Format: decimal */
             price?: string | null;
             readonly price_currency: (components["schemas"]["PriceCurrencyEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * @description The OpenStreetMap element this place was picked from, with `osm_id`.
+             *
+             *     * `node` - Node
+             *     * `way` - Way
+             *     * `relation` - Relation
+             */
+            osm_type?: (components["schemas"]["OsmTypeEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: int64 */
+            osm_id?: number | null;
             /** @description Present when `itinerary_date` placed it on a day. */
             quick_add_itinerary_item?: components["schemas"]["CollectionItineraryItem"];
             /** @description Present when some photos failed to import. */
@@ -5429,6 +5449,16 @@ export interface components {
             category?: components["schemas"]["LocationCategoryRequest"];
             /** Format: decimal */
             price?: string | null;
+            /**
+             * @description The OpenStreetMap element this place was picked from, with `osm_id`.
+             *
+             *     * `node` - Node
+             *     * `way` - Way
+             *     * `relation` - Relation
+             */
+            osm_type?: (components["schemas"]["OsmTypeEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: int64 */
+            osm_id?: number | null;
         };
         LocationSuggestResponse: {
             count: number;
@@ -5734,6 +5764,13 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        /**
+         * @description * `node` - Node
+         *     * `way` - Way
+         *     * `relation` - Relation
+         * @enum {string}
+         */
+        OsmTypeEnum: "node" | "way" | "relation";
         PaginatedImmichAssetList: {
             count: number;
             /** Format: uri */
@@ -5982,6 +6019,16 @@ export interface components {
             category?: components["schemas"]["LocationCategoryRequest"];
             /** Format: decimal */
             price?: string | null;
+            /**
+             * @description The OpenStreetMap element this place was picked from, with `osm_id`.
+             *
+             *     * `node` - Node
+             *     * `way` - Way
+             *     * `relation` - Relation
+             */
+            osm_type?: (components["schemas"]["OsmTypeEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: int64 */
+            osm_id?: number | null;
         };
         /** @description The ``images`` and ``attachments`` fields of records that carry photos and files. */
         PatchedLodgingRequest: {
@@ -6095,6 +6142,8 @@ export interface components {
             types: string[];
             website: string | null;
             phone_number: string | null;
+            opening_hours: string | null;
+            /** @description `osm`, `wikipedia` or `osm+wikipedia`. */
             source: string | null;
             provider_used: string | null;
         };
@@ -6115,7 +6164,7 @@ export interface components {
             lat: number | null;
             /** Format: double */
             lon: number | null;
-            /** @description Pass to `/api/places/details/`. */
+            /** @description The OSM element as `N123`, `W123` or `R123`. Pass to `/api/places/details/`. */
             place_id: string | null;
             type: string | null;
             types: string[];
@@ -6124,6 +6173,8 @@ export interface components {
             description: string | null;
             website: string | null;
             phone_number: string | null;
+            /** @description An OSM `opening_hours` value, e.g. `Mo-Fr 09:00-17:00`. */
+            opening_hours: string | null;
             /** Format: double */
             importance: number | null;
             /** @description Photo URLs, when known. */
@@ -6132,6 +6183,17 @@ export interface components {
             /** @description Always `osm`. */
             provider: string | null;
             powered_by: string | null;
+            /**
+             * @description The OpenStreetMap element, with `osm_id`.
+             *
+             *     * `node` - Node
+             *     * `way` - Way
+             *     * `relation` - Relation
+             */
+            osm_type: (components["schemas"]["OsmTypeEnum"] | components["schemas"]["NullEnum"]) | null;
+            osm_id: number | null;
+            /** @description The OSM `wikipedia` tag, e.g. `fr:Musée du Louvre`. */
+            wikipedia: string | null;
         };
         /**
          * @description * `location` - location
@@ -6571,6 +6633,15 @@ export interface components {
             location?: string;
             /** @description A `place_id` from a place search; fills in missing details. */
             place_id?: string;
+            /**
+             * @description Locations only: the OpenStreetMap element, with `osm_id`. Read from `place_id` when absent.
+             *
+             *     * `node` - Node
+             *     * `way` - Way
+             *     * `relation` - Relation
+             */
+            osm_type?: components["schemas"]["OsmTypeEnum"];
+            osm_id?: number;
             description?: string;
             /** Format: double */
             rating?: number;
@@ -6634,7 +6705,8 @@ export interface components {
              * @description 0 to 100; results are sorted by it.
              */
             quality_score: number;
-            osm_type?: string | null;
+            osm_type?: (components["schemas"]["OsmTypeEnum"] | components["schemas"]["NullEnum"]) | null;
+            osm_id?: number | null;
             wikipedia?: string | null;
             wikidata?: string | null;
             stars?: string | null;
@@ -17063,7 +17135,7 @@ export interface operations {
                 lang?: string;
                 /** @description Used to search again if the id is unknown. */
                 name?: string;
-                /** @description A `place_id` from a search result. */
+                /** @description A `place_id` from a search result: `N123`, `W123` or `R123`. */
                 place_id: string;
             };
             header?: never;

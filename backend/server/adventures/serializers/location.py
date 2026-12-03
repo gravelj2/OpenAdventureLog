@@ -138,9 +138,23 @@ class LocationSerializer(MediaFieldsMixin, CoordinateSerializerMixin, CustomMode
             'id', 'name', 'description', 'rating', 'tags', 'location', 
             'is_public', 'collections', 'created_at', 'updated_at', 'images', 'link', 'longitude', 
             'latitude', 'visits', 'is_visited', 'category', 'attachments', 'user', 'city', 'country', 'region', 'trails',
-            'price', 'price_currency'
+            'price', 'price_currency', 'osm_type', 'osm_id',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'user', 'is_visited']
+        extra_kwargs = {
+            'osm_type': {'help_text': 'The OpenStreetMap element this place was picked from, with `osm_id`.'},
+            'osm_id': {'min_value': 1},
+        }
+
+    def validate(self, attrs):
+        # fork: an OSM reference is a pair; half of one points nowhere.
+        attrs = super().validate(attrs)
+        if 'osm_type' in attrs or 'osm_id' in attrs:
+            osm_type = attrs.get('osm_type', getattr(self.instance, 'osm_type', None))
+            osm_id = attrs.get('osm_id', getattr(self.instance, 'osm_id', None))
+            if bool(osm_type) != bool(osm_id):
+                raise serializers.ValidationError({'osm_id': 'Send osm_type and osm_id together, or clear both.'})
+        return attrs
 
     @extend_schema_field(PublicProfileSerializer(allow_null=True))
     def get_user(self, instance):

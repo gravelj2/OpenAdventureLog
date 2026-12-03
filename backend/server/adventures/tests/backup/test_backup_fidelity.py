@@ -71,6 +71,19 @@ class BackupFidelityTests(APITestCase):
             (0.0, 0.0, 0.0, 0.0),
         )
 
+    def test_the_osm_reference_survives_a_restore(self):
+        # fork: osm_type/osm_id; a backup without them (older) restores with none.
+        Location.objects.create(user=self.owner, name='Louvre', osm_type='way', osm_id=1)
+        Location.objects.create(user=self.owner, name='Somewhere')
+
+        data, content = self.export_data()
+        self.assertEqual({(loc['name'], loc['osm_type'], loc['osm_id']) for loc in data['locations']},
+                         {('Louvre', 'way', 1), ('Somewhere', None, None)})
+
+        self.restore(content)
+        louvre = Location.objects.get(user=self.owner, name='Louvre')
+        self.assertEqual((louvre.osm_type, louvre.osm_id), ('way', 1))
+
     def test_everything_the_rich_account_has_survives_a_restore(self):
         friend = CustomUser.objects.create_user(
             username='fid-friend', email='fid-friend@example.com', password='testpassword123', public_profile=True

@@ -31,6 +31,7 @@ from adventures.utils.collection_type import (
     resolve_imported_collection_type,
 )
 from core.geo import make_point
+from core.osm_ids import parse_ref
 from core.timezones import timezone_or_utc
 from worldtravel.models import Region
 from worldtravel.services import mark_cities_visited, mark_regions_visited, resolve_city
@@ -281,6 +282,8 @@ class BackupRestorer:
                 region, city, adv_data.get('latitude'), adv_data.get('longitude')
             )
             country = territory or ser.resolve_import_country(adv_data, region)
+            # fork: backups from before the OSM fields have none; a bad pair is dropped.
+            osm_type, osm_id = parse_ref(adv_data.get('osm_type'), adv_data.get('osm_id')) or (None, None)
 
             location = Location(
                 user=self.user,
@@ -293,6 +296,8 @@ class BackupRestorer:
                 price_currency=price_currency,
                 link=adv_data.get('link'),
                 is_public=adv_data.get('is_public', False),
+                osm_type=osm_type,
+                osm_id=osm_id,
                 coordinates=make_point(adv_data.get('longitude'), adv_data.get('latitude')),
                 city=city,
                 region=region,

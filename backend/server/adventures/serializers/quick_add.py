@@ -2,6 +2,8 @@
 
 from rest_framework import serializers
 
+from core.osm_ids import OSM_TYPE_CHOICES
+
 from .itinerary import CollectionItineraryItemSerializer
 from .location import LocationSerializer
 from .logistics import LodgingSerializer
@@ -18,6 +20,11 @@ class QuickAddSerializer(serializers.Serializer):
     longitude = serializers.FloatField(min_value=-180, max_value=180)
     location = serializers.CharField(required=False, help_text='An address label. Reverse geocoding may replace it.')
     place_id = serializers.CharField(required=False, help_text='A `place_id` from a place search; fills in missing details.')
+    osm_type = serializers.ChoiceField(
+        choices=OSM_TYPE_CHOICES, required=False,
+        help_text='Locations only: the OpenStreetMap element, with `osm_id`. Read from `place_id` when absent.',
+    )
+    osm_id = serializers.IntegerField(required=False, min_value=1)
     description = serializers.CharField(required=False)
     rating = serializers.FloatField(required=False)
     website = serializers.URLField(required=False)

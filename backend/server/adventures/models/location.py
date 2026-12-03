@@ -12,6 +12,7 @@ from djmoney.models.fields import MoneyField
 from .managers import LocationManager
 from adventures.utils.get_is_visited import is_location_visited
 from core.geo import has_coordinates
+from core.osm_ids import OSM_TYPE_CHOICES
 from core.timezones import TIMEZONES
 from worldtravel.models import City, Country, Region
 
@@ -87,6 +88,10 @@ class Location(models.Model):
     collections = models.ManyToManyField('Collection', blank=True, related_name='locations')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # fork: the OpenStreetMap element this place was picked from (search, map, recommendation).
+    # Both are set or both are empty. OSM ids can change, so anything using them re-fetches first.
+    osm_type = models.CharField(max_length=8, blank=True, null=True, choices=OSM_TYPE_CHOICES)
+    osm_id = models.BigIntegerField(blank=True, null=True, db_index=True)
 
     # Generic relations for images and attachments
     images = GenericRelation('ContentImage', related_query_name='location')
