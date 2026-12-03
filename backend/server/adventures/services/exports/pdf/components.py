@@ -93,9 +93,14 @@ def _extras(ctx: Ctx, rating, price_text: str, url: Optional[str]) -> Optional[P
     return Paragraph(' · '.join(p if '<' in p else pdf_markup(p) for p in parts), ctx.styles['ItemMeta'])
 
 
-def place_text(ctx: Ctx, location, *, description_max: int = PLACE_DESCRIPTION_MAX, category: bool = True, visits: Optional[bool] = None) -> List:
+def place_text(ctx: Ctx, location, *, description_max: int = PLACE_DESCRIPTION_MAX, category: bool = True,
+               visits: Optional[bool] = None, item: Any = None) -> List:
     s = ctx.styles
-    out: List = [P(location.name or 'Place', s['ItemTitle'])]
+    # Fork: a stop's own title leads ("Dinner"), with the place under it.
+    title = (getattr(item, 'title', None) or '').strip()
+    out: List = [P(title or location.name or 'Place', s['ItemTitle'])]
+    if title and location.name:
+        out.append(P(location.name, s['ItemMeta']))
     if category and category_text(location):
         out.append(P(category_text(location), s['ItemMeta']))
     if location.location:
@@ -110,12 +115,15 @@ def place_text(ctx: Ctx, location, *, description_max: int = PLACE_DESCRIPTION_M
         for visit in sorted(location.visits.all(), key=lambda v: v.start_date or v.created_at):
             start = visit.start_date.date() if visit.start_date else None
             end = visit.end_date.date() if visit.end_date else None
+            named = f' ({visit.title})' if visit.title else ''
             if start and end and end != start:
-                out.append(P(f'Visited {format_short_date(start)} – {format_short_date(end)}', s['ItemMeta']))
+                out.append(P(f'Visited {format_short_date(start)} – {format_short_date(end)}{named}', s['ItemMeta']))
             elif start:
-                out.append(P(f'Visited {format_short_date(start)}', s['ItemMeta']))
+                out.append(P(f'Visited {format_short_date(start)}{named}', s['ItemMeta']))
     out.extend(body_paragraphs(location.description, s['ItemBody'], max_length=description_max))
-    price = format_money(location.price)
+    # Fork: the cost shown is the stop's own; a place's price is no longer shown or counted.
+    stop_price = getattr(item, 'price', None)
+    price = format_money(stop_price) if stop_price is not None else ''
     extras = _extras(ctx, location.rating, price, location.link)
     if extras:
         out.append(extras)
@@ -249,13 +257,13 @@ def side_column(ctx: Ctx, model: str, obj: Any, width: float = 104) -> List:
     return side
 
 
-def entry_content(ctx: Ctx, model: str, obj: Any, inner_width: float) -> List:
+def entry_content(ctx: Ctx, model: str, obj: Any, inner_width: float, item: Any = None) -> List:
     """
     The flowables of one entry, one per row. A place or stay with a photo or QR code is one
     two-column row (text left, photo right); everything else is a flowable per line so long
     notes and checklists can continue on the next page.
     """
-    text = _TEXT[model](ctx, obj)
+    text = place_text(ctx, obj, item=item) if model == 'location' else _TEXT[model](ctx, obj)
     side = side_column(ctx, model, obj)
     if not side:
         return text
@@ -278,6 +286,7 @@ def entry_table(
     time_text: str = '',
     time_sub: str = '',
     optional: bool = False,
+    item: Any = None,
 ) -> List:
     """One entry of a day or a list: time on the left, a numbered marker, then the card."""
     s = ctx.styles
@@ -288,7 +297,7 @@ def entry_table(
     gutter = number is not None or bool(time_text)
     time_w, marker_w = (TIME_COL, MARKER_COL) if gutter else (0.01, 0.01)
     inner = ctx.width - time_w - marker_w - 24
-    content = entry_content(ctx, model, obj, inner)
+    content = entry_content(ctx, model, obj, inner, item)
     # The label and the first lines of the entry stay together, so a card never starts with only its label at the foot of a page.
     rows = [[Paragraph(kicker, s['Kicker']), *content[:2]], *content[2:]]
 

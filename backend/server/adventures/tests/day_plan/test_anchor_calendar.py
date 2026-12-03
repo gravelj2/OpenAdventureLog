@@ -179,6 +179,16 @@ class CalendarTests(DayPlanTestBase):
     def ids(self, user, prefix=''):
         return {e['id'] for e in self.events(user) if e['id'].startswith(prefix)}
 
+    def test_titled_stops_and_visits_are_named_and_kept_apart(self):
+        # fork: two titled stops at one place on one day; logging one keeps the other.
+        lunch = self.place(self.museum, 'location', 2, title='Lunch')
+        self.place(self.museum, 'location', 2, title='Late tour')
+        logged = self.client.post(item_url(self.trip.id, lunch.id, 'log-visit'), {}, format='json')
+        self.assertEqual(logged.status_code, 201, logged.content)
+
+        titles = sorted(e['title'] for e in self.events(self.user) if e['type'] in ('stop', 'visit'))
+        self.assertEqual(titles, ['Late tour · Museum', 'Lunch · Museum'])
+
     def test_owner_and_collaborator_see_one_event_per_non_optional_placement(self):
         cafe = self.location('Cafe', self.trip)
         self.place(cafe, 'location', 1, is_optional=True)

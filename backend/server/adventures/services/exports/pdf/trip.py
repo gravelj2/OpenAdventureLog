@@ -323,7 +323,7 @@ def _days(ctx: Ctx, day_groups: List[Dict[str, Any]], numbering: Dict[str, List[
                 numbering[str(obj.id)].append(number)
             time_text, time_sub = entry_time(model, obj, item)
             out.extend(entry_table(ctx, model, obj, number=index, time_text=time_text, time_sub=time_sub,
-                                   optional=bool(getattr(item, 'is_optional', False))))
+                                   optional=bool(getattr(item, 'is_optional', False)), item=item))
         if ctx.options.journal:
             out.append(Spacer(1, 6))
             out.append(RuledLines(ctx.width, label='Notes from the day', spacing=22, min_height=90, max_height=320))

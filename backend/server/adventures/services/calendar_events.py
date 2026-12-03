@@ -48,6 +48,11 @@ TRANSPORT_ICONS = {
 }
 
 
+def _titled(title, name):
+    """Fork: "Dinner · Café de Flore" for a titled visit or stop, else the place's name."""
+    title = (title or '').strip()
+    return f'{title} · {name}' if title and name else (title or name)
+
 def _parse_types_param(value: str | None) -> set[str]:
     if not value:
         return set(ALL_EVENT_TYPES)
@@ -217,7 +222,7 @@ def _visit_events(
                 _build_event(
                     event_id=f'visit-{visit.id}',
                     event_type='visit',
-                    title=location.name,
+                    title=_titled(visit.title, location.name),
                     start=visit.start_date,
                     end=visit.end_date or visit.start_date,
                     all_day=all_day,
@@ -526,8 +531,11 @@ def _plan_events(user, range_start: date | None, range_end: date | None) -> list
             ))
             continue
 
-        if model == 'location' and (str(obj.id), first_day) in visit_days:
-            # The owner's visit on this place and date is already an event.
+        if model == 'location' and (
+            item.logged_visit_id if item.title else (str(obj.id), first_day) in visit_days
+        ):
+            # The owner's visit on this place and date is already an event. Fork: a titled stop
+            # ("Dinner") is its own event, so only the visit it logged stands in for it.
             continue
 
         if not _event_overlaps_range(first_day, last_day, range_start, range_end):
@@ -543,7 +551,7 @@ def _plan_events(user, range_start: date | None, range_end: date | None) -> list
         if model == 'location':
             category = obj.category
             events.append(_build_event(
-                event_id=f'stop-{item.id}', event_type='stop', title=obj.name,
+                event_id=f'stop-{item.id}', event_type='stop', title=_titled(item.title, obj.name),
                 start=start, end=end, all_day=all_day, timezone_name=tz_name if not all_day else None,
                 icon=category.icon if category else '📍',
                 category=category.name if category else 'Stop',

@@ -297,6 +297,9 @@ class TripBookTests(BookFixtureMixin, TestCase):
         text = pdf_text(self.build(self.trip))
         self.assertIn('540.00 EUR', text)
         self.assertIn('811.00 USD', text)  # the flight and the Eiffel Tower
+        # fork: the stop shows its own title over the place's name, and its own cost.
+        self.assertIn('Summit at sunset', text)
+        self.assertIn('Louvre Museum optional 22.00 EUR', text)
 
     def test_overview_links_to_the_page_each_day_starts_on(self):
         reader = PdfReader(io.BytesIO(self.build(self.trip)))
