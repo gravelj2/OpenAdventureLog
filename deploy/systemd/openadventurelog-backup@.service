@@ -1,0 +1,15 @@
+# Runs deploy/backup.sh once, as the user named after the @ (your normal user, in the docker group).
+# Installed and started by openadventurelog-backup@<user>.timer; see deploy/README.md.
+[Unit]
+Description=OpenAdventureLog backup to the NAS (as %i)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+# Optional: wait for the NAS share. Uncomment and set your mount point.
+#RequiresMountsFor=/mnt/<share>
+
+[Service]
+Type=oneshot
+User=%i
+WorkingDirectory=/opt/openadventurelog
+ExecStart=/opt/openadventurelog/deploy/backup.sh

@@ -10,7 +10,7 @@ run `deploy/deploy.sh` when you want a new version live.
 | `deploy/rollback.sh <commit>` | Undo a release that did **not** change the database (seconds) |
 | `deploy/restore.sh backups/<folder>` | Undo a release that **did** change the database |
 | `deploy/import-adventurelog.sh` | Once: move data from an existing AdventureLog on the same host |
-| `deploy/backup.sh` | Nightly from cron: back up and copy to the NAS |
+| `deploy/backup.sh` | Nightly (systemd timer or cron): back up and copy to the NAS |
 
 Only one of these runs at a time; a second one started meanwhile refuses with a message.
 
@@ -160,15 +160,32 @@ both sides.
    /opt/openadventurelog/deploy/backup.sh
    ```
 
-4. Schedule it with `crontab -e`, as your normal user, not root:
+4. Schedule it nightly. Use whichever your server already uses for other jobs
+   (`systemctl list-timers` shows systemd timers, `crontab -l` shows cron jobs).
+
+   **systemd timer** (native on Arch, no extra package). The part after `@` is the user the backup
+   runs as:
+
+   ```bash
+   sudo cp /opt/openadventurelog/deploy/systemd/openadventurelog-backup@.* /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now openadventurelog-backup@$USER.timer
+   ```
+
+   Check it: `systemctl list-timers openadventurelog-backup@*` shows the next run;
+   `sudo systemctl start openadventurelog-backup@$USER.service` runs one now; and
+   `journalctl -u openadventurelog-backup@$USER -n 40` shows the output. A failed run shows up in
+   `systemctl --failed`. If you change the unit files, copy them again and run `daemon-reload`.
+
+   **cron** (needs the `cronie` package). Run `crontab -e` as your normal user, not root, and add:
 
    ```
    30 3 * * * /opt/openadventurelog/deploy/backup.sh >>/opt/openadventurelog/backups/backup.log 2>&1
    ```
 
-Each run appends to `backups/backup.log` and adds a `BACKUP` line to `backups/deploy-history.log`.
-It exits non-zero on any failure (share not mounted, database down, copy mismatch), and the log
-says why. The NAS copy includes `.env`, which holds the database password, so keep that share
+Each run adds a `BACKUP` line to `backups/deploy-history.log`; its output goes to the journal
+(systemd) or `backups/backup.log` (cron). It exits non-zero on any failure (share not mounted,
+database down, copy mismatch), and the output says why. The NAS copy includes `.env`, which holds the database password, so keep that share
 private.
 
 **Restoring from the NAS** (for example after losing the server's disk):

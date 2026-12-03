@@ -1,0 +1,12 @@
+# Nightly trigger for openadventurelog-backup@<user>.service. See deploy/README.md.
+[Unit]
+Description=Nightly OpenAdventureLog backup (as %i)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+# If the server was off at 03:30, run once soon after it boots.
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Scheduled backup: the database, uploaded files (with the signing key) and .env, written to
 # backups/ and copied to BACKUP_COPY_DIR (the NAS). Old backups are pruned on both sides.
-# Safe to run by hand at any time. Meant for cron, as your normal user (see deploy/README.md):
-#
-#   30 3 * * * /opt/openadventurelog/deploy/backup.sh >>/opt/openadventurelog/backups/backup.log 2>&1
+# Safe to run by hand at any time. Scheduled nightly as your normal user, by the systemd timer in
+# deploy/systemd/ or by cron; deploy/README.md has both setups.
 #
 # Settings, read from .env:
 #   BACKUP_COPY_DIR     where the copy goes, e.g. /mnt/<share>/openadventurelog. It must already
