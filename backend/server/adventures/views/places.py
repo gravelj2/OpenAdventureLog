@@ -3,7 +3,6 @@
 import logging
 
 import requests
-from django.conf import settings
 from django.http import HttpResponse
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status, viewsets
@@ -23,7 +22,6 @@ from adventures.serializers.places import (
     ReverseGeocodeQuerySerializer,
     ReverseGeocodeSerializer,
 )
-from adventures.services.descriptions.google import fetch_google_description
 from adventures.services.descriptions.wikipedia import WikipediaDescriptionService
 from adventures.services.geocoding.reverse import reverse_geocode
 from adventures.services.places.details import get_place_details
@@ -44,9 +42,8 @@ class PlacesViewSet(viewsets.ViewSet):
     """
     Lookups against the map and encyclopedia providers.
 
-    Google is used when the server has a Google Maps API key, with OpenStreetMap as the
-    fallback; descriptions and pictures come from Wikipedia unless Google is asked for.
-    Results are cached on the server.
+    Places come from OpenStreetMap; descriptions and pictures come from Wikipedia. Results are
+    cached on the server.
     """
 
     openapi_tags = ['Places']
@@ -58,8 +55,8 @@ class PlacesViewSet(viewsets.ViewSet):
         """
         Search for places
 
-        Finds places by name or address, or what is at a `lat,lon` point. When every provider
-        fails the answer is still 200, with no results and a `warning`.
+        Finds places by name or address, or what is at a `lat,lon` point. When the lookup fails
+        the answer is still 200, with no results and a `warning`.
         """
         query = validated(PlaceSearchQuerySerializer, request.query_params)['q'].strip()
         selection = search_places(query, language=resolve_request_language(request))
@@ -82,7 +79,7 @@ class PlacesViewSet(viewsets.ViewSet):
         """
         Get a place's details
 
-        Address, contact details, rating and a short description for a `place_id` from a search.
+        Address, contact details and a short description for a `place_id` from a search.
         """
         params = validated(PlaceDetailsQuerySerializer, request.query_params)
         details = get_place_details(
@@ -118,29 +115,20 @@ class PlacesViewSet(viewsets.ViewSet):
 
     @extend_schema(
         parameters=[DescriptionQuerySerializer],
-        responses={200: DescriptionSerializer, 404: _NOT_FOUND, 502: _UPSTREAM,
-                   503: OpenApiResponse(description='`source=google` but Google Maps is not set up (`not_configured`).')},
+        responses={200: DescriptionSerializer, 404: _NOT_FOUND, 502: _UPSTREAM},
     )
     @action(detail=False, methods=['get'], url_path='description', throttle_classes=[ExternalWikipediaThrottle])
     def describe(self, request):
         """
         Get a description
 
-        A short plain-text description of a place or topic from Wikipedia, or from Google's
-        place summary and reviews with `source=google`.
+        A short plain-text description of a place or topic from Wikipedia.
         """
         params = validated(DescriptionQuerySerializer, request.query_params)
         name = params['name'].strip()
         try:
-            if params['source'] == 'google':
-                if not (getattr(settings, 'GOOGLE_MAPS_API_KEY', '') or '').strip():
-                    raise RuntimeError('google_maps_disabled')
-                page = fetch_google_description(name, place_id=params.get('place_id') or None)
-            else:
-                service = WikipediaDescriptionService()
-                page = service.get_description(name, service.get_language(params.get('lang')))
-        except RuntimeError:
-            raise APIError('Google Maps is not configured on this server.', code='not_configured', status=503)
+            service = WikipediaDescriptionService()
+            page = service.get_description(name, service.get_language(params.get('lang')))
         except (requests.exceptions.RequestException, ValueError):
             logger.exception('Failed to fetch a description for %s', name)
             raise APIError('The description service could not be reached.', code='upstream_error', status=502)

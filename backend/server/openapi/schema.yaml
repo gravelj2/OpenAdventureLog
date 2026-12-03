@@ -9110,9 +9110,7 @@ paths:
   /api/places/description/:
     get:
       operationId: places_describe
-      description: |-
-        A short plain-text description of a place or topic from Wikipedia, or from Google's
-        place summary and reviews with `source=google`.
+      description: A short plain-text description of a place or topic from Wikipedia.
       summary: Get a description
       parameters:
       - in: query
@@ -9128,24 +9126,6 @@ paths:
           minLength: 1
         description: The place or topic to describe.
         required: true
-      - in: query
-        name: place_id
-        schema:
-          type: string
-          minLength: 1
-        description: With `source=google`, describe this exact place.
-      - in: query
-        name: source
-        schema:
-          enum:
-          - wikipedia
-          - google
-          type: string
-          default: wikipedia
-          minLength: 1
-        description: |-
-          * `wikipedia` - wikipedia
-          * `google` - google
       tags:
       - Places
       security:
@@ -9184,13 +9164,11 @@ paths:
           description: Too many requests (`throttled`). Wait and retry.
         '502':
           description: The provider failed (`upstream_error`).
-        '503':
-          description: '`source=google` but Google Maps is not set up (`not_configured`).'
   /api/places/details/:
     get:
       operationId: places_details
-      description: Address, contact details, rating and a short description for a
-        `place_id` from a search.
+      description: Address, contact details and a short description for a `place_id`
+        from a search.
       summary: Get a place's details
       parameters:
       - in: query
@@ -9455,8 +9433,8 @@ paths:
     get:
       operationId: places_search
       description: |-
-        Finds places by name or address, or what is at a `lat,lon` point. When every provider
-        fails the answer is still 200, with no results and a `warning`.
+        Finds places by name or address, or what is at a `lat,lon` point. When the lookup fails
+        the answer is still 200, with no results and a `warning`.
       summary: Search for places
       parameters:
       - in: query
@@ -14762,9 +14740,6 @@ components:
         extract:
           type: string
           description: Plain-text description.
-        source:
-          type: string
-          description: '`google` for Google descriptions.'
         lang:
           type: string
           description: The Wikipedia language used.
@@ -17723,20 +17698,10 @@ components:
           type: array
           items:
             type: string
-        rating:
-          type: number
-          format: double
-          nullable: true
-        review_count:
-          type: integer
-          nullable: true
         website:
           type: string
           nullable: true
         phone_number:
-          type: string
-          nullable: true
-        google_maps_url:
           type: string
           nullable: true
         source:
@@ -17748,12 +17713,9 @@ components:
       required:
       - description
       - formatted_address
-      - google_maps_url
       - name
       - phone_number
       - provider_used
-      - rating
-      - review_count
       - source
       - types
       - website
@@ -17769,14 +17731,15 @@ components:
         provider_used:
           type: string
           nullable: true
-          description: The provider whose results were returned.
+          description: '`osm`, or null when nothing was found.'
         providers_attempted:
           type: array
           items:
             type: string
         warning:
           type: string
-          description: Present when every provider failed; `results` is then empty.
+          description: Present when the lookup failed or found nothing; `results`
+            is then empty.
       required:
       - count
       - provider_used
@@ -17824,33 +17787,22 @@ components:
         phone_number:
           type: string
           nullable: true
-        google_maps_url:
-          type: string
-          nullable: true
         importance:
           type: number
           format: double
-          nullable: true
-        rating:
-          type: number
-          format: double
-          nullable: true
-        review_count:
-          type: integer
           nullable: true
         photos:
           type: array
           items:
             type: string
-          description: Photo addresses on this server (`/api/places/photo/?...`);
-            the Google key is never included.
+          description: Photo URLs, when known.
         addresstype:
           type: string
           nullable: true
         provider:
           type: string
           nullable: true
-          description: '`google` or `osm`.'
+          description: Always `osm`.
         powered_by:
           type: string
           nullable: true
@@ -17859,7 +17811,6 @@ components:
       - category
       - description
       - display_name
-      - google_maps_url
       - importance
       - lat
       - lon
@@ -17869,8 +17820,6 @@ components:
       - place_id
       - powered_by
       - provider
-      - rating
-      - review_count
       - type
       - types
       - website
@@ -18781,7 +18730,7 @@ components:
         place_id:
           type: string
           minLength: 1
-          description: A Google place id; fills in missing details.
+          description: A `place_id` from a place search; fills in missing details.
         description:
           type: string
           minLength: 1
@@ -18795,15 +18744,11 @@ components:
         phone_number:
           type: string
           minLength: 1
-        google_maps_url:
-          type: string
-          format: uri
-          minLength: 1
         link:
           type: string
           format: uri
           minLength: 1
-          description: Defaults to the website or the Google Maps link.
+          description: Defaults to the website.
         types:
           type: array
           items:

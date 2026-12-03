@@ -1,4 +1,4 @@
-"""Provider terms: Google results are never cached; OpenStreetMap lookups share one cache time."""
+"""Provider terms: OpenStreetMap lookups are cached, and share one cache time."""
 
 from unittest.mock import MagicMock, patch
 
@@ -13,23 +13,6 @@ def ok(json):
     response.json.return_value = json
     response.raise_for_status.return_value = None
     return response
-
-
-@override_settings(CACHES=LOCMEM)
-class GoogleIsNeverCachedTests(SimpleTestCase):
-    def setUp(self):
-        cache.clear()
-
-    def test_place_search_and_details(self):
-        from adventures.providers.places import google
-
-        with patch.object(google.requests, 'post', return_value=ok({'places': [{'id': 'x'}]})) as post:
-            google.search_places('louvre', 'key')
-            google.search_places('louvre', 'key')
-        with patch.object(google.requests, 'get', return_value=ok({'id': 'x'})) as get:
-            google.fetch_place_details('x', 'key')
-            google.fetch_place_details('x', 'key')
-        self.assertEqual((post.call_count, get.call_count), (2, 2))
 
 
 @override_settings(CACHES=LOCMEM)

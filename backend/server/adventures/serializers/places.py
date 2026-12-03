@@ -41,26 +41,20 @@ class PlaceSearchResultSerializer(serializers.Serializer):
     description = serializers.CharField(allow_null=True)
     website = serializers.CharField(allow_null=True)
     phone_number = serializers.CharField(allow_null=True)
-    google_maps_url = serializers.CharField(allow_null=True)
     importance = serializers.FloatField(allow_null=True)
-    rating = serializers.FloatField(allow_null=True)
-    review_count = serializers.IntegerField(allow_null=True)
-    photos = serializers.ListField(
-        child=serializers.CharField(),
-        help_text='Photo addresses on this server (`/api/places/photo/?...`); the Google key is never included.',
-    )
+    photos = serializers.ListField(child=serializers.CharField(), help_text='Photo URLs, when known.')
     addresstype = serializers.CharField(allow_null=True)
-    provider = serializers.CharField(allow_null=True, help_text='`google` or `osm`.')
+    provider = serializers.CharField(allow_null=True, help_text='Always `osm`.')
     powered_by = serializers.CharField(allow_null=True)
 
 
 class PlaceSearchResponseSerializer(serializers.Serializer):
     count = serializers.IntegerField()
     results = PlaceSearchResultSerializer(many=True)
-    provider_used = serializers.CharField(allow_null=True, help_text='The provider whose results were returned.')
+    provider_used = serializers.CharField(allow_null=True, help_text='`osm`, or null when nothing was found.')
     providers_attempted = serializers.ListField(child=serializers.CharField())
     warning = serializers.CharField(
-        required=False, help_text='Present when every provider failed; `results` is then empty.'
+        required=False, help_text='Present when the lookup failed or found nothing; `results` is then empty.'
     )
 
 
@@ -74,11 +68,8 @@ class PlaceDetailsSerializer(serializers.Serializer):
     description = serializers.CharField(allow_null=True)
     formatted_address = serializers.CharField(allow_null=True)
     types = serializers.ListField(child=serializers.CharField())
-    rating = serializers.FloatField(allow_null=True)
-    review_count = serializers.IntegerField(allow_null=True)
     website = serializers.CharField(allow_null=True)
     phone_number = serializers.CharField(allow_null=True)
-    google_maps_url = serializers.CharField(allow_null=True)
     source = serializers.CharField(allow_null=True)
     provider_used = serializers.CharField(allow_null=True)
 
@@ -104,15 +95,12 @@ class ReverseGeocodeSerializer(serializers.Serializer):
 
 class DescriptionQuerySerializer(serializers.Serializer):
     name = serializers.CharField(help_text='The place or topic to describe.')
-    source = serializers.ChoiceField(choices=['wikipedia', 'google'], default='wikipedia')
     lang = serializers.CharField(required=False, help_text='Wikipedia language, e.g. `en`. Defaults to English.')
-    place_id = serializers.CharField(required=False, help_text='With `source=google`, describe this exact place.')
 
 
 class DescriptionSerializer(serializers.Serializer):
     title = serializers.CharField(allow_null=True)
     extract = serializers.CharField(help_text='Plain-text description.')
-    source = serializers.CharField(required=False, help_text='`google` for Google descriptions.')
     lang = serializers.CharField(required=False, help_text='The Wikipedia language used.')
 
 

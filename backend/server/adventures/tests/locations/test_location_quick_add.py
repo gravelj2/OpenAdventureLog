@@ -8,7 +8,7 @@ from users.models import CustomUser
 
 
 @patch('adventures.services.quick_add.reverse_geocode_service', return_value=None)
-@patch('adventures.services.quick_add.extract_google_place_details', return_value=({}, {}))
+@patch('adventures.services.quick_add.fetch_place_details_for_quick_add', return_value=({}, {}))
 class LocationQuickAddCategoryTests(APITestCase):
     def setUp(self):
         self.user = CustomUser.objects.create_user(

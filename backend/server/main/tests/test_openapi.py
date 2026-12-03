@@ -226,9 +226,8 @@ class ResponseContractTests(ContractTestCase):
         result = ProviderSearchResult(
             results=[{'name': 'Eiffel Tower', 'display_name': 'Paris', 'lat': 48.85, 'lon': 2.29, 'place_id': 'x',
                       'type': 'attraction', 'types': [], 'category': None, 'description': None, 'website': None,
-                      'phone_number': None, 'google_maps_url': None, 'importance': 0.9, 'rating': None,
-                      'review_count': None, 'photos': [], 'addresstype': None, 'provider': 'osm',
-                      'powered_by': 'OpenStreetMap'}],
+                      'phone_number': None, 'importance': 0.9, 'photos': [], 'addresstype': None,
+                      'provider': 'osm', 'powered_by': 'nominatim'}],
             provider_used='osm',
             providers_attempted=['osm'],
         )

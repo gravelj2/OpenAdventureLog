@@ -18,13 +18,12 @@ class QuickAddSerializer(serializers.Serializer):
     latitude = serializers.FloatField(min_value=-90, max_value=90)
     longitude = serializers.FloatField(min_value=-180, max_value=180)
     location = serializers.CharField(required=False, help_text='An address label. Reverse geocoding may replace it.')
-    place_id = serializers.CharField(required=False, help_text='A Google place id; fills in missing details.')
+    place_id = serializers.CharField(required=False, help_text='A `place_id` from a place search; fills in missing details.')
     description = serializers.CharField(required=False)
     rating = serializers.FloatField(required=False)
     website = serializers.URLField(required=False)
     phone_number = serializers.CharField(required=False)
-    google_maps_url = serializers.URLField(required=False)
-    link = serializers.URLField(required=False, help_text='Defaults to the website or the Google Maps link.')
+    link = serializers.URLField(required=False, help_text='Defaults to the website.')
     types = serializers.ListField(
         child=serializers.CharField(), required=False, help_text='Provider place types; become tags on a location.'
     )

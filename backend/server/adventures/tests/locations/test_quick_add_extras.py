@@ -33,7 +33,7 @@ class QuickAddExtrasTests(APITestCase):
         convert_collection(self.trip)
         for patcher in (
             patch('adventures.services.quick_add.reverse_geocode_service', return_value=None),
-            patch('adventures.services.quick_add.extract_google_place_details', return_value=({}, {})),
+            patch('adventures.services.quick_add.fetch_place_details_for_quick_add', return_value=({}, {})),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)

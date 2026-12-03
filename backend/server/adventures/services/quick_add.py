@@ -86,7 +86,7 @@ def resolve_quick_add_collection(collection_id, can_add: Callable[[Collection], 
     return collection
 
 
-def extract_google_place_details(payload, fallback_query="", language=None):
+def fetch_place_details_for_quick_add(payload, fallback_query="", language=None):
     place_id = str(payload.get("place_id") or "").strip() or None
     details = {}
 
@@ -103,8 +103,7 @@ def extract_google_place_details(payload, fallback_query="", language=None):
 
 def preferred_link(payload, details):
     website = clean_url(details.get("website")) or clean_url(payload.get("website"))
-    maps_url = clean_url(details.get("google_maps_url")) or clean_url(payload.get("google_maps_url"))
-    return clean_url(payload.get("link")) or website or maps_url
+    return clean_url(payload.get("link")) or website
 
 
 def infer_lodging_type(primary_type, place_types):
@@ -345,14 +344,12 @@ def prepare_location_quick_add(user, payload, can_add_to_collection, language=No
     )
 
     try:
-        _, details = extract_google_place_details(payload, fallback_query=name, language=language)
+        _, details = fetch_place_details_for_quick_add(payload, fallback_query=name, language=language)
     except Exception:
         details = {}
     reverse_data = lookup_reverse_geocode(user, latitude, longitude, language=language)
 
     rating = coerce_float(payload.get('rating'))
-    if rating is None:
-        rating = coerce_float(details.get('rating'))
     location_label = resolve_quick_add_location_label(payload, reverse_data, details)
     category = normalize_quick_add_category(payload.get('category'), user)
 
@@ -394,11 +391,9 @@ def prepare_lodging_quick_add(user, payload, can_add_to_collection, language=Non
     )
 
     reverse_data = lookup_reverse_geocode(user, latitude, longitude, language=language)
-    _, details = extract_google_place_details(payload, fallback_query=name, language=language)
+    _, details = fetch_place_details_for_quick_add(payload, fallback_query=name, language=language)
 
     rating = coerce_float(payload.get('rating'))
-    if rating is None:
-        rating = coerce_float(details.get('rating'))
     location_label = resolve_quick_add_location_label(payload, reverse_data, details)
 
     place_types = payload.get('types')

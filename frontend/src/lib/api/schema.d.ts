@@ -2582,8 +2582,7 @@ export interface paths {
         };
         /**
          * Get a description
-         * @description A short plain-text description of a place or topic from Wikipedia, or from Google's
-         *     place summary and reviews with `source=google`.
+         * @description A short plain-text description of a place or topic from Wikipedia.
          */
         get: operations["places_describe"];
         put?: never;
@@ -2603,7 +2602,7 @@ export interface paths {
         };
         /**
          * Get a place's details
-         * @description Address, contact details, rating and a short description for a `place_id` from a search.
+         * @description Address, contact details and a short description for a `place_id` from a search.
          */
         get: operations["places_details"];
         put?: never;
@@ -2687,8 +2686,8 @@ export interface paths {
         };
         /**
          * Search for places
-         * @description Finds places by name or address, or what is at a `lat,lon` point. When every provider
-         *     fails the answer is still 200, with no results and a `warning`.
+         * @description Finds places by name or address, or what is at a `lat,lon` point. When the lookup fails
+         *     the answer is still 200, with no results and a `warning`.
          */
         get: operations["places_search"];
         put?: never;
@@ -4839,8 +4838,6 @@ export interface components {
             title: string | null;
             /** @description Plain-text description. */
             extract: string;
-            /** @description `google` for Google descriptions. */
-            source?: string;
             /** @description The Wikipedia language used. */
             lang?: string;
         };
@@ -6121,22 +6118,18 @@ export interface components {
             description: string | null;
             formatted_address: string | null;
             types: string[];
-            /** Format: double */
-            rating: number | null;
-            review_count: number | null;
             website: string | null;
             phone_number: string | null;
-            google_maps_url: string | null;
             source: string | null;
             provider_used: string | null;
         };
         PlaceSearchResponse: {
             count: number;
             results: components["schemas"]["PlaceSearchResult"][];
-            /** @description The provider whose results were returned. */
+            /** @description `osm`, or null when nothing was found. */
             provider_used: string | null;
             providers_attempted: string[];
-            /** @description Present when every provider failed; `results` is then empty. */
+            /** @description Present when the lookup failed or found nothing; `results` is then empty. */
             warning?: string;
         };
         PlaceSearchResult: {
@@ -6156,16 +6149,12 @@ export interface components {
             description: string | null;
             website: string | null;
             phone_number: string | null;
-            google_maps_url: string | null;
             /** Format: double */
             importance: number | null;
-            /** Format: double */
-            rating: number | null;
-            review_count: number | null;
-            /** @description Photo addresses on this server (`/api/places/photo/?...`); the Google key is never included. */
+            /** @description Photo URLs, when known. */
             photos: string[];
             addresstype: string | null;
-            /** @description `google` or `osm`. */
+            /** @description Always `osm`. */
             provider: string | null;
             powered_by: string | null;
         };
@@ -6605,7 +6594,7 @@ export interface components {
             longitude: number;
             /** @description An address label. Reverse geocoding may replace it. */
             location?: string;
-            /** @description A Google place id; fills in missing details. */
+            /** @description A `place_id` from a place search; fills in missing details. */
             place_id?: string;
             description?: string;
             /** Format: double */
@@ -6613,11 +6602,9 @@ export interface components {
             /** Format: uri */
             website?: string;
             phone_number?: string;
-            /** Format: uri */
-            google_maps_url?: string;
             /**
              * Format: uri
-             * @description Defaults to the website or the Google Maps link.
+             * @description Defaults to the website.
              */
             link?: string;
             /** @description Provider place types; become tags on a location. */
@@ -17036,13 +17023,6 @@ export interface operations {
                 lang?: string;
                 /** @description The place or topic to describe. */
                 name: string;
-                /** @description With `source=google`, describe this exact place. */
-                place_id?: string;
-                /**
-                 * @description * `wikipedia` - wikipedia
-                 *     * `google` - google
-                 */
-                source?: "wikipedia" | "google";
             };
             header?: never;
             path?: never;
@@ -17094,13 +17074,6 @@ export interface operations {
             };
             /** @description The provider failed (`upstream_error`). */
             502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `source=google` but Google Maps is not set up (`not_configured`). */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };

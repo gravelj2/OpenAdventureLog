@@ -1,4 +1,4 @@
-"""The user's UI language reaches OpenStreetMap, Google details and Wikipedia."""
+"""The user's UI language reaches OpenStreetMap, place details and Wikipedia."""
 
 from unittest.mock import Mock, patch
 
@@ -11,7 +11,7 @@ from adventures.providers.geocoding.osm import reverse_geocode
 from adventures.providers.places.osm import search_places as osm_search_places
 from adventures.providers.wikipedia import fetch_summary
 from adventures.services.places.search import ProviderSearchResult, search_places as search_places_service
-from adventures.services.quick_add import extract_google_place_details
+from adventures.services.quick_add import fetch_place_details_for_quick_add
 from adventures.utils.language import resolve_request_language
 from core.results import ProviderResult
 from core.testing import make_user
@@ -99,7 +99,6 @@ class OSMProviderLanguageTests(SimpleTestCase):
 
 
 class ServiceLanguageTests(SimpleTestCase):
-    @override_settings(GOOGLE_MAPS_API_KEY='')
     @patch('adventures.services.places.search.osm_search')
     def test_search_passes_language_to_osm(self, mock_osm):
         mock_osm.return_value = ProviderResult(data=[])
@@ -163,10 +162,10 @@ class WikipediaSummaryLanguageTests(SimpleTestCase):
 
 class QuickAddLanguageTests(SimpleTestCase):
     @patch('adventures.services.quick_add.get_place_details')
-    def test_extract_google_place_details_forwards_language(self, mock_details):
+    def test_place_details_forward_language(self, mock_details):
         mock_details.return_value = {'description': 'A place'}
 
-        place_id, details = extract_google_place_details({'place_id': 'abc'}, fallback_query='Tokyo', language='ja')
+        place_id, details = fetch_place_details_for_quick_add({'place_id': 'abc'}, fallback_query='Tokyo', language='ja')
 
         self.assertEqual(place_id, 'abc')
         self.assertEqual(details, {'description': 'A place'})
