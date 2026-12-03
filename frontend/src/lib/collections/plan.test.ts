@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CollectionItineraryDay } from '#lib/types.js';
-import { dayLink, initialPlanDay, tripToday } from './plan';
+import type { Collection, CollectionItineraryDay, CollectionItineraryItem } from '#lib/types.js';
+import { dayLink, initialPlanDay, recordedVisitId, titledName, tripToday } from './plan';
 
 function day(index: number, date: string | null): CollectionItineraryDay {
 	return { id: `d${index}`, index, date } as unknown as CollectionItineraryDay;
@@ -76,5 +76,43 @@ describe('tripToday', () => {
 		const local = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 		expect(tripToday('UTC', now)).toBe(local);
 		expect(tripToday(null, now)).toBe(local);
+	});
+});
+
+describe('recordedVisitId with titles (fork)', () => {
+	const visit = (id: string, title: string | null) => ({
+		id,
+		title,
+		start_date: '2026-06-02T00:00:00Z',
+		end_date: '2026-06-02T00:00:00Z'
+	});
+	const collection = (visits: ReturnType<typeof visit>[]) =>
+		({ locations: [{ id: 'cafe', visits }] }) as unknown as Collection;
+	const stop = (title: string | null) =>
+		({
+			object_id: 'cafe',
+			content_type: 'location',
+			title,
+			day_index: 2,
+			date: '2026-06-02'
+		}) as unknown as CollectionItineraryItem;
+
+	it('a titled stop is not covered by a visit with another title', () => {
+		expect(recordedVisitId(collection([visit('v1', 'Lunch')]), stop('Dinner'))).toBeNull();
+	});
+
+	it('prefers the visit with its own title, then an untitled one', () => {
+		const both = collection([visit('v0', null), visit('v1', 'dinner ')]);
+		expect(recordedVisitId(both, stop('Dinner'))).toBe('v1');
+		expect(recordedVisitId(collection([visit('v0', null)]), stop('Dinner'))).toBe('v0');
+	});
+
+	it('an untitled stop is covered by any visit that day', () => {
+		expect(recordedVisitId(collection([visit('v1', 'Lunch')]), stop(null))).toBe('v1');
+	});
+
+	it('names titled entries', () => {
+		expect(titledName('Dinner', 'Café')).toBe('Dinner · Café');
+		expect(titledName('  ', 'Café')).toBe('Café');
 	});
 });

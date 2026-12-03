@@ -464,6 +464,8 @@
 		"trails": "Trails",
 		"date_selection": "Date Selection",
 		"notes_placeholder": "Add notes about this visit",
+		"visit_title": "Title",
+		"visit_title_placeholder": "What was it? e.g. Lunch, Morning hike",
 		"no_visits_description": "Add today’s visit in one click, or pick custom dates above",
 		"saved_activities": "Saved Activities",
 		"view_strava_activities": "View Strava activities",

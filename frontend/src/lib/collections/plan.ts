@@ -282,14 +282,32 @@ export function recordedVisitId(
 	const location = (collection.locations ?? []).find(
 		(entry) => String(entry.id) === String(item.object_id)
 	);
-	let match: { id: string; start: string } | null = null;
+	// Fork: a titled stop ("Dinner") is its own event. It is never covered by a visit with a
+	// different title, and prefers one with its own title (backend: day_plan/visits.py).
+	const title = normalizedTitle(item.title);
+	let match: { id: string; rank: number; start: string } | null = null;
 	for (const visit of location?.visits ?? []) {
 		const start = dateOnly(visit.start_date);
 		const end = dateOnly(visit.end_date) || start;
 		if (!start || !end || start > range.end || end < range.start) continue;
-		if (!match || start < match.start) match = { id: visit.id, start };
+		const visitTitle = normalizedTitle(visit.title);
+		if (title && visitTitle && visitTitle !== title) continue;
+		const rank = title && visitTitle === title ? 0 : 1;
+		if (!match || rank < match.rank || (rank === match.rank && start < match.start)) {
+			match = { id: visit.id, rank, start };
+		}
 	}
 	return match?.id ?? null;
+}
+
+function normalizedTitle(value: string | null | undefined): string {
+	return (value ?? '').trim().toLocaleLowerCase();
+}
+
+/** Fork: "Dinner · Café de Flore" for a titled stop or visit, else the place's name. */
+export function titledName(title: string | null | undefined, name: string): string {
+	const clean = (title ?? '').trim();
+	return clean && name ? `${clean} · ${name}` : clean || name;
 }
 
 /** HH:MM from an API time (HH:MM:SS) or an empty string. */

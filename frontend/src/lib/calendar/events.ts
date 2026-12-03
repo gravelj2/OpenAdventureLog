@@ -24,7 +24,8 @@ import {
 	findObject,
 	placementRange,
 	placementType,
-	recordedVisitId
+	recordedVisitId,
+	titledName
 } from '#lib/collections/plan.js';
 
 export const CALENDAR_EVENT_COLORS: Record<CalendarEventType, string> = {
@@ -317,7 +318,7 @@ export function buildCollectionCalendarEvents(
 
 			events.push({
 				id: `location-${loc.id}-${visit.id}`,
-				title: `${loc.category?.icon || '📍'} ${loc.name}`,
+				title: `${loc.category?.icon || '📍'} ${titledName(visit.title, loc.name)}`,
 				start: times.start,
 				end: times.end,
 				backgroundColor: CALENDAR_EVENT_COLORS.visit,
@@ -539,7 +540,7 @@ function itineraryEvent(
 		case 'location': {
 			const place = obj as Location;
 			const icon = place.category?.icon || '📍';
-			return event(`stop-${item.id}`, 'stop', icon, place.name, {
+			return event(`stop-${item.id}`, 'stop', icon, titledName(item.title, place.name), {
 				adventureId: place.id,
 				category: place.category?.display_name || place.category?.name || 'Stop',
 				location: place.location || '',

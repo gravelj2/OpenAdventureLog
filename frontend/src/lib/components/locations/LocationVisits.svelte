@@ -82,6 +82,8 @@
 	let constrainDates: boolean = $state(false);
 	let isEditing = $state(false);
 	let visitIdEditing: string | null = $state(null);
+	// Fork: what this visit was ("Lunch"), so one place can hold several visits on one day.
+	let visitTitle = $state('');
 
 	// The visit whose activity composer is open, and the saved activity it edits (none when adding).
 	let activityComposer: { visitId: string; activity: Activity | null } | null = $state(null);
@@ -260,6 +262,7 @@
 						start_date: utcStartDate,
 						end_date: utcEndDate,
 						notes: note,
+						title: visitTitle.trim() || null,
 						timezone: selectedStartTimezone
 					})
 				});
@@ -293,6 +296,7 @@
 						start_date: utcStartDate,
 						end_date: utcEndDate,
 						notes: note,
+						title: visitTitle.trim() || null,
 						timezone: selectedStartTimezone,
 						location: objectId
 					})
@@ -315,6 +319,7 @@
 			// Reset form fields. If this call was an auto-generated visit, allow clearing even if initialVisitDate is set
 			if (!initialVisitDate || isAuto) {
 				note = '';
+				visitTitle = '';
 				localStartDate = '';
 				localEndDate = '';
 				utcStartDate = null;
@@ -426,6 +431,7 @@
 		}
 
 		note = visit.notes;
+		visitTitle = visit.title ?? '';
 		constrainDates = Boolean(collection?.start_date && collection?.end_date);
 		utcStartDate = visit.start_date;
 		utcEndDate = visit.end_date;
@@ -438,6 +444,7 @@
 	function cancelEditVisit() {
 		visitIdEditing = null;
 		note = '';
+		visitTitle = '';
 		localStartDate = '';
 		localEndDate = '';
 		utcStartDate = null;
@@ -610,6 +617,18 @@
 					</div>
 
 					<div>
+						<label class="field-label" for="visit-title">{$t('adventures.visit_title')}</label>
+						<input
+							id="visit-title"
+							type="text"
+							maxlength="200"
+							class="input input-bordered w-full mt-1 bg-base-100/80 focus:bg-base-100"
+							placeholder={$t('adventures.visit_title_placeholder')}
+							bind:value={visitTitle}
+						/>
+					</div>
+
+					<div>
 						<label class="field-label" for="visit-notes">{$t('adventures.notes')}</label>
 						<textarea
 							id="visit-notes"
@@ -759,7 +778,14 @@
 														<span class="badge badge-ghost badge-sm">{visit.timezone}</span>
 													{/if}
 												</div>
-												<div class="text-base font-semibold truncate">
+												{#if visit.title}
+													<div class="text-base font-semibold break-words">{visit.title}</div>
+												{/if}
+												<div
+													class={visit.title
+														? 'text-sm text-base-content/70 truncate'
+														: 'text-base font-semibold truncate'}
+												>
 													{#if isVisitAllDay(visit.start_date, visit.end_date)}
 														{formatAllDayDate(visit.start_date, dateFormat)}
 														– {formatAllDayDate(visit.end_date, dateFormat)}
