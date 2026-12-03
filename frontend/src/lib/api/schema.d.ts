@@ -5055,13 +5055,12 @@ export interface components {
         };
         /**
          * @description * `upload` - Upload
-         *     * `google` - Google
          *     * `wikipedia` - Wikipedia
          *     * `url` - URL
          *     * `immich` - Immich
          * @enum {string}
          */
-        ImageSourceEnum: "upload" | "google" | "wikipedia" | "url" | "immich";
+        ImageSourceEnum: "upload" | "wikipedia" | "url" | "immich";
         ImageUploadRequest: {
             /**
              * @description The kind of record.

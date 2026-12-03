@@ -28,7 +28,6 @@ except ImportError:
 
 class ImageSource:
     UPLOAD = ContentImage.Source.UPLOAD
-    GOOGLE = ContentImage.Source.GOOGLE
     WIKIPEDIA = ContentImage.Source.WIKIPEDIA
     URL = ContentImage.Source.URL
     IMMICH = ContentImage.Source.IMMICH
@@ -40,10 +39,6 @@ def _hostname_matches_domain(hostname: str, domain: str) -> bool:
 
 def infer_source_from_url(url: str) -> str:
     hostname = (urlparse(url).hostname or '').lower()
-    if _hostname_matches_domain(hostname, 'googleapis.com') or _hostname_matches_domain(
-        hostname, 'googleusercontent.com'
-    ):
-        return ImageSource.GOOGLE
     if _hostname_matches_domain(hostname, 'wikimedia.org') or _hostname_matches_domain(
         hostname, 'wikipedia.org'
     ):

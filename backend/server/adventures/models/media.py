@@ -37,7 +37,6 @@ class ContentImage(models.Model):
 
     class Source(models.TextChoices):
         UPLOAD = 'upload', 'Upload'
-        GOOGLE = 'google', 'Google'
         WIKIPEDIA = 'wikipedia', 'Wikipedia'
         URL = 'url', 'URL'
         IMMICH = 'immich', 'Immich'

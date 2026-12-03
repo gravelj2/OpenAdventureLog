@@ -19,12 +19,10 @@ from users.models import CustomUser
 
 
 class ImageSourceInferenceTests(TestCase):
-    def test_google_url(self):
+    def test_google_url_is_a_plain_url(self):
         self.assertEqual(
-            infer_source_from_url(
-                'https://places.googleapis.com/v1/photo/media?key=test'
-            ),
-            ImageSource.GOOGLE,
+            infer_source_from_url('https://lh3.googleusercontent.com/photo.jpg'),
+            ImageSource.URL,
         )
 
     def test_wikipedia_url(self):
@@ -41,8 +39,6 @@ class ImageSourceInferenceTests(TestCase):
 
     def test_spoofed_hostnames_are_not_matched(self):
         spoofed_urls = [
-            'https://evil.googleapis.com.attacker.com/photo.jpg',
-            'https://notgoogleusercontent.com/photo.jpg',
             'https://evil.wikimedia.org.attacker.com/photo.jpg',
             'https://notwikipedia.org/photo.jpg',
         ]
@@ -55,9 +51,9 @@ class ImageMetadataResolutionTests(TestCase):
     def test_explicit_source_overrides_url_inference(self):
         metadata = resolve_image_metadata(
             source_url='https://upload.wikimedia.org/wikipedia/commons/x.jpg',
-            explicit_source=ImageSource.GOOGLE,
+            explicit_source=ImageSource.URL,
         )
-        self.assertEqual(metadata['source'], ImageSource.GOOGLE)
+        self.assertEqual(metadata['source'], ImageSource.URL)
 
     def test_immich_id_sets_immich_source(self):
         metadata = resolve_image_metadata(immich_id='abc-123')
@@ -168,7 +164,7 @@ class CreateContentImageTests(TestCase):
         self.location = Location.objects.create(user=self.user, name='Test Location')
         self.content_type = ContentType.objects.get_for_model(Location)
 
-    def test_create_with_explicit_google_source(self):
+    def test_create_with_explicit_wikipedia_source(self):
         from django.core.files.base import ContentFile
         from PIL import Image
         import io
@@ -183,12 +179,12 @@ class CreateContentImageTests(TestCase):
             object_id=str(self.location.id),
             image_file=ContentFile(file_bytes, name='test.jpg'),
             file_bytes=file_bytes,
-            explicit_source=ImageSource.GOOGLE,
-            source_url='https://places.googleapis.com/v1/photo/media',
+            explicit_source=ImageSource.WIKIPEDIA,
+            source_url='https://example.com/mirror/photo.jpg',
         )
         image.refresh_from_db()
-        self.assertEqual(image.source, ImageSource.GOOGLE)
-        self.assertEqual(image.source_url, 'https://places.googleapis.com/v1/photo/media')
+        self.assertEqual(image.source, ImageSource.WIKIPEDIA)
+        self.assertEqual(image.source_url, 'https://example.com/mirror/photo.jpg')
 
     def test_create_with_coordinates(self):
         from django.core.files.base import ContentFile

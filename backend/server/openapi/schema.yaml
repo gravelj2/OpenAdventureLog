@@ -15178,14 +15178,12 @@ components:
     ImageSourceEnum:
       enum:
       - upload
-      - google
       - wikipedia
       - url
       - immich
       type: string
       description: |-
         * `upload` - Upload
-        * `google` - Google
         * `wikipedia` - Wikipedia
         * `url` - URL
         * `immich` - Immich
