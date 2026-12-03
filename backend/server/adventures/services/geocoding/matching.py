@@ -64,7 +64,7 @@ def _linked_territory(address, iso_candidates, reported_code):
             return linked.territory.country_code
 
     if reported_code:
-        # Google names the parent's subdivision ("Guadeloupe" under France) rather than a code.
+        # Some answers name the parent's subdivision ("Guadeloupe" under France) rather than a code.
         wanted = set()
         for field in ("state", "territory", "region", "county"):
             wanted |= name_keys(address.get(field), alternatives=False)

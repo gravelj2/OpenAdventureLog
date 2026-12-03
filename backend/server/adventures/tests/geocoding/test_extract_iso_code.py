@@ -244,9 +244,9 @@ class ExtractIsoCodeTests(TestCase):
         self.assertEqual(result['country_id'], 'PR')
         self.assertEqual(result['city_id'], 'PR-SJ-1')
 
-    def test_puerto_rico_from_google_matches_the_osm_result(self):
-        # Google reports Puerto Rico under the United States with the state's name as its short code.
-        google = {
+    def test_puerto_rico_reported_under_the_united_states_matches_the_osm_result(self):
+        # Puerto Rico can come back under the United States with the state's name as its short code.
+        reported = {
             'address': {
                 'country': 'United States',
                 'ISO3166-1': 'US',
@@ -262,8 +262,8 @@ class ExtractIsoCodeTests(TestCase):
             }
         }
 
-        self.assertEqual(extract_iso_code(self.user, google)['region_id'], extract_iso_code(self.user, osm)['region_id'])
-        self.assertEqual(extract_iso_code(self.user, google)['country_id'], 'PR')
+        self.assertEqual(extract_iso_code(self.user, reported)['region_id'], extract_iso_code(self.user, osm)['region_id'])
+        self.assertEqual(extract_iso_code(self.user, reported)['country_id'], 'PR')
 
     def test_territory_is_found_from_the_parents_state_name_when_the_code_is_unknown(self):
         france = Country.objects.create(name='France', country_code='FR', coordinates=make_point(2.0, 46.0))
@@ -330,7 +330,7 @@ class ExtractIsoCodeTests(TestCase):
         self.assertEqual(result['region_id'], 'MS-01')
         self.assertEqual(result['country_id'], 'MS')
 
-    def test_montserrat_from_google_matches_the_osm_result(self):
+    def test_montserrat_with_its_state_name_as_the_code_is_matched(self):
         montserrat = Country.objects.create(name='Montserrat', country_code='MS')
         Region.objects.create(id='MS-02', name='Saint Georges', country=montserrat)
         Region.objects.create(id='MS-01', name='Saint Peter', country=montserrat)

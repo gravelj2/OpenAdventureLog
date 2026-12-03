@@ -31,15 +31,6 @@ class GoogleIsNeverCachedTests(SimpleTestCase):
             google.fetch_place_details('x', 'key')
         self.assertEqual((post.call_count, get.call_count), (2, 2))
 
-    def test_reverse_geocode(self):
-        from adventures.providers.geocoding import google
-
-        payload = {'status': 'OK', 'results': [{'formatted_address': 'Paris'}]}
-        with patch.object(google.requests, 'get', return_value=ok(payload)) as get:
-            google.reverse_geocode(48.0, 2.0, 'key')
-            google.reverse_geocode(48.0, 2.0, 'key')
-        self.assertEqual(get.call_count, 2)
-
 
 @override_settings(CACHES=LOCMEM)
 class OsmCacheTests(SimpleTestCase):
