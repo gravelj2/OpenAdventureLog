@@ -8,7 +8,7 @@ from djmoney.money import Money
 from adventures.models import Collection, CollectionItineraryItem, Location, Lodging, Note
 from adventures.services.day_plan import convert_collection
 
-from .base import DayPlanTestBase, item_url
+from .base import DayPlanTestBase, item_url, plan_request
 
 
 class PlacementTitlePriceTests(DayPlanTestBase):
@@ -68,6 +68,16 @@ class PlacementTitlePriceTests(DayPlanTestBase):
         row_id = self.place(hotel, 'lodging').json()['id']
         response = self.client.patch(item_url(self.trip, row_id), {'title': 'Hotel night'}, format='json')
         self.assertEqual(response.status_code, 400)
+
+    def test_duplicating_a_day_keeps_titles_and_costs(self):
+        self.place(self.cafe, 'location', title='Breakfast', price='18.50', price_currency='EUR')
+        day = self.trip.itinerary_days.get(index=2)
+
+        response = plan_request(self.client, self.trip, 'days/duplicate', {'day': str(day.id)})
+
+        self.assertEqual(response.status_code, 201, response.content)
+        copy = CollectionItineraryItem.objects.get(collection=self.trip, object_id=self.cafe.id, day__index=3)
+        self.assertEqual((copy.title, copy.price), ('Breakfast', Money(Decimal('18.50'), 'EUR')))
 
     def test_a_negative_cost_is_refused(self):
         self.assertEqual(self.place(self.cafe, 'location', price='-1').status_code, 400)

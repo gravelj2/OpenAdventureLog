@@ -125,6 +125,8 @@ def _copy_day_plan(original, copy, id_map):
             start_time=item.start_time,
             end_time=item.end_time,
             timezone=item.timezone,
+            title=item.title,
+            price=item.price,
         )
 
 

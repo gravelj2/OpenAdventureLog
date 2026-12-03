@@ -785,9 +785,14 @@ class BackupRestorer:
                     'timezone': data.get('timezone'),
                     'logged_visit': self.visits.get(tuple(logged_ref)) if logged_ref else None,
                 }
+            # fork: a place's title and cost (older backups have neither).
+            content_type = ContentType.objects.get_for_model(type(content_object))
+            if content_type.model == 'location':
+                price, price_currency = ser.parse_money(data.get('price'), data.get('price_currency'))
+                placement.update(title=data.get('title') or None, price=price, price_currency=price_currency)
             self.placements[position] = CollectionItineraryItem.objects.create(
                 collection=collection,
-                content_type=ContentType.objects.get_for_model(type(content_object)),
+                content_type=content_type,
                 object_id=content_object.id,
                 day=day,
                 date=data.get('date') if not is_global else None,

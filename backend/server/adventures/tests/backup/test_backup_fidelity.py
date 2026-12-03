@@ -12,7 +12,7 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from adventures.models import (
-    Activity, Collection, CollectionComment, ContentImage, Location, Transportation, Trail,
+    Activity, Collection, CollectionComment, ContentImage, Location, Transportation, Trail, Visit,
 )
 from adventures.tests.factories import build_rich_account
 from users.models import CustomUser
@@ -108,3 +108,6 @@ class BackupFidelityTests(APITestCase):
         self.assertIsNotNone(comment.placement)
         self.assertEqual(comment.placement.collection_id, comment.collection_id)
         self.assertEqual(Location.objects.get(pk=comment.placement.object_id).name, 'Refuge du Goûter')
+        # fork: visit and placement titles and the placement's cost.
+        self.assertEqual((comment.placement.title, str(comment.placement.price)), ('Summit attempt', '€35.00'))
+        self.assertTrue(Visit.objects.filter(title='Summit day').exists())

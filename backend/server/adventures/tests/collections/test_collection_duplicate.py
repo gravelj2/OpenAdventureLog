@@ -104,6 +104,8 @@ class DuplicateCollectionTests(APITestCase):
         stay = items.get(content_type__model='lodging')
         self.assertEqual((stay.day.index, stay.span_end_index), (2, 4))
         self.assertIsNone(hut_row.logged_visit)
+        # fork: a place's title and cost come along.
+        self.assertEqual((hut_row.title, str(hut_row.price)), ('Summit attempt', '€35.00'))
 
     def test_sharing_and_discussion_are_not_copied(self):
         copy = self.copy()

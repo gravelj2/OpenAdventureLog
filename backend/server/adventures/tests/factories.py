@@ -5,6 +5,7 @@ from datetime import date, datetime, time, timedelta, timezone
 
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
+from djmoney.money import Money
 
 from adventures.models import (
     Activity, Category, Checklist, ChecklistItem, Collection, CollectionComment,
@@ -155,9 +156,11 @@ def build_rich_account(owner, friend):
         )
 
     place(train, days[1], 0, start_time=time(7, 0), end_time=time(10, 30), timezone='Europe/Paris')
-    hut_row = place(hut, days[2], 0, logged_visit=visit, is_optional=True)
+    hut_row = place(
+        hut, days[2], 0, logged_visit=visit, is_optional=True, title='Summit attempt', price=Money(35, 'EUR'),
+    )
     place(inn, days[2], 1, span_end_index=4)
-    place(cafe, days[3], 0)
+    place(cafe, days[3], 0, title='Coffee stop', price=Money('7.50', 'CHF'))
     place(packing, None, 0, is_global=True)
     place(todo, None, 1, is_global=True)
 

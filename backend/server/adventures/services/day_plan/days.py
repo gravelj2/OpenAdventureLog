@@ -91,6 +91,8 @@ def duplicate_day(collection, day_id):
                 start_time=item.start_time,
                 end_time=item.end_time,
                 timezone=item.timezone,
+                title=item.title,
+                price=item.price,
             )
             order += 1
         return new_day

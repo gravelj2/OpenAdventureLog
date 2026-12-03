@@ -395,6 +395,7 @@ class BackupExporter:
                 if reference is None:
                     continue
                 self.placement_positions[row.id] = len(items)
+                price, price_currency = ser.money_fields(row.price)
                 items.append({
                     'collection_export_id': index,
                     'content_type': kind,
@@ -408,6 +409,9 @@ class BackupExporter:
                     'start_time': ser.iso(row.start_time),
                     'end_time': ser.iso(row.end_time),
                     'timezone': row.timezone,
+                    'title': row.title,
+                    'price': price,
+                    'price_currency': price_currency,
                     'logged_visit_ref': self.visit_refs.get(row.logged_visit_id),
                 })
         return items
