@@ -135,9 +135,11 @@ are not a replacement for the off-server backups (restic to the NAS).
 
 - **Login fails or "CSRF verification failed".** `SITE_URL` in `.env` must match the browser
   address exactly (scheme and host, no trailing slash). Fix it, then run `deploy/deploy.sh --rebuild`.
-- **tsdproxy does not serve the site.** Check its logs. The override labels point it at port 80
-  inside the container. If tsdproxy reaches containers through published host ports instead, set
-  `tsdproxy.container_port` in `docker-compose.override.yml` to your `HOST_PORT`, then run
-  `docker compose up -d`.
+- **tsdproxy does not serve the site.** `openadventurelog` is a new device on the tailnet, so
+  tsdproxy must log it in with its Tailscale auth key. An expired or single-use key fails quietly,
+  while proxies that are already logged in keep working. Check the key in the Tailscale admin
+  console first. Then check the labels with
+  `docker inspect openadventurelog --format '{{json .Config.Labels}}'`. Label edits only take
+  effect after `docker compose up -d`; `restart` keeps the old labels.
 - **"Cannot talk to Docker".** Start it with `sudo systemctl enable --now docker`, or add your user
   to the `docker` group.

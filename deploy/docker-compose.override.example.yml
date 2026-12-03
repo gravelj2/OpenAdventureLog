@@ -24,8 +24,8 @@ services:
     labels:
       tsdproxy.enable: "true"
       tsdproxy.name: "openadventurelog"
-      # The app listens on port 80 inside the container (HOST_PORT in .env is the host side).
-      tsdproxy.container_port: "80"
+      # tsdproxy reaches the app through the published host port, read from HOST_PORT in .env.
+      tsdproxy.container_port: "${HOST_PORT:-8016}"
 
   db:
     container_name: openadventurelog-db
