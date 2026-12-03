@@ -49,3 +49,10 @@ class DescriptionViewTests(TestCase):
     def test_nothing_found_is_404(self, _describe):
         response = self.client.get('/api/places/description/', {'name': 'Nowhere'})
         self.assertEqual(response.status_code, 404)
+
+
+class PhotoProxyRemovedTests(TestCase):
+    def test_the_google_photo_route_is_gone(self):
+        self.client.force_login(make_user('photo-seeker'))
+        response = self.client.get('/api/places/photo/', {'name': 'places/abc/photos/1'})
+        self.assertEqual(response.status_code, 404)

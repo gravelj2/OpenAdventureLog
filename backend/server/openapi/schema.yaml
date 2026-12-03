@@ -9287,81 +9287,6 @@ paths:
           description: Too many requests (`throttled`). Wait and retry.
         '502':
           description: The provider failed (`upstream_error`).
-  /api/places/photo/:
-    get:
-      operationId: places_photo
-      description: |-
-        The picture behind a `photos` address from a place search or recommendation. The server
-        fetches it from Google with its own API key, so the key never reaches the browser. Only
-        signed-in users can use it, and the browser does not keep a copy.
-      summary: Get a Google place photo
-      parameters:
-      - in: query
-        name: name
-        schema:
-          type: string
-          minLength: 1
-          pattern: ^places/[A-Za-z0-9_-]{1,300}/photos/[A-Za-z0-9_-]{1,1000}$
-        description: A Google photo name, `places/<id>/photos/<id>`. Give this or
-          `reference`.
-      - in: query
-        name: reference
-        schema:
-          type: string
-          minLength: 1
-          pattern: ^[A-Za-z0-9_-]{1,2000}$
-        description: A legacy Google photo reference. Give this or `name`.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          maximum: 1600
-          minimum: 1
-          default: 800
-        description: Longest side in pixels.
-      tags:
-      - Places
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            image/*:
-              schema:
-                type: string
-                format: binary
-          description: The photo.
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-          description: The request was not valid. `fields` lists the problems for
-            each input.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '404':
-          description: Nothing was found (`not_found`).
-        '429':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: Too many requests (`throttled`). Wait and retry.
-        '502':
-          description: The provider failed (`upstream_error`).
-        '503':
-          description: Google Maps is not configured (`not_configured`).
-        '504':
-          description: Google was too slow (`upstream_timeout`).
   /api/places/reverse/:
     get:
       operationId: places_reverse
@@ -15124,8 +15049,7 @@ components:
           type: string
           format: uri
           minLength: 1
-          description: A public http(s) address of an image, or a `photos` address
-            from a place search.
+          description: A public http(s) address of an image.
       required:
       - url
     ImageImportFromUrlsRequest:
@@ -15147,7 +15071,7 @@ components:
         source:
           type: string
           minLength: 1
-          description: e.g. `google` or `wikipedia`.
+          description: e.g. `wikipedia` or `url`.
       required:
       - content_type
       - object_id
@@ -15297,7 +15221,7 @@ components:
         source:
           type: string
           minLength: 1
-          description: Where the image came from, e.g. `upload`, `google`.
+          description: Where the image came from, e.g. `upload`, `wikipedia`.
         source_url:
           type: string
           format: uri
@@ -18761,8 +18685,7 @@ components:
             type: string
             format: uri
             minLength: 1
-          description: 'Photos to import (a few at most): http(s) URLs or `photos`
-            addresses from a place search.'
+          description: 'Photos to import (a few at most): http(s) URLs.'
         category:
           description: 'Locations only: a category name, or `{"name", "display_name",
             "icon"}` to create one.'

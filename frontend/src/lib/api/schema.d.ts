@@ -2634,28 +2634,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/places/photo/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a Google place photo
-         * @description The picture behind a `photos` address from a place search or recommendation. The server
-         *     fetches it from Google with its own API key, so the key never reaches the browser. Only
-         *     signed-in users can use it, and the browser does not keep a copy.
-         */
-        get: operations["places_photo"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/places/reverse/": {
         parameters: {
             query?: never;
@@ -5023,7 +5001,7 @@ export interface components {
         ImageFetchRequest: {
             /**
              * Format: uri
-             * @description A public http(s) address of an image, or a `photos` address from a place search.
+             * @description A public http(s) address of an image.
              */
             url: string;
         };
@@ -5032,7 +5010,7 @@ export interface components {
             /** Format: uuid */
             object_id: string;
             urls: string[];
-            /** @description e.g. `google` or `wikipedia`. */
+            /** @description e.g. `wikipedia` or `url`. */
             source?: string;
         };
         ImageImportItem: {
@@ -5110,7 +5088,7 @@ export interface components {
             image?: string;
             /** @description An Immich asset id to link instead of a file. */
             immich_id?: string;
-            /** @description Where the image came from, e.g. `upload`, `google`. */
+            /** @description Where the image came from, e.g. `upload`, `wikipedia`. */
             source?: string;
             /**
              * Format: uri
@@ -6609,7 +6587,7 @@ export interface components {
             link?: string;
             /** @description Provider place types; become tags on a location. */
             types?: string[];
-            /** @description Photos to import (a few at most): http(s) URLs or `photos` addresses from a place search. */
+            /** @description Photos to import (a few at most): http(s) URLs. */
             photos?: string[];
             /** @description Locations only: a category name, or `{"name", "display_name", "icon"}` to create one. */
             category?: unknown;
@@ -17199,88 +17177,6 @@ export interface operations {
             };
             /** @description The provider failed (`upstream_error`). */
             502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    places_photo: {
-        parameters: {
-            query?: {
-                /** @description A Google photo name, `places/<id>/photos/<id>`. Give this or `reference`. */
-                name?: string;
-                /** @description A legacy Google photo reference. Give this or `name`. */
-                reference?: string;
-                /** @description Longest side in pixels. */
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The photo. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "image/*": string;
-                };
-            };
-            /** @description The request was not valid. `fields` lists the problems for each input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationError"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Nothing was found (`not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Too many requests (`throttled`). Wait and retry. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The provider failed (`upstream_error`). */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Google Maps is not configured (`not_configured`). */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Google was too slow (`upstream_timeout`). */
-            504: {
                 headers: {
                     [name: string]: unknown;
                 };

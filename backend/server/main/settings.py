@@ -416,8 +416,6 @@ ENABLE_RATE_LIMITS = getenv('ENABLE_RATE_LIMITS', 'false').lower() == 'true'
 RATE_LIMIT_RATES = {
     'user': getenv('RATE_LIMIT_USER', '10000/hour'),
     'image_proxy': getenv('RATE_LIMIT_IMAGE_PROXY', '60/minute'),
-    # A results list loads many photos at once, so this is higher than the other proxies.
-    'place_photo': getenv('RATE_LIMIT_PLACE_PHOTO', '300/minute'),
     'image_import': getenv('RATE_LIMIT_IMAGE_IMPORT', '12/minute'),
     'external_geocode': getenv('RATE_LIMIT_EXTERNAL_GEOCODE', '120/minute'),
     'external_recommendations': getenv('RATE_LIMIT_EXTERNAL_RECOMMENDATIONS', '30/minute'),

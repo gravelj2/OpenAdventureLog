@@ -7,7 +7,6 @@ services in ``adventures.services.places`` normalize it. They are not model seri
 
 from rest_framework import serializers
 
-from adventures.services.places.photos import DEFAULT_SIZE, MAX_SIZE, PHOTO_NAME_RE, PHOTO_REFERENCE_RE
 from adventures.services.recommendations.categories import CATEGORY_CHOICES
 
 
@@ -107,26 +106,6 @@ class DescriptionSerializer(serializers.Serializer):
 class ImageLookupQuerySerializer(serializers.Serializer):
     name = serializers.CharField(help_text='The place or topic to find pictures of.')
     lang = serializers.CharField(required=False, help_text='Wikipedia language, e.g. `en`.')
-
-
-class PlacePhotoQuerySerializer(serializers.Serializer):
-    name = serializers.RegexField(
-        PHOTO_NAME_RE, required=False,
-        help_text='A Google photo name, `places/<id>/photos/<id>`. Give this or `reference`.',
-    )
-    reference = serializers.RegexField(
-        PHOTO_REFERENCE_RE, required=False,
-        help_text='A legacy Google photo reference. Give this or `name`.',
-    )
-    size = serializers.IntegerField(
-        required=False, default=DEFAULT_SIZE, min_value=1, max_value=MAX_SIZE,
-        help_text='Longest side in pixels.',
-    )
-
-    def validate(self, attrs):
-        if bool(attrs.get('name')) == bool(attrs.get('reference')):
-            raise serializers.ValidationError('Give exactly one of `name` or `reference`.')
-        return attrs
 
 
 class WikipediaImageSerializer(serializers.Serializer):
