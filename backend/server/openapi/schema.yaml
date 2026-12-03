@@ -15499,6 +15499,12 @@ components:
           nullable: true
           minLength: 1
           maxLength: 3
+        logged_visit:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Places only: link this stop to one of the place''s existing
+            visits; null unlinks it.'
         content_type:
           allOf:
           - $ref: '#/components/schemas/PlaceableContentTypeEnum'
@@ -17410,6 +17416,12 @@ components:
           nullable: true
           minLength: 1
           maxLength: 3
+        logged_visit:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Places only: link this stop to one of the place''s existing
+            visits; null unlinks it.'
     PatchedLocationRequest:
       type: object
       description: The ``images`` and ``attachments`` fields of records that carry

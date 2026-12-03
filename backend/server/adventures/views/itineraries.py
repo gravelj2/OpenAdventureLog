@@ -74,6 +74,19 @@ CONTENT_MODELS = {
     'checklist': Checklist,
 }
 
+def _visit_has_more_than_this_stop(visit, item):
+    """
+    Fork: a visit can be linked by hand, so deleting a stop "with its visit" only deletes a visit
+    that holds nothing else: no other stop links it and it has no activities, photos or files.
+    """
+    return (
+        visit.itinerary_placements.exclude(pk=item.pk).exists()
+        or visit.activities.exists()
+        or visit.images.exists()
+        or visit.attachments.exists()
+    )
+
+
 ORDER_CONFLICT_MESSAGE = 'The itinerary changed while you were editing. Refresh and try again.'
 DAY_PATH_PARAMETER = OpenApiParameter('id', str, OpenApiParameter.PATH, description='The day id (UUID).')
 
@@ -195,9 +208,30 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
             return self._create_day_placement(collection, params, content_object, content_type_name)
         return self._create_dated_row(collection, params, content_object)
 
+    def _linkable_visit(self, request, visit_id, location_id):
+        """Fork: a visit the user may link to a stop of ``location_id``, or a 400."""
+        visit = Visit.objects.filter(id=visit_id).first()
+        if visit is None or visit.location_id != location_id:
+            raise APIError('Choose a visit to this place.', code='invalid')
+        if not IsOwnerOrSharedWithFullAccess().has_object_permission(request, self, visit):
+            raise PermissionDenied('You do not have permission to use this visit.')
+        return visit
+
+    def _link_visit(self, request, item, params):
+        """Fork: set or clear the visit a location stop is linked to (``logged_visit``)."""
+        if 'logged_visit' not in params:
+            return
+        if item.content_type.model != 'location':
+            raise APIError('Only a place on the plan links to a visit.', code='invalid')
+        visit_id = params['logged_visit']
+        item.logged_visit = self._linkable_visit(request, visit_id, item.object_id) if visit_id else None
+        item.save(update_fields=['logged_visit', 'updated_at'])
+
     @transaction.atomic
     def _create_day_placement(self, collection, params, content_object, content_type_name):
         if content_type_name == 'visit':
+            # Fork: placing a visit places its location, linked to that visit.
+            params = {**params, 'logged_visit': params.get('logged_visit') or content_object.id}
             content_object = content_object.location
         content_type = ContentType.objects.get_for_model(type(content_object))
 
@@ -230,6 +264,7 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
             serializer = self.get_serializer(item, data=cost_fields, partial=True)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+        self._link_visit(self.request, item, params)
         item = CollectionItineraryItem.objects.select_related('day', 'content_type').get(pk=item.pk)
         response_data = dict(self.get_serializer(item).data)
         content_object.refresh_from_db()
@@ -295,6 +330,7 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
         instance = self.get_object()
         params = validated(ItineraryItemUpdateSerializer, request.data, partial=True)
         if not day_plan.is_day_based(instance.collection):
+            self._link_visit(request, instance, params)
             serializer = self.get_serializer(instance, data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
             serializer.save()
@@ -321,6 +357,7 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
             instance.refresh_from_db()
             _record_item_move(request, instance)
 
+        self._link_visit(request, instance, params)
         changes = {key: params[key] for key in self.PLACEMENT_FIELDS if key in params}
         if 'timezone' in changes:
             changes['timezone'] = changes['timezone'] or None
@@ -347,7 +384,10 @@ class ItineraryItemViewSet(_DayPlanViewMixin, viewsets.ModelViewSet):
         instance = self.get_object()
         if validated(ItemDeleteQuerySerializer, request.query_params)['confirm_delete_visits'] and instance.logged_visit_id:
             visit = instance.logged_visit
-            if IsOwnerOrSharedWithFullAccess().has_object_permission(request, self, visit):
+            if (
+                IsOwnerOrSharedWithFullAccess().has_object_permission(request, self, visit)
+                and not _visit_has_more_than_this_stop(visit, instance)
+            ):
                 visit.delete()
         collection = instance.collection
         bucket = (instance.day_id, instance.is_global)

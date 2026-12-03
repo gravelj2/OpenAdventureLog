@@ -204,6 +204,11 @@ A place on a trip plan (an itinerary item whose `content_type` is `location`) al
 `title` and a cost (`price` with `price_currency`), set when placing it or with a PATCH. Other kinds
 of item refuse them with 400: lodging and transportation keep their cost on their own record.
 
+A place on the plan can be linked to one of that place's existing visits by sending `logged_visit`
+(a visit id, or `null` to unlink) when placing it or with a PATCH; placing a `visit` places its
+location linked to that visit. Deleting a stop with `?confirm_delete_visits=true` deletes its visit
+only when nothing else holds it: no other stop links it and it has no activities, photos or files.
+
 ## Background jobs
 
 Slow work (exports, restores, imports, PDFs) can run in a worker process instead of the request, so it is not cut off by

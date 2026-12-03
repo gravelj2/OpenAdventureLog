@@ -5228,6 +5228,11 @@ export interface components {
             price?: string | null;
             price_currency?: string | null;
             /**
+             * Format: uuid
+             * @description Places only: link this stop to one of the place's existing visits; null unlinks it.
+             */
+            logged_visit?: string | null;
+            /**
              * @description The kind of record to place. A `visit` places its location.
              *
              *     * `location` - location
@@ -6028,6 +6033,11 @@ export interface components {
              */
             price?: string | null;
             price_currency?: string | null;
+            /**
+             * Format: uuid
+             * @description Places only: link this stop to one of the place's existing visits; null unlinks it.
+             */
+            logged_visit?: string | null;
         };
         /** @description The ``images`` and ``attachments`` fields of records that carry photos and files. */
         PatchedLocationRequest: {

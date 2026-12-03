@@ -55,6 +55,10 @@ class _PlacementFields(serializers.Serializer):
         help_text='Places only: what this stop costs. Counts toward the trip total unless optional.',
     )
     price_currency = serializers.CharField(required=False, allow_null=True, max_length=3)
+    logged_visit = serializers.UUIDField(
+        required=False, allow_null=True,
+        help_text='Places only: link this stop to one of the place\'s existing visits; null unlinks it.',
+    )
 
 
 class ItineraryItemCreateSerializer(_PlacementFields):
