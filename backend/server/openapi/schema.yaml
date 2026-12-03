@@ -14262,6 +14262,10 @@ components:
           $ref: '#/components/schemas/DateFormatEnum'
         map_style:
           $ref: '#/components/schemas/MapStyleEnum'
+        map_link_template:
+          type: string
+          nullable: true
+          maxLength: 500
         has_password:
           type: boolean
           readOnly: true
@@ -17264,6 +17268,10 @@ components:
           $ref: '#/components/schemas/DateFormatEnum'
         map_style:
           $ref: '#/components/schemas/MapStyleEnum'
+        map_link_template:
+          type: string
+          nullable: true
+          maxLength: 500
     PatchedImmichIntegrationRequest:
       type: object
       properties:
@@ -18663,6 +18671,10 @@ components:
           $ref: '#/components/schemas/DateFormatEnum'
         map_style:
           $ref: '#/components/schemas/MapStyleEnum'
+        map_link_template:
+          type: string
+          nullable: true
+          maxLength: 500
       required:
       - date_joined
       - is_staff

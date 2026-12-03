@@ -10,6 +10,7 @@
 		type DateFormatPreference
 	} from '#lib/dateFormat.js';
 	import { getBasemapOptions } from '#lib';
+	import { MAP_LINK_PRESETS, isUsableTemplate, type MapLinkPresetId } from '#lib/map/openIn.js';
 	import type { ProfileVisibility, User } from '#lib/types.js';
 	import SettingsCard from './SettingsCard.svelte';
 	import SettingsSectionHeader from './SettingsSectionHeader.svelte';
@@ -76,6 +77,37 @@
 		category,
 		options: availableBasemapOptions.filter((option) => option.category === category)
 	})).filter((group) => group.options.length > 0);
+
+	// Fork (Phase 2b): which app "Map app" opens. Presets are stored as their template, so a
+	// stored template that matches no preset is a custom one.
+	type MapLinkChoice = 'auto' | MapLinkPresetId | 'custom';
+	const MAP_LINK_LABELS: Record<MapLinkChoice, string> = {
+		auto: 'settings.map_link_auto',
+		geo: 'settings.map_link_geo',
+		organic: 'settings.map_link_organic',
+		osm: 'settings.map_link_osm',
+		custom: 'settings.map_link_custom'
+	};
+	const MAP_LINK_PLACEHOLDERS = ['{lat}', '{lon}', '{name}'];
+	const storedMapLink = user.map_link_template?.trim() || '';
+	let mapLinkChoice = $state<MapLinkChoice>(
+		!storedMapLink
+			? 'auto'
+			: (MAP_LINK_PRESETS.find((preset) => preset.template === storedMapLink)?.id ?? 'custom')
+	);
+	let customMapLink = $state(
+		MAP_LINK_PRESETS.some((preset) => preset.template === storedMapLink) ? '' : storedMapLink
+	);
+	const mapLinkTemplate = $derived(
+		mapLinkChoice === 'auto'
+			? ''
+			: mapLinkChoice === 'custom'
+				? customMapLink.trim()
+				: (MAP_LINK_PRESETS.find((preset) => preset.id === mapLinkChoice)?.template ?? '')
+	);
+	const customMapLinkInvalid = $derived(
+		mapLinkChoice === 'custom' && customMapLink.trim() !== '' && !isUsableTemplate(customMapLink)
+	);
 </script>
 
 <SettingsCard>
@@ -260,6 +292,42 @@
 					{/each}
 				</select>
 				<p class="field-hint">{$t('settings.map_style_desc')}</p>
+			</div>
+			<div class="flex flex-col md:col-span-2">
+				<label class="field-label" for="map_link_choice">{$t('settings.map_link')}</label>
+				<select
+					id="map_link_choice"
+					class="select select-primary w-full"
+					bind:value={mapLinkChoice}
+				>
+					{#each Object.entries(MAP_LINK_LABELS) as [value, label] (value)}
+						<option {value}>{$t(label)}</option>
+					{/each}
+				</select>
+				<input type="hidden" name="map_link_template" value={mapLinkTemplate} />
+				{#if mapLinkChoice === 'custom'}
+					<input
+						type="text"
+						class="input input-primary w-full mt-2 font-mono text-sm"
+						class:input-error={customMapLinkInvalid}
+						aria-label={$t('settings.map_link_custom')}
+						placeholder={'transit://directions?to={lat},{lon}'}
+						autocapitalize="off"
+						autocomplete="off"
+						spellcheck="false"
+						bind:value={customMapLink}
+					/>
+					<p class="field-hint">
+						{$t('settings.map_link_custom_hint')}
+						{#each MAP_LINK_PLACEHOLDERS as placeholder (placeholder)}
+							<code class="mx-0.5">{placeholder}</code>
+						{/each}
+					</p>
+					{#if customMapLinkInvalid}
+						<p class="field-hint text-error">{$t('settings.map_link_custom_invalid')}</p>
+					{/if}
+				{/if}
+				<p class="field-hint">{$t('settings.map_link_desc')}</p>
 			</div>
 		</div>
 

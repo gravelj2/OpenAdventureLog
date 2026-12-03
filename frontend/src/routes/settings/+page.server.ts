@@ -145,6 +145,7 @@ export const actions: Actions = {
 			let default_currency = formData.get('default_currency') as string | null | undefined;
 			let date_format = formData.get('date_format') as string | null | undefined;
 			let map_style = formData.get('map_style') as string | null | undefined;
+			const map_link_template = formData.get('map_link_template');
 
 			const resCurrent = await djangoSessionFetch(event, '/api/account/');
 
@@ -223,6 +224,13 @@ export const actions: Actions = {
 			if (map_style) {
 				formDataToSend.append('map_style', map_style);
 			}
+			// Fork: an empty value clears it (back to the automatic link).
+			if (
+				typeof map_link_template === 'string' &&
+				map_link_template.trim() !== (currentUser.map_link_template ?? '')
+			) {
+				formDataToSend.append('map_link_template', map_link_template.trim());
+			}
 
 			let csrfToken = await fetchCSRFToken();
 
@@ -239,7 +247,9 @@ export const actions: Actions = {
 			let response = await res.json();
 
 			if (!res.ok) {
-				return fail(res.status, { error: response.detail ?? 'settings.update_error' });
+				return fail(res.status, {
+					error: response.detail ?? response.map_link_template?.[0] ?? 'settings.update_error'
+				});
 			}
 
 			return {

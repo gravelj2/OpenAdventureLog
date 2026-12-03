@@ -27,6 +27,8 @@ export type User = {
 	default_currency: string;
 	date_format?: string;
 	map_style: string;
+	/** Fork: "open in map app" link with {lat}, {lon} and {name}; null for the default. */
+	map_link_template?: string | null;
 	shared_collection_count?: number;
 	pending_collection_invite_count?: number;
 	left_shared_collections?: number;

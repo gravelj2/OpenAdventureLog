@@ -4622,6 +4622,7 @@ export interface components {
             default_currency?: components["schemas"]["DefaultCurrencyEnum"];
             date_format?: components["schemas"]["DateFormatEnum"];
             map_style?: components["schemas"]["MapStyleEnum"];
+            map_link_template?: string | null;
             readonly has_password: boolean;
             readonly shared_collection_count: number;
             readonly pending_collection_invite_count: number;
@@ -5969,6 +5970,7 @@ export interface components {
             default_currency?: components["schemas"]["DefaultCurrencyEnum"];
             date_format?: components["schemas"]["DateFormatEnum"];
             map_style?: components["schemas"]["MapStyleEnum"];
+            map_link_template?: string | null;
         };
         PatchedImmichIntegrationRequest: {
             /** @description Your Immich address, e.g. `https://photos.example.com`. `/api` is found. */
@@ -6589,6 +6591,7 @@ export interface components {
             default_currency?: components["schemas"]["DefaultCurrencyEnum"];
             date_format?: components["schemas"]["DateFormatEnum"];
             map_style?: components["schemas"]["MapStyleEnum"];
+            map_link_template?: string | null;
         };
         PublicProfileDetail: {
             user: components["schemas"]["PublicProfile"];

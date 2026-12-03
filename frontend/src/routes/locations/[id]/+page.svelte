@@ -28,6 +28,7 @@
 	import CashMultiple from '~icons/mdi/cash-multiple';
 	import { DEFAULT_CURRENCY, formatMoney, toMoneyValue } from '#lib/money.js';
 	import ExternalMapLinks from '#lib/components/shared/ExternalMapLinks.svelte';
+	import { osmWebLink } from '#lib/map/openIn.js';
 	import { contentImagesToGeoJson, EMPTY_IMAGE_PIN_GEOJSON } from '#lib/map/imagePins.js';
 	import ImageOutline from '~icons/mdi/image-outline';
 	import SocialShareModal from '#lib/components/SocialShareModal.svelte';
@@ -337,12 +338,12 @@
 		}
 	}
 
-	async function copyAdventureGoogleMapsLink() {
-		if (!adventure) return;
+	// Fork: an OpenStreetMap link, which opens on any device.
+	async function copyAdventureMapLink() {
+		const link = adventure ? osmWebLink(adventure) : null;
+		if (!link) return;
 		try {
-			await copyToClipboard(
-				`https://www.google.com/maps/@${adventure.latitude},${adventure.longitude},15z`
-			);
+			await copyToClipboard(link);
 			addToast('success', $t('adventures.link_copied'));
 		} catch {
 			addToast('error', $t('adventures.copy_failed'));
@@ -856,7 +857,7 @@
 											<button
 												class="btn btn-ghost btn-xs btn-square"
 												aria-label={$t('detail.copy_map_link')}
-												onclick={copyAdventureGoogleMapsLink}
+												onclick={copyAdventureMapLink}
 											>
 												<LinkVariant class="h-4 w-4" />
 											</button>

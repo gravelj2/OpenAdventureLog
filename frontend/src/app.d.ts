@@ -28,6 +28,7 @@ declare global {
 				default_currency: string;
 				date_format?: string;
 				map_style: string;
+				map_link_template?: string | null;
 			} | null;
 			subscription: {
 				status: 'trial' | 'active' | 'canceled' | 'past_due';

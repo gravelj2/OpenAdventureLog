@@ -222,6 +222,9 @@ class CustomUser(AbstractUser):
     default_currency = models.CharField(max_length=5, choices=CURRENCY_CHOICES, default='USD')
     date_format = models.CharField(max_length=10, choices=DATE_FORMAT_CHOICES, default='locale')
     map_style = models.CharField(max_length=32, choices=BASEMAP_CHOICES, default='default')
+    # Fork: the link "Open in map app" builds, with {lat}, {lon} and {name} filled in, e.g.
+    # "om://map?v=1&ll={lat},{lon}&n={name}". Empty means the browser picks a default.
+    map_link_template = models.CharField(max_length=500, null=True, blank=True)
     legal_consent = models.JSONField(null=True, blank=True, editable=False)
     # The address this account had when social sign-in started requiring a verified email.
     # Social sign-in may still match the account by this address, so nobody who signed in

@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
-	import Apple from '~icons/mdi/apple';
-	import GoogleMaps from '~icons/mdi/google-maps';
+	import { page } from '$app/state';
+	import { browser } from '$app/env';
+	import MapMarker from '~icons/mdi/map-marker-radius';
 	import MapOutline from '~icons/mdi/map-outline';
+	import ShareVariant from '~icons/mdi/share-variant';
 	import ImageMultiple from '~icons/mdi/image-multiple';
+	import { isWebLink, mapAppLink, osmSearchLink, osmWebLink } from '#lib/map/openIn.js';
 
 	interface Props {
 		placeName?: string | null;
@@ -25,64 +28,56 @@
 		immichUrl = null
 	}: Props = $props();
 
-	const normalize = (value: string | null | undefined) => value?.trim() || null;
+	let displayName = $derived(placeName?.trim() || null);
+	let place = $derived({ latitude, longitude, name: displayName });
+	let userAgent = $derived(browser ? navigator.userAgent : '');
 
-	let hasCoords = $derived(
-		latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined
-	);
-	let coordsLabel = $derived(hasCoords ? `${latitude}, ${longitude}` : null);
-	let displayName = $derived(normalize(placeName) || null);
-	let baseQuery = $derived(
-		displayName && coordsLabel ? `${displayName} ${coordsLabel}` : displayName || coordsLabel || ''
-	);
-
-	let appleMapsUrl = $derived(
-		hasCoords
-			? `https://maps.apple.com/?q=${encodeURIComponent(displayName ?? coordsLabel ?? '')}&ll=${latitude},${longitude}`
-			: `https://maps.apple.com/?q=${encodeURIComponent(displayName ?? '')}`
-	);
-
-	let googleMapsUrl = $derived(
-		`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(baseQuery)}`
-	);
-
-	let osmMapsUrl = $derived(
-		hasCoords
-			? `https://www.openstreetmap.org/search?query=${encodeURIComponent(
-					baseQuery
-				)}&mlat=${latitude}&mlon=${longitude}`
-			: `https://www.openstreetmap.org/search?query=${encodeURIComponent(baseQuery)}`
-	);
+	// Fork (Phase 2b): no Google or Apple links. The viewer's own map app (their account
+	// setting, else geo: on Android), the OpenStreetMap website, and the system share sheet,
+	// which lists the apps installed on iOS.
+	let osmUrl = $derived(osmWebLink(place) ?? (displayName ? osmSearchLink(displayName) : null));
+	let appUrl = $derived(mapAppLink(place, page.data.user?.map_link_template, userAgent));
+	let canShare = $derived(browser && typeof navigator.share === 'function' && Boolean(osmUrl));
 
 	// Immich's map opens at #zoom/lat/lng; it needs coordinates, not a name.
 	let immichMapUrl = $derived(
-		immichUrl && hasCoords
+		immichUrl && osmWebLink(place)
 			? `${immichUrl.replace(/\/+$/, '')}/map#15/${latitude}/${longitude}`
 			: null
 	);
 
 	const LINKS = $derived([
-		{ name: 'Apple Maps', short: 'Apple', href: appleMapsUrl, icon: Apple },
-		{ name: 'Google Maps', short: 'Google', href: googleMapsUrl, icon: GoogleMaps },
-		{ name: 'OpenStreetMap', short: 'OSM', href: osmMapsUrl, icon: MapOutline },
+		...(appUrl && appUrl !== osmUrl
+			? [{ name: $t('detail.map_app'), short: $t('detail.map_app'), href: appUrl, icon: MapMarker }]
+			: []),
+		...(osmUrl ? [{ name: 'OpenStreetMap', short: 'OSM', href: osmUrl, icon: MapOutline }] : []),
 		...(immichMapUrl
 			? [{ name: 'Immich', short: 'Immich', href: immichMapUrl, icon: ImageMultiple }]
 			: [])
 	]);
+
+	async function share() {
+		if (!osmUrl) return;
+		try {
+			await navigator.share({ title: displayName ?? undefined, url: osmUrl });
+		} catch {
+			// Closing the share sheet rejects; nothing to do.
+		}
+	}
 </script>
 
 <!-- One compact segmented control: no card, no repeated place name. -->
-{#if displayName || hasCoords}
+{#if LINKS.length}
 	<div class="flex flex-wrap items-center gap-2 {className}">
 		{#if showLabel}
 			<span class="text-sm text-base-content/60">{$t('detail.open_in')}</span>
 		{/if}
 		<div class="join">
-			{#each LINKS as link (link.name)}
+			{#each LINKS as link (link.href)}
 				<a
 					class="btn btn-sm join-item gap-1.5"
 					href={link.href}
-					target="_blank"
+					target={isWebLink(link.href) ? '_blank' : undefined}
 					rel="noopener noreferrer"
 					title={link.name}
 					aria-label={`${$t('detail.open_in')} ${link.name}`}
@@ -91,6 +86,18 @@
 					{link.short}
 				</a>
 			{/each}
+			{#if canShare}
+				<button
+					type="button"
+					class="btn btn-sm join-item gap-1.5"
+					title={$t('detail.share_place')}
+					aria-label={$t('detail.share_place')}
+					onclick={share}
+				>
+					<ShareVariant class="h-4 w-4" />
+					{$t('detail.share_place')}
+				</button>
+			{/if}
 		</div>
 	</div>
 {/if}

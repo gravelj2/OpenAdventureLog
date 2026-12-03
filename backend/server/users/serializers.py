@@ -6,6 +6,7 @@ from adventures.models import Collection, CollectionInvite
 from core.public_url import build_media_url
 from core.visibility import ProfileVisibility
 from .models import CustomUser, APIKey
+from .map_links import clean_map_link_template
 
 User = get_user_model()
 UserModel = get_user_model()
@@ -24,6 +25,10 @@ class UserDetailsSerializer(serializers.ModelSerializer):
         from allauth.account.adapter import get_adapter
         username = get_adapter().clean_username(username.lower())  # Convert username to lowercase
         return username
+
+    @staticmethod
+    def validate_map_link_template(value):
+        return clean_map_link_template(value)
 
     class Meta:
         model = CustomUser
@@ -51,6 +56,8 @@ class UserDetailsSerializer(serializers.ModelSerializer):
             extra_fields.append('date_format')
         if hasattr(UserModel, 'map_style'):
             extra_fields.append('map_style')
+        if hasattr(UserModel, 'map_link_template'):
+            extra_fields.append('map_link_template')
 
         fields = ['pk', *extra_fields]
         read_only_fields = ('email', 'date_joined', 'is_staff', 'is_superuser', 'is_active', 'pk', 'disable_password')

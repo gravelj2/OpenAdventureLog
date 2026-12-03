@@ -1025,7 +1025,16 @@
 		"trails": "Trails",
 		"activities": "Activities",
 		"preferred_currency_desc": "This currency pre-fills money fields when adding new items.",
-		"map_style_desc": "Used as the default basemap across maps."
+		"map_style_desc": "Used as the default basemap across maps.",
+		"map_link": "Open places in",
+		"map_link_desc": "Which app the \"Map app\" button opens. Automatic uses your default map app on Android and the OpenStreetMap website elsewhere; on iPhone, Share lists your installed apps.",
+		"map_link_auto": "Automatic",
+		"map_link_geo": "Default map app (Android)",
+		"map_link_organic": "Organic Maps",
+		"map_link_osm": "OpenStreetMap website",
+		"map_link_custom": "Custom link",
+		"map_link_custom_hint": "Any app with a link scheme works. These parts are filled in:",
+		"map_link_custom_invalid": "The link needs a scheme (like https: or geo:), both coordinates and no spaces."
 	},
 	"collection": {
 		"trip_timezone": "Trip time zone",
@@ -1366,6 +1375,8 @@
 		"route_to": "To",
 		"open_link": "Open link",
 		"open_in": "Open in",
+		"map_app": "Map app",
+		"share_place": "Share",
 		"copy_coordinates": "Copy coordinates",
 		"copy_map_link": "Copy map link",
 		"coordinates_copied": "Coordinates copied",
