@@ -7,17 +7,14 @@ import requests
 
 from django.conf import settings
 
+from core import osm
 from core.results import ProviderResult
 from core.cache import cached_provider
 
 logger = logging.getLogger(__name__)
 
-# Primary and fallback Overpass endpoints
-OVERPASS_URLS: List[str] = [
-    "https://overpass-api.de/api/interpreter",
-    "https://lz4.overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-]
+# Primary and fallback Overpass endpoints, in order (settings.OVERPASS_URLS).
+OVERPASS_URLS: List[str] = osm.overpass_urls()
 
 # A mirror that just failed or timed out is skipped for this long, so one dead public
 # instance does not add its full timeout to every search.
@@ -50,7 +47,7 @@ def execute_overpass_query(query: str, timeout: int = 12, max_mirrors: int = len
             break
         try:
             headers = {
-                "User-Agent": "AdventureLog/1.0 (Overpass request)",
+                "User-Agent": osm.user_agent(),
                 "Accept": "application/json",
             }
             # Send the query as a form field named 'data' which Overpass accepts

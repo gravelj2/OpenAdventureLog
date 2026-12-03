@@ -21,6 +21,10 @@ ACCOUNT_PASSWORD_MIN_LENGTH = 10
 AUTH_PASSWORD_VALIDATORS_ENABLED = False
 AUTH_PASSWORD_VALIDATORS = []
 
+# fork: tests mock Nominatim, so they need not wait a second between calls. core/tests/test_osm.py
+# turns the limit back on to test it.
+NOMINATIM_RATE_LIMIT = False
+
 # Location.save starts a geocode thread that outlives the test transaction.
 DISABLE_BACKGROUND_GEOCODE = True
 

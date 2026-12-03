@@ -433,10 +433,25 @@ SUNRISE_SUNSET_CACHE_TIMEOUT = int(getenv('SUNRISE_SUNSET_CACHE_TIMEOUT', str(60
 WIKIPEDIA_DESC_CACHE_TIMEOUT = int(getenv('WIKIPEDIA_DESC_CACHE_TIMEOUT', str(60 * 60 * 24 * 7)))
 WIKIPEDIA_SUMMARY_CACHE_TIMEOUT = int(getenv('WIKIPEDIA_SUMMARY_CACHE_TIMEOUT', str(60 * 60 * 24 * 7)))
 EXTERNAL_API_CACHE_TIMEOUT = int(getenv('EXTERNAL_API_CACHE_TIMEOUT', str(60 * 60 * 24)))
-# Google Maps Platform results are cached for at most this long (their terms limit caching).
-# Seconds OpenStreetMap lookups (Nominatim, Overpass) are cached. Google results are never
-# cached: its terms allow caching only place IDs and coordinates.
+# Seconds OpenStreetMap lookups (Nominatim, Overpass) are cached.
 OSM_CACHE_TIMEOUT = int(getenv('OSM_CACHE_TIMEOUT', str(60 * 60 * 24)))
+# fork: the OpenStreetMap services (see core/osm.py). Point them at your own instances if you have
+# them; the public Nominatim server is limited to one request per second for the whole app.
+NOMINATIM_URL = getenv('NOMINATIM_URL', 'https://nominatim.openstreetmap.org').strip()
+OVERPASS_URLS = [
+    url.strip()
+    for url in getenv(
+        'OVERPASS_URLS',
+        'https://overpass-api.de/api/interpreter,'
+        'https://lz4.overpass-api.de/api/interpreter,'
+        'https://overpass.kumi.systems/api/interpreter',
+    ).split(',')
+    if url.strip()
+]
+# OSM's usage policies ask for a User-Agent that identifies the app. Set your own to add a contact.
+OSM_USER_AGENT = getenv(
+    'OSM_USER_AGENT', 'OpenAdventureLog (+https://github.com/gravelj2/OpenAdventureLog)'
+).strip()
 
 # Map tiles drawn into exported PDFs (trip books and field guides). The server fetches them while it
 # makes the file; if they cannot be fetched the maps are drawn without a basemap. Set

@@ -20,6 +20,8 @@ import requests
 from django.conf import settings
 from PIL import Image, ImageDraw, ImageFont
 
+from core import osm
+
 logger = logging.getLogger(__name__)
 
 TILE_SIZE = 256
@@ -30,7 +32,6 @@ MAX_ZOOM = 17
 TILE_TIMEOUT = 5
 # Seconds a whole book may spend fetching tiles before the rest of the maps are drawn plain.
 TILE_BUDGET = 25
-USER_AGENT = 'AdventureLog/pdf-export (self-hosted travel planner)'
 
 BACKGROUND = (238, 243, 242)
 GRID = (214, 224, 222)
@@ -92,7 +93,7 @@ def fetch_tile(url_template: str, zoom: int, x: int, y: int) -> Image.Image:
     global _session
     if _session is None:
         _session = requests.Session()
-        _session.headers['User-Agent'] = USER_AGENT
+        _session.headers['User-Agent'] = osm.user_agent()
     wrap = 2 ** zoom
     url = url_template.format(z=zoom, x=x % wrap, y=y)
     response = _session.get(url, timeout=TILE_TIMEOUT)
