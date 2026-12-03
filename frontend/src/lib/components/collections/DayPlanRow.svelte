@@ -3,6 +3,7 @@
 	import { dragHandle } from 'svelte-dnd-action';
 	import type { Checklist, Location, Lodging, Note, Transportation } from '#lib/types.js';
 	import { formatDisplayTime, type DateFormatPreference } from '#lib/dateFormat.js';
+	import { formatMoney, toMoneyValue } from '#lib/money.js';
 	import { applyDropdownFlip } from '#lib/utils/flipDropdown.js';
 	import {
 		clockValue,
@@ -74,8 +75,19 @@
 	let logging = $state(false);
 
 	const item = $derived(row.item);
-	const name = $derived(
+	const placeName = $derived(
 		(row.object && 'name' in row.object ? row.object.name : '') || $t('itinerary.item_not_found')
+	);
+	// Fork (Phase 3): a titled stop leads with its title; the place name moves under it.
+	const stopTitle = $derived(row.type === 'location' ? item?.title?.trim() || null : null);
+	const name = $derived(stopTitle ?? placeName);
+	const costLabel = $derived(
+		row.type === 'location' &&
+			item?.price !== null &&
+			item?.price !== undefined &&
+			item.price !== ''
+			? formatMoney(toMoneyValue(item.price, item.price_currency))
+			: null
 	);
 	const href = $derived.by(() => {
 		if (!row.object) return null;
@@ -87,7 +99,10 @@
 	const secondary = $derived.by(() => {
 		const obj = row.object;
 		if (!obj) return null;
-		if (row.type === 'location') return (obj as Location).location ?? null;
+		if (row.type === 'location') {
+			const address = (obj as Location).location ?? null;
+			return stopTitle ? [placeName, address].filter(Boolean).join(' · ') : address;
+		}
 		if (row.type === 'lodging') return (obj as Lodging).location ?? null;
 		if (row.type === 'transportation') {
 			const transport = obj as Transportation;
@@ -247,6 +262,9 @@
 				{/if}
 				{#if spanLabel}
 					<span class="badge badge-info badge-outline badge-sm">{spanLabel}</span>
+				{/if}
+				{#if costLabel}
+					<span class="badge badge-ghost badge-sm">{costLabel}</span>
 				{/if}
 			</div>
 			{#if continuation && item?.day_index}

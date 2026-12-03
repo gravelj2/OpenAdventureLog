@@ -96,7 +96,6 @@
 	let sunriseSunsetLoading: Record<string, boolean> = $state({});
 	let tab = $state('overview');
 
-
 	let notFound: boolean = $state(false);
 	let isEditModalOpen: boolean = $state(false);
 	let locationDraft = $state(createEmptyLocation());
@@ -582,6 +581,9 @@
 										<div class="rounded-xl border border-base-300 bg-base-100 p-4">
 											<div class="flex gap-2">
 												<div class="min-w-0 flex-1">
+													{#if visit.title?.trim()}
+														<h3 class="mb-2 font-semibold">{visit.title.trim()}</h3>
+													{/if}
 													{#if isVisitAllDay(visit.start_date, visit.end_date)}
 														<div class="flex flex-wrap items-center gap-2">
 															<span class="badge badge-primary gap-1">

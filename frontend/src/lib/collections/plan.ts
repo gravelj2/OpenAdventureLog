@@ -33,6 +33,11 @@ export type PlacementPayload = {
 	is_optional: boolean;
 	start_time: string | null;
 	end_time: string | null;
+	/** Location stops only (fork, Phase 3): what the stop is, its cost, the visit it records. */
+	title?: string | null;
+	price?: number | null;
+	price_currency?: string | null;
+	logged_visit?: string | null;
 };
 
 export const SPAN_TYPES: PlanObjectType[] = ['lodging', 'transportation', 'location'];

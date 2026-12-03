@@ -521,7 +521,14 @@
 			span_end_index: payload.span_end_index ?? null,
 			is_optional: payload.is_optional ?? false,
 			start_time: payload.start_time ?? null,
-			end_time: payload.end_time ?? null
+			end_time: payload.end_time ?? null,
+			...(type === 'location'
+				? {
+						title: payload.title ?? null,
+						price: payload.price ?? null,
+						price_currency: payload.price_currency ?? null
+					}
+				: {})
 		});
 		if (res.ok) applyItemResponse(res.data);
 		return res.ok;
@@ -705,6 +712,22 @@
 			body.start_time = payload.start_time;
 		if ((payload.end_time ?? '') !== (item.end_time ?? '').slice(0, 5))
 			body.end_time = payload.end_time;
+		if ('title' in payload && (payload.title ?? null) !== (item.title ?? null))
+			body.title = payload.title;
+		const amount = (value: unknown) =>
+			value === null || value === undefined || value === '' ? null : Number(value);
+		const nextPrice = amount(payload.price);
+		const currentPrice = amount(item.price);
+		if (
+			'price' in payload &&
+			(nextPrice !== currentPrice ||
+				(nextPrice !== null && payload.price_currency !== item.price_currency))
+		) {
+			body.price = payload.price;
+			if (payload.price !== null) body.price_currency = payload.price_currency;
+		}
+		if ('logged_visit' in payload && (payload.logged_visit ?? null) !== (item.logged_visit ?? null))
+			body.logged_visit = payload.logged_visit;
 		if (!Object.keys(body).length) return true;
 		const res = await send(
 			`/api/collections/${collection.id}/itinerary-items/${item.id}/`,

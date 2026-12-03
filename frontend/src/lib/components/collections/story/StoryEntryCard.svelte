@@ -188,7 +188,15 @@
 						</span>
 					{/if}
 				</div>
-				<h3 class="mt-0.5 text-lg font-semibold leading-snug sm:text-xl">{entry.object.name}</h3>
+				{#if entry.kind === 'location' && entry.item?.title?.trim()}
+					<!-- Fork (Phase 3): a titled stop leads with its title, the place under it. -->
+					<h3 class="mt-0.5 text-lg font-semibold leading-snug sm:text-xl">
+						{entry.item.title.trim()}
+					</h3>
+					<p class="text-sm font-medium text-base-content/80">{entry.object.name}</p>
+				{:else}
+					<h3 class="mt-0.5 text-lg font-semibold leading-snug sm:text-xl">{entry.object.name}</h3>
+				{/if}
 
 				{#if entry.kind === 'location'}
 					{#if entry.object.location}
