@@ -161,9 +161,9 @@ export async function addLodging(
 	const dialog = dialogWithHeading(page, 'New Lodging');
 	await expect(dialog).toBeVisible();
 
-	// Quick Start: pick a point on the map, then on to the details.
+	// Quick Start: pick a point on the map, then on to the details (not Quick Add).
 	await pickPointOnMap(page, dialog);
-	await dialog.getByRole('button', { name: 'Continue' }).click();
+	await dialog.getByRole('button', { name: 'Add Details' }).click();
 
 	await dialog.getByRole('textbox', { name: 'Name *' }).fill(stay.name);
 	await dialog.getByRole('combobox', { name: 'Type *' }).selectOption({ index: 1 });
@@ -185,12 +185,14 @@ export async function addTransportation(
 	const dialog = dialogWithHeading(page, 'New Transportation');
 	await expect(dialog).toBeVisible();
 
-	// Each end is found by searching for a place and choosing a result.
+	// Each end is found by searching for a place (on Enter) and choosing a result.
 	for (const [label, query] of [
 		['Start Location', leg.from],
 		['End Location', leg.to]
 	] as const) {
-		await dialog.getByRole('textbox', { name: label }).fill(query);
+		const field = dialog.getByRole('textbox', { name: label });
+		await field.fill(query);
+		await field.press('Enter');
 		await dialog
 			.getByRole('button', { name: new RegExp(`^${query}`) })
 			.first()
