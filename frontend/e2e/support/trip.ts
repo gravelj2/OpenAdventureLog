@@ -63,6 +63,8 @@ async function chooseFromAddMenu(section: Locator, item: string) {
  * (see LinkItemsModal.svelte: its `open` attachment reads `collection`, and its cleanup calls
  * `node.close()`), so whether a second add is possible depends on timing. The helper confirms
  * each add by the place showing up in the section, and closes the dialog only if it is open.
+ *
+ * Fork: adding a place opens "Edit this stop" for it; the helper closes that without changes.
  */
 export async function addExisting(page: Page, section: Locator, names: string[]) {
 	for (const name of names) {
@@ -80,6 +82,10 @@ export async function addExisting(page: Page, section: Locator, names: string[])
 			.click({ timeout: 2_000 })
 			.catch(() => {});
 		await expect(dialog).toBeHidden();
+		const stop = page.getByRole('dialog', { name: 'Edit this stop' }).last();
+		await expect(stop).toBeVisible();
+		await stop.getByRole('button', { name: 'Close' }).first().click();
+		await expect(stop).toBeHidden();
 	}
 }
 
@@ -167,7 +173,7 @@ export async function addLodging(
 
 	await dialog.getByRole('textbox', { name: 'Name *' }).fill(stay.name);
 	await dialog.getByRole('combobox', { name: 'Type *' }).selectOption({ index: 1 });
-	if (stay.price) await dialog.getByRole('spinbutton', { name: 'Price' }).fill(stay.price);
+	if (stay.price) await dialog.getByRole('textbox', { name: 'Price' }).fill(stay.price);
 	// Check-in is prefilled from the day; check-out defaults to the next day.
 	if (stay.checkOut)
 		await typeDate(dialog.getByRole('textbox', { name: 'Check Out' }), stay.checkOut);
@@ -200,7 +206,7 @@ export async function addTransportation(
 	}
 	await dialog.getByRole('textbox', { name: 'Name *' }).fill(leg.name);
 	await dialog.getByRole('combobox', { name: 'Type *' }).selectOption({ label: leg.type });
-	if (leg.price) await dialog.getByRole('spinbutton', { name: 'Price' }).fill(leg.price);
+	if (leg.price) await dialog.getByRole('textbox', { name: 'Price' }).fill(leg.price);
 	await dialog.getByRole('button', { name: 'Continue' }).click();
 	await finishMediaStep(dialog);
 	await expect(dialog).toBeHidden();

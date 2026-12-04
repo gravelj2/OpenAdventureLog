@@ -19,7 +19,8 @@ async function api(page: Page, path: string, body: unknown) {
 }
 
 // #1234: narrow a collection full of suggestions to the best-rated places.
-test('the minimum rating filter hides lower-rated and unrated places', async ({ page }) => {
+// Fork: ratings are hidden (SHOW_RATINGS in src/lib/fork.ts), and the filter with them.
+test.skip('the minimum rating filter hides lower-rated and unrated places', async ({ page }) => {
 	await page.goto('/collections');
 	const suffix = Date.now().toString(36);
 	const folder = await api(page, '/api/collections/', { name: `Rated ${suffix}` });
