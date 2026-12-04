@@ -39,6 +39,7 @@ Upstream's documentation site (`documentation/`), installer (`install_adventurel
 - `git rerere` is enabled locally so a conflict resolved once is replayed on later merges.
 - Fork changes follow merge-friendly rules: delete or add whole files rather than reshape shared ones, keep edits to frequently changed frontend files small, never reformat untouched code, and only additive migrations on top of upstream's.
 - Generated files (`backend/server/openapi/schema.yaml`, `frontend/src/lib/api/schema.d.ts`) are never hand-merged: take upstream's, then regenerate.
+- Applied ahead of upstream: seanmorley15/AdventureLog#1417 (the trip page on phones), as its author's three `fix(collections)` commits. If upstream merges it, take upstream's version in the conflict.
 - Dependency and security bumps come through Dependabot (`.github/dependabot.yml`, inherited from upstream).
 
 ## CI on this fork
