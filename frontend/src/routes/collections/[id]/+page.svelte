@@ -1186,9 +1186,14 @@
 					></div>
 				</div>
 			{/if}
-			<div class="relative flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4">
+			<!-- Fork: on phones the title gets the full width; the actions sit beside the badges. -->
+			<div
+				class="relative flex items-center gap-3 px-3 py-3 max-sm:grid max-sm:gap-y-1.5 sm:gap-4 sm:px-4 sm:py-4 {coverImage
+					? "max-sm:grid-cols-[auto_1fr_auto] max-sm:[grid-template-areas:'cover_title_title'_'cover_badges_actions']"
+					: "max-sm:grid-cols-[1fr_auto] max-sm:[grid-template-areas:'title_title'_'badges_actions']"}"
+			>
 				{#if coverImage}
-					<div class="flex shrink-0 flex-col items-center gap-1">
+					<div class="flex shrink-0 flex-col items-center gap-1 max-sm:[grid-area:cover]">
 						<button
 							type="button"
 							class="h-16 w-[4.5rem] overflow-hidden rounded-xl shadow-sm ring-1 ring-base-content/15 sm:h-[4.5rem] sm:w-24"
@@ -1224,14 +1229,18 @@
 						{/if}
 					</div>
 				{/if}
-				<div class="min-w-0 flex-1">
-					<h1 class="truncate text-2xl font-bold sm:text-3xl">
+				<div class="min-w-0 flex-1 max-sm:contents">
+					<h1
+						class="line-clamp-2 break-words text-2xl font-bold max-sm:[grid-area:title] sm:truncate sm:text-3xl"
+					>
 						{#if isFolderView}
 							<FolderMultiple class="mr-2 inline h-7 w-7 align-text-bottom" />
 						{/if}
 						{collection.name}
 					</h1>
-					<div class="mt-1.5 flex flex-wrap items-center gap-2">
+					<div
+						class="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 max-sm:mt-0 max-sm:[grid-area:badges]"
+					>
 						{@render collectionBadges()}
 						{#if collection.collaborators && collection.collaborators.length > 0}
 							<div class="avatar-group -space-x-2">
@@ -1256,7 +1265,7 @@
 					</div>
 				</div>
 				{#if canExportCollection}
-					<div class="flex shrink-0 items-center gap-1.5">
+					<div class="flex shrink-0 items-center gap-1.5 max-sm:[grid-area:actions]">
 						{#if canQuickAdd}
 							{@render addMenu()}
 						{/if}
