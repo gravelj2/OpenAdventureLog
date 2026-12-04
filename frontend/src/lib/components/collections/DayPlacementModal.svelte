@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TimeInput from '#lib/components/shared/TimeInput.svelte';
 	import { t } from 'svelte-i18n';
 	import { page } from '$app/state';
 	import type { CollectionItineraryDay, Location, MoneyValue } from '#lib/types.js';
@@ -314,24 +315,20 @@
 
 							{#if dayIndex !== null}
 								<div class="grid grid-cols-2 gap-3">
-									<label class="flex flex-col" for="placement-start">
-										<span class="field-label">{$t('itinerary.start_time')}</span>
-										<input
+									<div class="flex min-w-0 flex-col">
+										<TimeInput
 											id="placement-start"
-											type="time"
-											class="input w-full"
+											label={$t('itinerary.start_time')}
 											bind:value={startTime}
 										/>
-									</label>
-									<label class="flex flex-col" for="placement-end-time">
-										<span class="field-label">{$t('itinerary.end_time')}</span>
-										<input
+									</div>
+									<div class="flex min-w-0 flex-col">
+										<TimeInput
 											id="placement-end-time"
-											type="time"
-											class="input w-full"
+											label={$t('itinerary.end_time')}
 											bind:value={endTime}
 										/>
-									</label>
+									</div>
 								</div>
 							{/if}
 

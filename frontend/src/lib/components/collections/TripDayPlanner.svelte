@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DateInput from '#lib/components/shared/DateInput.svelte';
 	import { t } from 'svelte-i18n';
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -1366,7 +1367,9 @@
 					</label>
 					<label class="flex flex-col gap-1">
 						<span class="text-xs text-base-content/60">{$t('itinerary.start_date_optional')}</span>
-						<input type="date" class="input input-xs w-40 bg-base-100" bind:value={durationStart} />
+						<div class="w-44">
+							<DateInput size="xs" bind:value={durationStart} />
+						</div>
 					</label>
 					<button type="submit" class="btn btn-xs btn-primary" disabled={saving}>
 						{$t('itinerary.apply')}
@@ -1391,13 +1394,14 @@
 					</label>
 					<label class="flex flex-col gap-1">
 						<span class="text-xs text-base-content/60">{$t('itinerary.new_start_date')}</span>
-						<input
-							type="date"
-							class="input input-xs w-40 bg-base-100"
-							value={shiftStart}
-							required
-							oninput={(e) => setShiftStart(e.currentTarget.value)}
-						/>
+						<div class="w-44">
+							<DateInput
+								size="xs"
+								value={shiftStart}
+								clearable={false}
+								onchange={(value) => setShiftStart(value ?? '')}
+							/>
+						</div>
 					</label>
 					<button type="submit" class="btn btn-xs btn-primary" disabled={saving || !shiftDays}>
 						{$t('itinerary.shift')}

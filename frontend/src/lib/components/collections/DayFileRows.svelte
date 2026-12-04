@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DateInput from '#lib/components/shared/DateInput.svelte';
 	import { t } from 'svelte-i18n';
 	import type {
 		Activity,
@@ -313,13 +314,14 @@
 						}}
 					>
 						<label class="text-sm" for={`date-${activity.id}`}>{$t('itinerary.visit_date')}</label>
-						<input
-							id={`date-${activity.id}`}
-							type="date"
-							class="input input-sm"
-							bind:value={visitDate}
-							required
-						/>
+						<div class="w-44">
+							<DateInput
+								id={`date-${activity.id}`}
+								size="sm"
+								clearable={false}
+								bind:value={visitDate}
+							/>
+						</div>
 						<button type="submit" class="btn btn-sm btn-primary">{$t('itinerary.log')}</button>
 					</form>
 				{/if}
