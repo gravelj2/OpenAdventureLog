@@ -294,3 +294,15 @@
 .dropdown[popover] {
 	position-try-fallbacks: flip-block;
 }
+
+/* Fork: while a dialog is open, nothing behind it scrolls. iOS Safari otherwise sends a swipe
+   on the dialog to the last panel that scrolled (the trip planner) until the dialog is tapped. */
+:root:has(dialog[open]) {
+	overflow: hidden;
+}
+:root:has(dialog[open]) :is(.overflow-y-auto, .overflow-auto, .overflow-y-scroll):not(dialog *) {
+	overflow: hidden;
+}
+dialog[open] :is(.overflow-y-auto, .overflow-auto) {
+	overscroll-behavior: contain;
+}
