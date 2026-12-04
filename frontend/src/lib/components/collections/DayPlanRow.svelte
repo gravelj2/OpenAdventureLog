@@ -98,6 +98,14 @@
 	const viewsStop = $derived(
 		row.type === 'location' && readMode && !continuation && Boolean(item) && Boolean(onViewStop)
 	);
+	// Fork: planners edit a transport or a stay from its title; readers still open its page.
+	const editsObject = $derived(
+		(row.type === 'transportation' || row.type === 'lodging') &&
+			canModify &&
+			!readMode &&
+			Boolean(row.object) &&
+			Boolean(onEditObject)
+	);
 	const address = $derived(
 		row.type === 'location' && row.object ? ((row.object as Location).location ?? null) : null
 	);
@@ -220,6 +228,14 @@
 						type="button"
 						class="truncate text-left font-semibold hover:text-primary"
 						onclick={() => (editsStop ? onEditPlacement : onViewStop)?.(row)}
+					>
+						{name}
+					</button>
+				{:else if editsObject}
+					<button
+						type="button"
+						class="truncate text-left font-semibold hover:text-primary"
+						onclick={() => onEditObject?.(row)}
 					>
 						{name}
 					</button>
