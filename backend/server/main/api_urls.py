@@ -3,8 +3,8 @@
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
-from cloud.views import AccountViewSet
 from core.routers import SingletonRouter
+from users.views import AccountViewSet
 from .views import ServerInfoView
 
 account_router = SingletonRouter()
@@ -23,7 +23,6 @@ urlpatterns = [
     path('', include('jobs.urls')),
     path('server-info/', ServerInfoView.as_view(), name='server-info'),
     path('integrations/', include('integrations.urls')),
-    path('billing/', include('billing.urls')),
     # adventures first: it routes visited-regions/sync/, which the visited-regions router would take.
     path('', include('adventures.urls')),
     path('', include('worldtravel.urls')),

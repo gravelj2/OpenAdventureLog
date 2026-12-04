@@ -10,8 +10,8 @@ import type { components } from './schema';
 /** Every component of the API schema, by name. */
 export type Schemas = components['schemas'];
 
-/** `GET /api/account/`: the signed-in user with subscription and header badges. */
-export type Account = Schemas['HostedAccount'];
+/** `GET /api/account/`: the signed-in user and header badges. */
+export type Account = Schemas['Account'];
 
 /** `GET /api/server-info/`. */
 export type ServerInfo = Schemas['ServerInfo'];

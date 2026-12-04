@@ -56,7 +56,6 @@ context next to them, for example the storage numbers on `413 media_quota_exceed
 |---|---|
 | 400 | The request was not valid (`validation_error`, or a specific code). |
 | 401 | Not signed in (`not_authenticated`) or a bad API key (`authentication_failed`). |
-| 402 | Hosted (cloud) servers only: the account needs a subscription (`subscription_required`). |
 | 403 | You can see the resource but may not do this (`permission_denied`). |
 | 404 | It does not exist, or you cannot see it (`not_found`). |
 | 409 | It conflicts with the current state, e.g. it already exists (`conflict`). |
@@ -125,6 +124,5 @@ TAGS = [
     {'name': 'Jobs', 'description': 'Exports, imports and PDFs that run in the background: poll them and download the result.'},
     {'name': 'World travel', 'description': 'Countries, regions and cities, and which of them you have visited.'},
     {'name': 'Integrations', 'description': 'Immich, Wanderer and Endurain.'},
-    {'name': 'Billing', 'description': 'Subscriptions on hosted (cloud) servers.'},
     {'name': 'Server', 'description': 'Information about this server.'},
 ]

@@ -14,7 +14,7 @@ export interface paths {
         /**
          * Get your account
          * @description Your profile plus what the app's header shows: how many collection invites are waiting
-         *     and how many comments you have not read. On hosted servers the subscription is included.
+         *     and how many comments you have not read.
          */
         get: operations["account_retrieve"];
         put?: never;
@@ -23,7 +23,7 @@ export interface paths {
          * Delete your account
          * @description Permanently deletes the account and everything it owns. Send your username as
          *     `confirmation`, and your `password` unless the account signs in only through a social
-         *     provider. On hosted servers the subscription is cancelled first. Ends the session.
+         *     provider. Ends the session.
          */
         delete: operations["account_destroy"];
         options?: never;
@@ -445,69 +445,6 @@ export interface paths {
          *     the file turns out not to be usable.
          */
         post: operations["backup_import_data"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/billing/checkout-session/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start a subscription checkout
-         * @description Hosted servers only. Creates a Stripe Checkout session and returns its URL. A trial that
-         *     has not ended carries over.
-         */
-        post: operations["billing_checkout_session_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/billing/portal-session/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Open the billing portal
-         * @description Hosted servers only. Returns a Stripe Customer Portal URL where the subscription can be
-         *     changed or cancelled.
-         */
-        post: operations["billing_portal_session_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/billing/webhooks/stripe/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Receive a Stripe event
-         * @description Called by Stripe, not by clients. The `Stripe-Signature` header is verified with the
-         *     webhook secret, and each event is applied once.
-         */
-        post: operations["billing_webhooks_stripe_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3694,6 +3631,13 @@ export interface components {
             /** @description The full key. It is returned only in this response and cannot be shown again. */
             readonly key: string;
         };
+        Account: {
+            user: components["schemas"]["CustomUserDetails"];
+            /** @description Collection invites waiting for an answer. */
+            pending_invite_count: number;
+            /** @description Comments in your inbox you have not seen. */
+            unread_comment_count: number;
+        };
         /** @description Maps start/end lat-lng API fields to PointFields on Activity. */
         Activity: {
             /** Format: uuid */
@@ -4073,20 +4017,6 @@ export interface components {
         };
         BackupImportResult: {
             summary: components["schemas"]["RestoreSummary"];
-        };
-        BillingPortalURL: {
-            /**
-             * Format: uri
-             * @description Send the browser here. Stripe returns it to /subscribe.
-             */
-            url: string;
-        };
-        BillingSessionURL: {
-            /**
-             * Format: uri
-             * @description Send the browser here. Stripe returns it to /subscribe.
-             */
-            url: string;
         };
         /** @enum {unknown} */
         BlankEnum: "";
@@ -5120,19 +5050,6 @@ export interface components {
              * @description When the link stops working. Must be in the future.
              */
             expires_at?: string | null;
-        };
-        HostedAccount: {
-            user: components["schemas"]["CustomUserDetails"];
-            /** @description Collection invites waiting for an answer. */
-            pending_invite_count: number;
-            /** @description Comments in your inbox you have not seen. */
-            unread_comment_count: number;
-            /** @description The billing state. Self-hosted servers always grant access, whatever it says. */
-            subscription: components["schemas"]["Subscription"];
-            /** @description False when a hosted server requires a subscription this account does not have. Most endpoints then answer 402. */
-            has_access: boolean;
-            /** @description True on hosted servers with billing. */
-            cloud_mode: boolean;
         };
         /**
          * @description * `location` - location
@@ -7243,24 +7160,6 @@ export interface components {
          * @enum {string}
          */
         SportTypeEnum: "General" | "Run" | "TrailRun" | "Walk" | "Hike" | "VirtualRun" | "Ride" | "MountainBikeRide" | "GravelRide" | "EBikeRide" | "EMountainBikeRide" | "Velomobile" | "VirtualRide" | "Canoeing" | "Kayaking" | "Kitesurfing" | "Rowing" | "StandUpPaddling" | "Surfing" | "Swim" | "Windsurfing" | "Sailing" | "IceSkate" | "AlpineSki" | "BackcountrySki" | "NordicSki" | "Snowboard" | "Snowshoe" | "Handcycle" | "InlineSkate" | "RockClimbing" | "RollerSki" | "Golf" | "Skateboard" | "Soccer" | "Wheelchair" | "Badminton" | "Tennis" | "Pickleball" | "Crossfit" | "Elliptical" | "StairStepper" | "WeightTraining" | "Yoga" | "Workout" | "HIIT" | "Pilates" | "TableTennis" | "Squash" | "Racquetball" | "VirtualRow";
-        Subscription: {
-            readonly stripe_customer_id: string;
-            readonly stripe_subscription_id: string;
-            readonly status: components["schemas"]["SubscriptionStatusEnum"];
-            /** Format: date-time */
-            readonly trial_ends_at: string | null;
-            /** Format: date-time */
-            readonly current_period_ends_at: string | null;
-            readonly cancel_at_period_end: boolean;
-        };
-        /**
-         * @description * `trial` - Trial
-         *     * `active` - Active
-         *     * `canceled` - Canceled
-         *     * `past_due` - Past Due
-         * @enum {string}
-         */
-        SubscriptionStatusEnum: "trial" | "active" | "canceled" | "past_due";
         SunTimes: {
             /** Format: date */
             date: string;
@@ -8233,7 +8132,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HostedAccount"];
+                    "application/json": components["schemas"]["Account"];
                 };
             };
             /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
@@ -8274,13 +8173,6 @@ export interface operations {
             };
             /** @description Staff accounts cannot delete themselves here. */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The hosted billing provider could not be cleaned up; nothing was deleted. */
-            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9624,199 +9516,6 @@ export interface operations {
             };
             /** @description The media in the file would exceed your storage (`media_quota_exceeded`). */
             413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    billing_checkout_session_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingSessionURL"];
-                };
-            };
-            /** @description The request was not valid. `fields` lists the problems for each input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationError"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Billing is turned off on this server (`billing_disabled`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Nothing to do: already subscribed, or no billing profile yet (`conflict`). */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Stripe could not be reached (`upstream_error`). */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Stripe is not configured on this server (`billing_not_configured`). */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    billing_portal_session_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingPortalURL"];
-                };
-            };
-            /** @description The request was not valid. `fields` lists the problems for each input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationError"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Billing is turned off on this server (`billing_disabled`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Nothing to do: already subscribed, or no billing profile yet (`conflict`). */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Stripe could not be reached (`upstream_error`). */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Stripe is not configured on this server (`billing_not_configured`). */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    billing_webhooks_stripe_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": Record<string, never>;
-            };
-        };
-        responses: {
-            /** @description Handled, or already handled. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The payload or its `Stripe-Signature` header is not valid. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Stripe is not configured on this server. */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -30,15 +30,6 @@ declare global {
 				map_style: string;
 				map_link_template?: string | null;
 			} | null;
-			subscription: {
-				status: 'trial' | 'active' | 'canceled' | 'past_due';
-				stripe_subscription_id: string | null;
-				trial_ends_at: string | null;
-				current_period_ends_at: string | null;
-				cancel_at_period_end: boolean;
-			} | null;
-			hasAccess: boolean;
-			cloudMode: boolean;
 			/** Navbar badges, read from /api/account/ with the rest of the session. */
 			pendingInviteCount?: number;
 			unreadCommentCount?: number;

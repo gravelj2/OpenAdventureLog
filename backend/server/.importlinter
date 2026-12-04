@@ -6,8 +6,6 @@ root_packages =
     adventures
     users
     integrations
-    billing
-    cloud
     main
 
 [importlinter:contract:layers]
@@ -15,7 +13,6 @@ name = Apps depend downward only
 type = layers
 layers =
     main
-    cloud : billing
     users | integrations
     adventures
     worldtravel | jobs

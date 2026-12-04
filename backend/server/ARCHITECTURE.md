@@ -13,10 +13,9 @@ dependencies point, and how to find your way from a URL to the code and its test
 | `adventures`       | The product: locations, collections, trips and their day plan, transport, lodging, notes, media, comments, sharing, backups.                                                                                                                                                                                |
 | `users`            | Accounts, sign-in and API keys, public profiles, invitations.                                                                                                                                                                                                                                               |
 | `integrations`     | Immich, Wanderer and Endurain.                                                                                                                                                                                                                                                                              |
-| `billing`, `cloud` | Stripe and hosted-mode access. Only active in cloud deployments.                                                                                                                                                                                                                                            |
 | `main`             | The project: settings, root URLs, sessions.                                                                                                                                                                                                                                                                 |
 
-Dependencies point **down** this list: `main` -> `cloud`/`billing` -> `users`/`integrations` -> `adventures` ->
+Dependencies point **down** this list: `main` -> `users`/`integrations` -> `adventures` ->
 `worldtravel`/`jobs` -> `core`. `.importlinter` enforces it in CI (`lint-imports`). There are two deliberate
 exceptions, both listed there: `adventures` reaches `integrations` only through `integrations/facade.py`,
 and a place embeds its owner's profile from `users.serializers`.
@@ -111,7 +110,7 @@ adventures/tests/   access/  backup/  collections/  day_plan/  geocoding/  locat
                     media/  providers/  search/  stats/
 core/tests/         integrations/tests/ (immich, wanderer, endurain)
 jobs/tests/         (the queue, the jobs API, clean-up, admin)
-users/tests/        worldtravel/tests/   main/tests/   billing/tests/   cloud/tests/
+users/tests/        worldtravel/tests/   main/tests/
 ```
 
 Shared setup is in plain modules, never imported from another test file: `core/testing.py` (`make_user`),

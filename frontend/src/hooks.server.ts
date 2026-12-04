@@ -20,9 +20,6 @@ export function isEmbedPath(pathname: string): boolean {
 
 export const authHook: Handle = async ({ event, resolve }) => {
 	event.cookies.delete('csrftoken', { path: '/' });
-	event.locals.subscription = null;
-	event.locals.hasAccess = true;
-	event.locals.cloudMode = false;
 	event.locals.pendingInviteCount = 0;
 	event.locals.unreadCommentCount = 0;
 
@@ -71,18 +68,12 @@ export const authHook: Handle = async ({ event, resolve }) => {
 
 		const payload = await userFetch.json();
 		event.locals.user = payload.user || null;
-		event.locals.subscription = payload.subscription || null;
-		event.locals.hasAccess = payload.has_access ?? true;
-		event.locals.cloudMode = payload.cloud_mode ?? false;
 		event.locals.pendingInviteCount = payload.pending_invite_count ?? 0;
 		event.locals.unreadCommentCount = payload.unread_comment_count ?? 0;
 		setSessionFromResponse(event, userFetch);
 	} catch (error) {
 		console.error('Error in authHook:', error);
 		event.locals.user = null;
-		event.locals.subscription = null;
-		event.locals.hasAccess = true;
-		event.locals.cloudMode = false;
 		// Preserve session on transient network errors — do not force logout.
 	}
 

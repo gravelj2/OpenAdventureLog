@@ -41,7 +41,7 @@ as a diff of it. The frontend's TypeScript types are generated from that file.
   `/api/collections/{id}/itinerary/`).
 
 Paths and their non-standard names come from `main/api_urls.py`, `adventures/urls.py`, `worldtravel/urls.py`,
-`users/urls.py`, `integrations/urls.py` and `billing/urls.py`.
+`users/urls.py` and `integrations/urls.py`.
 
 ### Methods and status codes
 
@@ -56,7 +56,6 @@ Paths and their non-standard names come from `main/api_urls.py`, `adventures/url
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | 400             | The input is not valid.                                                                                                       |
 | 401             | Not signed in, or a bad API key.                                                                                              |
-| 402             | Hosted servers: no subscription (`cloud.middleware.CloudAccessMiddleware`).                                                   |
 | 403             | You can see the resource but may not do this.                                                                                 |
 | 404             | It does not exist **or you cannot see it**. Do not leak existence with a 403.                                                 |
 | 409             | It conflicts with the current state (already exists, concurrent reorder).                                                     |
@@ -103,7 +102,6 @@ Codes clients rely on (keep them stable):
 | `conflict`                                                                                                                               | Already exists, or a database conflict.                                                                   |
 | `precondition_failed`                                                                                                                    | `412`: the record changed since the `If-Match` version. The body adds `current`, the record as it is now. |
 | `media_quota_exceeded`                                                                                                                   | Uploads, backups and archives over the storage limit.                                                     |
-| `subscription_required`                                                                                                                  | 402 on hosted servers.                                                                                    |
 | `date_required`, `destination_required`, `stop_required`, `already_planned`, `no_anchor`, `not_day_based`, `day_based`, `order_conflict` | The day plan.                                                                                             |
 | `invalid_backup`                                                                                                                         | A backup or collection archive that cannot be read.                                                       |
 | `immich.*`, `endurain.*`, `wanderer.*`                                                                                                   | Integrations.                                                                                             |
@@ -350,11 +348,9 @@ The API was reorganised for consistency. Every change is below; the frontend was
 | `/auth/users/`, `/auth/user/{username}/` (`adventures` key)                                                         | `/api/users/`, `/api/users/{username}/` (`locations` key)                                        |
 | `GET /api/stats/counts/{username}/`                                                                                 | `GET /api/users/{username}/stats/`                                                               |
 | `GET /public-url/` (`PUBLIC_URL`)                                                                                   | `GET /api/server-info/` (`public_url`, `allow_public_access`)                                    |
-| `GET /api/billing/subscription/`                                                                                    | removed: `GET /api/account/` includes it                                                         |
-| `POST /api/billing/create-checkout-session/`, `create-portal-session/`                                              | `POST /api/billing/checkout-session/`, `portal-session/`                                         |
 
 Frontend: `hooks.server.ts`, `lib/server/{django-proxy,auth-config,password-policy,signup-legal,invite-signup}.ts`,
-the login, signup, password reset, verify email, settings, subscribe, admin, profile and users routes,
+the login, signup, password reset, verify email, settings, admin, profile and users routes,
 `TOTPModal`, `MobileQR`, `lib/reauthenticate.ts`. The `/auth/[...path]` proxy route is gone; `/api/[...path]`
 carries everything.
 
@@ -463,9 +459,6 @@ Each integration is one resource per user at its own path:
 | `PUT /api/integrations/wanderer/{id}/`                                                               | `PATCH /api/integrations/wanderer/`                                                                                            |
 | Not connected: 403 or an empty 404                                                                   | `404` with a code (`immich.integration_missing`, `strava.not_authorized`, `endurain.not_authorized`, `wanderer.not_connected`) |
 | A provider error: 400                                                                                | `502`                                                                                                                          |
-
-The Stripe webhook (`/api/billing/webhooks/stripe/`) and the Strava callback (`/api/integrations/strava/callback/`)
-kept their paths, because they are configured outside AdventureLog.
 
 ### Fixed along the way
 

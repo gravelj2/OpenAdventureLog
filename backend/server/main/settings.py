@@ -33,21 +33,10 @@ SECRET_KEY = getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = getenv('DEBUG', 'false').lower() == 'true'
 
-# ---------------------------------------------------------------------------
-# Cloud Mode & Billing
-# ---------------------------------------------------------------------------
-CLOUD_MODE = getenv('CLOUD_MODE', 'false').lower() == 'true'
 # Whether Immich, Wanderer and Endurain may live on a private/loopback address. Fine for a home
 # server; on an instance strangers can sign up to, it lets any user reach the server's own
-# network through an integration, so it is off in cloud mode unless set explicitly.
-INTEGRATIONS_ALLOW_PRIVATE_NETWORKS = getenv(
-    'INTEGRATIONS_ALLOW_PRIVATE_NETWORKS', 'false' if CLOUD_MODE else 'true'
-).lower() == 'true'
-CLOUD_TRIAL_DAYS = int(getenv('CLOUD_TRIAL_DAYS', '30'))
-STRIPE_SECRET_KEY = getenv('STRIPE_SECRET_KEY', '')
-STRIPE_WEBHOOK_SECRET = getenv('STRIPE_WEBHOOK_SECRET', '')
-STRIPE_PRICE_ID = getenv('STRIPE_PRICE_ID', '')
-STRIPE_PUBLISHABLE_KEY = getenv('STRIPE_PUBLISHABLE_KEY', '')
+# network through an integration, so set it to false there.
+INTEGRATIONS_ALLOW_PRIVATE_NETWORKS = getenv('INTEGRATIONS_ALLOW_PRIVATE_NETWORKS', 'true').lower() == 'true'
 
 # ALLOWED_HOSTS = [
 #     'localhost',
@@ -89,8 +78,6 @@ INSTALLED_APPS = (
     'worldtravel',
     'jobs',
     'users',
-    'billing.apps.BillingConfig',
-    'cloud.apps.CloudConfig',
     'integrations',
     'django.contrib.gis',
     'widget_tweaks',
@@ -112,7 +99,6 @@ MIDDLEWARE = (
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'users.middleware.EfficientSessionMiddleware',
-    'cloud.middleware.CloudAccessMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',

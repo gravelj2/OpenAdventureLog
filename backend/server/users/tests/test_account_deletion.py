@@ -1,13 +1,8 @@
-from unittest.mock import patch
-
 from allauth.account.models import EmailAddress
-from stripe.error import InvalidRequestError
 from django.contrib.auth import get_user_model
-from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from adventures.models import Category, Location
-from billing.models import Subscription
 from users.models import APIKey
 
 User = get_user_model()
@@ -74,7 +69,6 @@ class DeleteAccountTestCase(APITestCase):
         self.assertFalse(Category.objects.filter(user_id=user_id).exists())
         self.assertFalse(Location.objects.filter(user_id=user_id).exists())
         self.assertFalse(APIKey.objects.filter(pk=api_key.pk).exists())
-        self.assertFalse(Subscription.objects.filter(user_id=user_id).exists())
         self.assertFalse(EmailAddress.objects.filter(user_id=user_id).exists())
 
     def test_delete_account_with_allauth_email_address(self):
@@ -85,41 +79,6 @@ class DeleteAccountTestCase(APITestCase):
         self.assertEqual(response.status_code, 204)
         self.assertFalse(User.objects.filter(username="deleteuser").exists())
         self.assertFalse(EmailAddress.objects.filter(email="deleteuser@example.com").exists())
-
-    @override_settings(CLOUD_MODE=True, STRIPE_SECRET_KEY="sk_test_fake")
-    @patch("users.services.account_deletion.stripe")
-    def test_delete_account_cancels_stripe_billing(self, mock_stripe):
-        subscription = self.user.subscription
-        subscription.stripe_customer_id = "cus_test123"
-        subscription.stripe_subscription_id = "sub_test123"
-        subscription.status = Subscription.STATUS_ACTIVE
-        subscription.save()
-
-        response = self.client.delete("/api/account/", self._delete_payload(), format="json")
-        self.assertEqual(response.status_code, 204)
-        mock_stripe.Subscription.cancel.assert_called_once_with("sub_test123")
-        mock_stripe.Customer.delete.assert_called_once_with("cus_test123")
-
-    @override_settings(CLOUD_MODE=True, STRIPE_SECRET_KEY="sk_test_fake")
-    @patch("users.services.account_deletion.stripe")
-    def test_delete_account_aborts_when_stripe_cancel_fails(self, mock_stripe):
-        subscription = self.user.subscription
-        subscription.stripe_customer_id = "cus_test123"
-        subscription.stripe_subscription_id = "sub_test123"
-        subscription.save()
-
-        mock_stripe.Subscription.cancel.side_effect = InvalidRequestError(
-            "failed", param="id"
-        )
-
-        response = self.client.delete("/api/account/", self._delete_payload(), format="json")
-        self.assertEqual(response.status_code, 502)
-        self.assertEqual(
-            response.json()["detail"],
-            "Unable to delete your account because billing cleanup failed. "
-            "Please try again or contact support.",
-        )
-        self.assertTrue(User.objects.filter(username="deleteuser").exists())
 
     def test_staff_account_cannot_self_delete(self):
         self.user.is_staff = True

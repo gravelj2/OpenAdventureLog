@@ -47,7 +47,6 @@
 			<div>
 				<p class="font-semibold">{$t('settings.delete_account_title')}</p>
 				<p class="text-sm mt-1">{$t('settings.delete_account_warning')}</p>
-				<p class="text-sm mt-1">{$t('settings.delete_account_stripe_warning')}</p>
 			</div>
 		</div>
 	{/if}

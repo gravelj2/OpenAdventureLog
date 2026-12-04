@@ -55,7 +55,6 @@ info:
     |---|---|
     | 400 | The request was not valid (`validation_error`, or a specific code). |
     | 401 | Not signed in (`not_authenticated`) or a bad API key (`authentication_failed`). |
-    | 402 | Hosted (cloud) servers only: the account needs a subscription (`subscription_required`). |
     | 403 | You can see the resource but may not do this (`permission_denied`). |
     | 404 | It does not exist, or you cannot see it (`not_found`). |
     | 409 | It conflicts with the current state, e.g. it already exists (`conflict`). |
@@ -104,7 +103,7 @@ paths:
       operationId: account_retrieve
       description: |-
         Your profile plus what the app's header shows: how many collection invites are waiting
-        and how many comments you have not read. On hosted servers the subscription is included.
+        and how many comments you have not read.
       summary: Get your account
       tags:
       - Account
@@ -118,7 +117,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HostedAccount'
+                $ref: '#/components/schemas/Account'
           description: ''
         '401':
           content:
@@ -186,7 +185,7 @@ paths:
       description: |-
         Permanently deletes the account and everything it owns. Send your username as
         `confirmation`, and your `password` unless the account signs in only through a social
-        provider. On hosted servers the subscription is cancelled first. Ends the session.
+        provider. Ends the session.
       summary: Delete your account
       tags:
       - Account
@@ -207,9 +206,6 @@ paths:
             API key was rejected (`authentication_failed`).
         '403':
           description: Staff accounts cannot delete themselves here.
-        '502':
-          description: The hosted billing provider could not be cleaned up; nothing
-            was deleted.
   /api/account/api-keys/:
     get:
       operationId: account_api_keys_list
@@ -1448,136 +1444,6 @@ paths:
           description: You can see this resource but may not do this to it (`permission_denied`).
         '413':
           description: The media in the file would exceed your storage (`media_quota_exceeded`).
-  /api/billing/checkout-session/:
-    post:
-      operationId: billing_checkout_session_create
-      description: |-
-        Hosted servers only. Creates a Stripe Checkout session and returns its URL. A trial that
-        has not ended carries over.
-      summary: Start a subscription checkout
-      tags:
-      - Billing
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BillingSessionURL'
-          description: ''
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-          description: The request was not valid. `fields` lists the problems for
-            each input.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          description: Billing is turned off on this server (`billing_disabled`).
-        '409':
-          description: 'Nothing to do: already subscribed, or no billing profile yet
-            (`conflict`).'
-        '502':
-          description: Stripe could not be reached (`upstream_error`).
-        '503':
-          description: Stripe is not configured on this server (`billing_not_configured`).
-  /api/billing/portal-session/:
-    post:
-      operationId: billing_portal_session_create
-      description: |-
-        Hosted servers only. Returns a Stripe Customer Portal URL where the subscription can be
-        changed or cancelled.
-      summary: Open the billing portal
-      tags:
-      - Billing
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BillingPortalURL'
-          description: ''
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-          description: The request was not valid. `fields` lists the problems for
-            each input.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          description: Billing is turned off on this server (`billing_disabled`).
-        '409':
-          description: 'Nothing to do: already subscribed, or no billing profile yet
-            (`conflict`).'
-        '502':
-          description: Stripe could not be reached (`upstream_error`).
-        '503':
-          description: Stripe is not configured on this server (`billing_not_configured`).
-  /api/billing/webhooks/stripe/:
-    post:
-      operationId: billing_webhooks_stripe_create
-      description: |-
-        Called by Stripe, not by clients. The `Stripe-Signature` header is verified with the
-        webhook secret, and each event is applied once.
-      summary: Receive a Stripe event
-      tags:
-      - Billing
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: A Stripe event.
-      security:
-      - {}
-      responses:
-        '200':
-          description: Handled, or already handled.
-        '400':
-          description: The payload or its `Stripe-Signature` header is not valid.
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '503':
-          description: Stripe is not configured on this server.
   /api/calendar/events/:
     get:
       operationId: calendar_events
@@ -12383,6 +12249,21 @@ components:
       - key_prefix
       - last_used_at
       - name
+    Account:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/CustomUserDetails'
+        pending_invite_count:
+          type: integer
+          description: Collection invites waiting for an answer.
+        unread_comment_count:
+          type: integer
+          description: Comments in your inbox you have not seen.
+      required:
+      - pending_invite_count
+      - unread_comment_count
+      - user
     Activity:
       type: object
       description: Maps start/end lat-lng API fields to PointFields on Activity.
@@ -13091,24 +12972,6 @@ components:
           $ref: '#/components/schemas/RestoreSummary'
       required:
       - summary
-    BillingPortalURL:
-      type: object
-      properties:
-        url:
-          type: string
-          format: uri
-          description: Send the browser here. Stripe returns it to /subscribe.
-      required:
-      - url
-    BillingSessionURL:
-      type: object
-      properties:
-        url:
-          type: string
-          format: uri
-          description: Send the browser here. Stripe returns it to /subscribe.
-      required:
-      - url
     BlankEnum:
       enum:
       - ''
@@ -15421,36 +15284,6 @@ components:
           format: date-time
           nullable: true
           description: When the link stops working. Must be in the future.
-    HostedAccount:
-      type: object
-      properties:
-        user:
-          $ref: '#/components/schemas/CustomUserDetails'
-        pending_invite_count:
-          type: integer
-          description: Collection invites waiting for an answer.
-        unread_comment_count:
-          type: integer
-          description: Comments in your inbox you have not seen.
-        subscription:
-          allOf:
-          - $ref: '#/components/schemas/Subscription'
-          description: The billing state. Self-hosted servers always grant access,
-            whatever it says.
-        has_access:
-          type: boolean
-          description: False when a hosted server requires a subscription this account
-            does not have. Most endpoints then answer 402.
-        cloud_mode:
-          type: boolean
-          description: True on hosted servers with billing.
-      required:
-      - cloud_mode
-      - has_access
-      - pending_invite_count
-      - subscription
-      - unread_comment_count
-      - user
     ImageContentTypeEnum:
       enum:
       - location
@@ -20266,51 +20099,6 @@ components:
         * `Squash` - Squash
         * `Racquetball` - Racquetball
         * `VirtualRow` - Virtual Rowing
-    Subscription:
-      type: object
-      properties:
-        stripe_customer_id:
-          type: string
-          readOnly: true
-        stripe_subscription_id:
-          type: string
-          readOnly: true
-        status:
-          allOf:
-          - $ref: '#/components/schemas/SubscriptionStatusEnum'
-          readOnly: true
-        trial_ends_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-        current_period_ends_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-        cancel_at_period_end:
-          type: boolean
-          readOnly: true
-      required:
-      - cancel_at_period_end
-      - current_period_ends_at
-      - status
-      - stripe_customer_id
-      - stripe_subscription_id
-      - trial_ends_at
-    SubscriptionStatusEnum:
-      enum:
-      - trial
-      - active
-      - canceled
-      - past_due
-      type: string
-      description: |-
-        * `trial` - Trial
-        * `active` - Active
-        * `canceled` - Canceled
-        * `past_due` - Past Due
     SunTimes:
       type: object
       properties:
@@ -22419,7 +22207,5 @@ tags:
   description: Countries, regions and cities, and which of them you have visited.
 - name: Integrations
   description: Immich, Wanderer and Endurain.
-- name: Billing
-  description: Subscriptions on hosted (cloud) servers.
 - name: Server
   description: Information about this server.

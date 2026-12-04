@@ -46,17 +46,6 @@ export type MediaUsage = {
 	profile_pics_files: number;
 };
 
-export type SubscriptionStatus = 'trial' | 'active' | 'canceled' | 'past_due';
-
-export type Subscription = {
-	status: SubscriptionStatus;
-	stripe_customer_id: string | null;
-	stripe_subscription_id: string | null;
-	trial_ends_at: string | null;
-	current_period_ends_at: string | null;
-	cancel_at_period_end: boolean;
-};
-
 export type Collaborator = {
 	uuid: string;
 	username: string;

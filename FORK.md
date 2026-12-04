@@ -9,6 +9,7 @@ Forked from upstream `v0.14.0` (tag `fork-base`).
 The fork's direction:
 
 - **Open-source integrations only.** Google (maps, places, geocoding, photos), Strava and the Garmin attribution helper are removed. Immich, Wanderer and Endurain stay.
+- **No billing.** Upstream's Stripe subscriptions for hosted servers (the `billing` and `cloud` apps, the `/subscribe` page, `CLOUD_MODE` and the `STRIPE_*` settings) are removed. Migration `users/0020` drops the leftover billing tables. Every account has full access.
 - **OpenStreetMap first.** OSM is the only place and geocoding source, used within the Nominatim and Overpass usage policies (explicit search, identifying User-Agent, rate limited). Users can also improve OSM from a place's page through their own OSM account: report a problem (an OSM note), fix a place's details (name, hours, website, phone and a few more, with a before/after review and a comment they write), and add a missing place after a check of what is already mapped nearby. See *OpenStreetMap contributions* below.
 - **Map links open the user's own map app** (`geo:` links and the system share sheet) instead of Google or Apple Maps.
 - **Visits and trip costs.** Visits get a title so one place can hold many events; a trip placement carries a title and one cost; trip totals come from placements, lodging and transportation.
@@ -29,7 +30,7 @@ Kept deliberately manual: one element per save, a comment the user types, a revi
 
 ## What no longer applies
 
-Upstream's documentation site (`documentation/`), installer (`install_adventurelog.sh`, `scripts/install/`), Kubernetes manifests (`k8s/`), extra compose files and translations other than English are left exactly as upstream ships them, so they keep merging cleanly. Where they mention Google, Strava or Garmin, those parts do not apply to this fork.
+Upstream's documentation site (`documentation/`), installer (`install_adventurelog.sh`, `scripts/install/`), Kubernetes manifests (`k8s/`), extra compose files and translations other than English are left exactly as upstream ships them, so they keep merging cleanly. Where they mention Google, Strava, Garmin, Stripe or cloud mode, those parts do not apply to this fork.
 
 ## Tracking upstream
 

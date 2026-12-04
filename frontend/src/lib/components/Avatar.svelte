@@ -8,17 +8,15 @@
 	import Shield from '~icons/mdi/shield-account';
 	import Settings from '~icons/mdi/cog';
 	import Logout from '~icons/mdi/logout';
-	import CreditCard from '~icons/mdi/credit-card';
 
 	import UserAvatar from '#lib/components/UserAvatar.svelte';
 	import { applyDropdownFlip } from '#lib/utils/flipDropdown.js';
 
 	interface Props {
 		user: any;
-		cloudMode?: boolean;
 	}
 
-	let { user, cloudMode = false }: Props = $props();
+	let { user }: Props = $props();
 
 	// Get display name
 	let displayName = $derived(
@@ -155,18 +153,6 @@
 					</button>
 				</li>
 			{/each}
-
-			{#if cloudMode}
-				<li>
-					<button
-						class="btn btn-ghost justify-start gap-3 w-full text-left rounded-xl hover:bg-base-200"
-						onclick={() => goto('/subscribe')}
-					>
-						<CreditCard class="w-5 h-5 text-base-content/70" />
-						<span>{$t('navbar.billing')}</span>
-					</button>
-				</li>
-			{/if}
 		</div>
 
 		<div class="divider my-2"></div>

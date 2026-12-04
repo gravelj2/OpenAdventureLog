@@ -61,13 +61,10 @@ describe('authHook', () => {
 		}
 	);
 
-	it('loads the user and account state from the backend', async () => {
+	it('loads the user and badge counts from the backend', async () => {
 		const fetchSpy = vi.fn().mockResolvedValue(
 			jsonResponse({
 				user: { uuid: 'u1', username: 'sam' },
-				subscription: { plan: 'pro' },
-				has_access: false,
-				cloud_mode: true,
 				pending_invite_count: 2,
 				unread_comment_count: 5
 			})
@@ -86,23 +83,9 @@ describe('authHook', () => {
 		);
 		expect(event.locals).toMatchObject({
 			user: { uuid: 'u1', username: 'sam' },
-			subscription: { plan: 'pro' },
-			hasAccess: false,
-			cloudMode: true,
 			pendingInviteCount: 2,
 			unreadCommentCount: 5
 		});
-	});
-
-	it('defaults to full access when the backend omits the flags', async () => {
-		const { event } = mockRequestEvent({
-			cookies: { sessionid: 'abc' },
-			fetch: vi.fn().mockResolvedValue(jsonResponse({ user: { uuid: 'u1' } }))
-		});
-
-		await run(authHook, event, mockResolve());
-
-		expect(event.locals).toMatchObject({ hasAccess: true, cloudMode: false, subscription: null });
 	});
 
 	it('clears the session cookie when the backend rejects it', async () => {

@@ -103,7 +103,7 @@ class SessionTokenAuthentication(BaseAuthentication):
     (plus optional JWT tokens), but this project is on 0.63, whose app client is not accepted by
     DRF at all. When allauth is upgraded, replace this class with the upstream one in
     ``REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES']`` and the ``users.schema`` extension, and
-    swap ``user_from_session_token`` in ``main.views`` and ``cloud.middleware`` for it.
+    swap ``user_from_session_token`` in ``main.views`` for it.
 
     The token is the Django session key, so signing out (``DELETE /api/auth/app/v1/auth/session``)
     or revoking the session in Settings → Security ends it. It is a header, not a cookie, so a

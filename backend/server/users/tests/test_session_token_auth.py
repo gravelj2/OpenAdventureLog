@@ -1,7 +1,7 @@
 """
 Native clients sign in through allauth's headless *app* client and then send the session token
 it returns as ``X-Session-Token``. These tests cover the token being accepted by the rest of
-the API (DRF), by protected media, and by the hosted-plan check.
+the API (DRF), and by protected media.
 """
 
 from datetime import timedelta
@@ -9,11 +9,10 @@ from unittest import mock
 
 from django.contrib.sessions.models import Session
 from django.http import HttpResponse
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import RequestFactory, TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
-from billing.models import Subscription
 from users.middleware import DisableCSRFForHeaderCredentialsMiddleware
 from users.models import APIKey, CustomUser
 
@@ -152,37 +151,6 @@ class SessionTokenProtectedMediaTests(TestCase):
 
         self.assertIsNone(check.call_args.args[1])
         self.assertEqual(response.status_code, 200)  # the mocked check allowed it; the user was None
-
-
-@override_settings(CLOUD_MODE=True)
-class SessionTokenCloudAccessTests(APITestCase):
-    def setUp(self):
-        self.user = CustomUser.objects.create_user(
-            username='tok-user', email='tok-user@example.com', password=PASSWORD
-        )
-        self.subscription = Subscription.objects.get(user=self.user)
-        self.token = app_login(self.client)
-        self.client.cookies.clear()
-
-    def _set_status(self, status):
-        self.subscription.status = status
-        self.subscription.trial_ends_at = None
-        self.subscription.save()
-
-    def test_a_token_without_a_plan_gets_402(self):
-        self._set_status(Subscription.STATUS_CANCELED)
-
-        response = self.client.get('/api/lodgings/', HTTP_X_SESSION_TOKEN=self.token)
-
-        self.assertEqual(response.status_code, 402)
-        self.assertEqual(response.json()['code'], 'subscription_required')
-
-    def test_a_token_with_a_plan_is_allowed(self):
-        self._set_status(Subscription.STATUS_ACTIVE)
-
-        response = self.client.get('/api/lodgings/', HTTP_X_SESSION_TOKEN=self.token)
-
-        self.assertEqual(response.status_code, 200)
 
 
 class HeaderCredentialsCsrfMiddlewareTests(TestCase):

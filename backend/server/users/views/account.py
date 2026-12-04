@@ -24,7 +24,7 @@ from users.serializers import (
     MediaUsageSerializer,
     PasswordLoginSerializer,
 )
-from users.services.account_deletion import AccountDeletionError, delete_user_account
+from users.services.account_deletion import delete_user_account
 
 
 @extend_schema_view(
@@ -60,17 +60,13 @@ class AccountViewSet(viewsets.GenericViewSet):
     # The app loads the account on every page; a global rate limit would sign people out.
     throttle_classes = []
 
-    def account_extras(self, user):
-        """Fields added to ``GET /api/account/`` by deployments that know more (hosted billing)."""
-        return {}
-
     @extend_schema(responses=AccountSerializer)
     def retrieve(self, request):
         """
         Get your account
 
         Your profile plus what the app's header shows: how many collection invites are waiting
-        and how many comments you have not read. On hosted servers the subscription is included.
+        and how many comments you have not read.
         """
         user = request.user
         user_data = CustomUserDetailsSerializer(user, context={'request': request}).data
@@ -82,7 +78,6 @@ class AccountViewSet(viewsets.GenericViewSet):
             'user': user_data,
             'pending_invite_count': pending_invites,
             'unread_comment_count': unread_comment_count(user),
-            **self.account_extras(user),
         })
 
     def partial_update(self, request):
@@ -101,7 +96,6 @@ class AccountViewSet(viewsets.GenericViewSet):
         responses={
             204: OpenApiResponse(description='The account and everything it owns were deleted.'),
             403: OpenApiResponse(description='Staff accounts cannot delete themselves here.'),
-            502: OpenApiResponse(description='The hosted billing provider could not be cleaned up; nothing was deleted.'),
         },
     )
     def destroy(self, request):
@@ -110,7 +104,7 @@ class AccountViewSet(viewsets.GenericViewSet):
 
         Permanently deletes the account and everything it owns. Send your username as
         `confirmation`, and your `password` unless the account signs in only through a social
-        provider. On hosted servers the subscription is cancelled first. Ends the session.
+        provider. Ends the session.
         """
         user = request.user
         if user.is_staff or user.is_superuser:
@@ -121,15 +115,7 @@ class AccountViewSet(viewsets.GenericViewSet):
             )
         serializer = DeleteAccountSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
-        try:
-            delete_user_account(user)
-        except AccountDeletionError as exc:
-            raise APIError(
-                'Unable to delete your account because billing cleanup failed. '
-                'Please try again or contact support.',
-                code='billing_cleanup_failed',
-                status=status.HTTP_502_BAD_GATEWAY,
-            ) from exc
+        delete_user_account(user)
         logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
 

@@ -158,21 +158,7 @@
 		{ path: '/users', icon: AccountMultiple, label: 'navbar.users' }
 	];
 
-	const msPerDay = 1000 * 60 * 60 * 24;
-	let subscription = $derived(data?.subscription);
-	let cloudMode = $derived(data?.cloudMode);
-	let hasAccess = $derived(data?.hasAccess ?? true);
-	let trialEndsAt = $derived(
-		subscription?.trial_ends_at ? new Date(subscription.trial_ends_at) : null
-	);
-	let daysRemaining = $derived(
-		trialEndsAt ? Math.max(0, Math.ceil((trialEndsAt.getTime() - Date.now()) / msPerDay)) : null
-	);
-	let isTrial = $derived(subscription?.status === 'trial');
-	let hasScheduledSubscription = $derived(Boolean(subscription?.stripe_subscription_id));
-	let showTrialCta = $derived(isTrial && !hasScheduledSubscription);
-	let showExpiredCta = $derived(!hasAccess);
-	let showFullNav = $derived(data?.user && (!cloudMode || hasAccess));
+	let showFullNav = $derived(Boolean(data?.user));
 	let pendingInviteCount = $derived(data?.pendingInviteCount ?? 0);
 </script>
 
@@ -320,16 +306,6 @@
 			</button>
 		{/if}
 
-		{#if data.user && cloudMode && subscription}
-			{#if showExpiredCta}
-				<a href="/subscribe" class="btn btn-warning btn-sm">{$t('navbar.access_paused')}</a>
-			{:else if showTrialCta}
-				<a href="/subscribe" class="btn btn-primary btn-sm">
-					{$t('navbar.trial_days_left', { values: { days: daysRemaining ?? 0 } })}
-				</a>
-			{/if}
-		{/if}
-
 		<!-- Auth Buttons (Desktop) -->
 		{#if !data.user}
 			<div class="hidden lg:flex gap-2">
@@ -349,7 +325,7 @@
 
 		<!-- User Avatar -->
 		{#if data.user}
-			<Avatar user={data.user} cloudMode={data.cloudMode} />
+			<Avatar user={data.user} />
 		{/if}
 
 		<!-- Settings -->
