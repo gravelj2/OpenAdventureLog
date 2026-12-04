@@ -353,7 +353,9 @@
 					class="dropdown-content menu z-[9999] w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg max-h-[min(24rem,calc(100vh-2rem))] overflow-y-auto"
 					role="menu"
 				>
-					{#if row.object && onEditObject}
+					<!-- Fork: on a place, the stop (its title, cost, day) comes first; the place's own
+					     details come last, since the planner is about this one stop. -->
+					{#if row.object && onEditObject && row.type !== 'location'}
 						<li>
 							<button type="button" role="menuitem" onclick={() => onEditObject?.(row)}>
 								{$t('itinerary.edit_details')}
@@ -363,7 +365,9 @@
 					{#if item}
 						<li>
 							<button type="button" role="menuitem" onclick={() => onEditPlacement?.(row)}>
-								{$t('itinerary.edit_placement')}
+								{row.type === 'location'
+									? $t('itinerary.edit_stop')
+									: $t('itinerary.edit_placement')}
 							</button>
 						</li>
 						{#if !continuation && !item.is_global}
@@ -377,6 +381,13 @@
 							<li>
 								<button type="button" role="menuitem" onclick={() => onAddAgain?.(row)}>
 									{$t('itinerary.add_again')}
+								</button>
+							</li>
+						{/if}
+						{#if row.object && onEditObject && row.type === 'location'}
+							<li>
+								<button type="button" role="menuitem" onclick={() => onEditObject?.(row)}>
+									{$t('itinerary.edit_place')}
 								</button>
 							</li>
 						{/if}
@@ -402,6 +413,12 @@
 								</button>
 							</li>
 						{/if}
+					{:else if row.object && onEditObject && row.type === 'location'}
+						<li>
+							<button type="button" role="menuitem" onclick={() => onEditObject?.(row)}>
+								{$t('itinerary.edit_place')}
+							</button>
+						</li>
 					{/if}
 				</ul>
 			</div>

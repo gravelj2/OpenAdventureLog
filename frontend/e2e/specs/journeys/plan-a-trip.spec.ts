@@ -140,9 +140,9 @@ test('plan a trip to Paris', async ({ page }) => {
 		);
 		await expect.poll(order).toEqual([before[1], before[0]]);
 
-		// Move the Eiffel Tower to day 3 through its "Edit placement" dialog.
-		await itemAction(planRow(planSection(page, 1), 'Eiffel Tower'), 'Edit placement');
-		const dialog = page.getByRole('dialog', { name: 'Edit placement' }).last();
+		// Move the Eiffel Tower to day 3 through its "Edit this stop" dialog.
+		await itemAction(planRow(planSection(page, 1), 'Eiffel Tower'), 'Edit this stop');
+		const dialog = page.getByRole('dialog', { name: 'Edit this stop' }).last();
 		await dialog
 			.getByRole('radiogroup', { name: 'Jump to a day' })
 			.getByRole('radio', { name: /^Day 3\b/ })

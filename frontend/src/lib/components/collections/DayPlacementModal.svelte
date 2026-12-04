@@ -172,7 +172,11 @@
 						id="placement-title"
 						class="text-xs font-semibold tracking-wide text-base-content/60 uppercase"
 					>
-						{mode === 'add' ? $t('itinerary.add_to_plan') : $t('itinerary.edit_placement')}
+						{mode === 'add'
+							? $t('itinerary.add_to_plan')
+							: isPlace
+								? $t('itinerary.edit_stop')
+								: $t('itinerary.edit_placement')}
 					</p>
 					{#if name}
 						<h1 class="truncate text-xl leading-tight font-bold">{name}</h1>
@@ -189,6 +193,22 @@
 			</header>
 
 			<div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-4">
+				{#if isPlace}
+					<!-- Fork: what this stop is comes first; the place keeps its own name. -->
+					<label class="flex flex-col" for="placement-title-input">
+						<span class="field-label">{$t('itinerary.stop_title')}</span>
+						<input
+							id="placement-title-input"
+							type="text"
+							maxlength="200"
+							class="input w-full"
+							placeholder={$t('itinerary.stop_title_placeholder')}
+							bind:value={title}
+						/>
+						<span class="mt-1 text-xs text-base-content/60">{$t('itinerary.stop_title_hint')}</span>
+					</label>
+				{/if}
+
 				<section class="space-y-2">
 					<h2 class="flex items-center gap-1.5 text-sm font-semibold text-base-content/70">
 						<MapMarker class="h-4 w-4" />
@@ -269,26 +289,15 @@
 				{#if isPlace}
 					<details
 						class="group rounded-xl border border-base-300 bg-base-200/40"
-						open={Boolean(initial.title || initial.cost.amount !== null)}
+						open={Boolean(initial.cost.amount !== null || initial.loggedVisit)}
 					>
 						<summary
 							class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold"
 						>
-							<span>{$t('itinerary.stop_details')}</span>
+							<span>{$t('itinerary.cost_and_visit')}</span>
 							<ChevronDown class="h-4 w-4 transition group-open:rotate-180" />
 						</summary>
 						<div class="space-y-4 px-4 pb-4">
-							<label class="flex flex-col" for="placement-title-input">
-								<span class="field-label">{$t('itinerary.stop_title')}</span>
-								<input
-									id="placement-title-input"
-									type="text"
-									maxlength="200"
-									class="input w-full"
-									placeholder={$t('itinerary.stop_title_placeholder')}
-									bind:value={title}
-								/>
-							</label>
 							<div>
 								<MoneyInput
 									label={$t('itinerary.stop_cost')}
