@@ -174,7 +174,7 @@ class MediaFieldsMixin:
 # --- Requests and responses of the image and attachment endpoints ------------------------
 
 IMAGE_CONTENT_TYPES = [
-    'location', 'transportation', 'note', 'lodging', 'visit', 'collectionitineraryday', 'activity', 'trail',
+    'location', 'transportation', 'note', 'lodging', 'visit', 'collectionitineraryday', 'activity', 'trail', 'collection',
 ]
 ATTACHMENT_CONTENT_TYPES = ['location', 'transportation', 'note', 'lodging', 'visit']
 

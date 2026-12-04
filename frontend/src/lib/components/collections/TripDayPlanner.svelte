@@ -36,14 +36,12 @@
 		dayPinColor,
 		indexedDays,
 		initialPlanDay,
-		recordedVisitId,
 		tripToday,
 		objectsOfType,
 		placementType,
 		planFingerprint,
 		planRequest,
 		spanEndFromRecord,
-		type LogVisitResult,
 		type PlacementPayload,
 		type PlanObject,
 		type PlanObjectType,
@@ -82,7 +80,6 @@
 	import Earth from '~icons/mdi/earth';
 	import CalendarEdit from '~icons/mdi/calendar-edit';
 	import CalendarArrowRight from '~icons/mdi/calendar-arrow-right';
-	import CheckAll from '~icons/mdi/check-all';
 	import Close from '~icons/mdi/close';
 
 	interface Props {
@@ -173,6 +170,9 @@
 
 	// Writable derived: drag previews assign to it, and it rebuilds whenever the plan changes.
 	let zones = $derived(buildZones());
+	const tripPhotoCount = $derived(
+		(collection.day_images ?? []).filter((image) => image.content_type === 'collection').length
+	);
 
 	const continuing = $derived.by(() => {
 		const map = new Map<number, PlanRow[]>();
@@ -613,24 +613,6 @@
 
 	// ---------------------------------------------------------------- rows
 
-	async function logVisit(row: PlanRow, date?: string): Promise<LogVisitResult> {
-		const res = await send<{ item: CollectionItineraryItem; visit: Visit }>(
-			`/api/collections/${collection.id}/itinerary-items/${row.id}/log-visit/`,
-			'POST',
-			date ? { date } : {},
-			true
-		);
-		if (res.ok) {
-			upsertItems([res.data.item]);
-			addVisits([res.data.visit]);
-			addToast('success', $t('itinerary.visit_logged'));
-			return 'ok';
-		}
-		if (res.data?.code === 'date_required') return 'date_required';
-		if (res.status !== 409) addToast('error', errorMessage(res.data, $t('itinerary.save_failed')));
-		return 'error';
-	}
-
 	async function toggleOptional(row: PlanRow) {
 		if (!row.item) return;
 		const res = await send(
@@ -949,91 +931,13 @@
 		node.focus();
 	};
 
-	// ---------------------------------------------------------------- log day
-
-	let logDayPromptFor = $state<string | null>(null);
-	let logDayDate = $state(today);
-	let loggingDay = $state<string | null>(null);
-
-	function locationStops(day: CollectionItineraryDay) {
-		return (collection.itinerary ?? []).filter((item) => {
-			if (placementType(item) !== 'location') return false;
-			if (item.day === day.id) return true;
-			return Boolean(
-				item.day_index &&
-				item.span_end_index &&
-				day.index &&
-				item.day_index <= day.index &&
-				day.index <= item.span_end_index
-			);
-		});
-	}
-
-	function loggableCount(day: CollectionItineraryDay): number {
-		const unloggedStops = (zones[dayZone(day.id)] ?? []).filter(
-			(row) =>
-				row.type === 'location' &&
-				row.item &&
-				!row.item.is_optional &&
-				!recordedVisitId(collection, row.item)
-		).length;
-		const stops = locationStops(day);
-		const unloggedActivities = stops.length
-			? (collection.day_activities ?? []).filter(
-					(activity) => activity.day === day.id && !activity.promoted_activity
-				).length
-			: 0;
-		return unloggedStops + unloggedActivities;
-	}
-
-	async function logDay(day: CollectionItineraryDay, date?: string) {
-		if (!anchored && !date) {
-			logDayPromptFor = day.id;
-			return;
-		}
-		loggingDay = day.id;
-		try {
-			const res = await send<{
-				items: CollectionItineraryItem[];
-				visits: Visit[];
-				day_activities?: Collection['day_activities'];
-				activities_need_stop?: string[];
-			}>(
-				`/api/collections/${collection.id}/days/${day.id}/log-visit/`,
-				'POST',
-				date ? { date } : {},
-				true
-			);
-			if (res.ok) {
-				upsertItems(res.data.items);
-				addVisits(res.data.visits);
-				if (res.data.day_activities) collection.day_activities = res.data.day_activities;
-				logDayPromptFor = null;
-				if (res.data.activities_need_stop?.length) {
-					addToast('info', $t('itinerary.activity_needs_stop'));
-				}
-				addToast(
-					'success',
-					res.data.visits.length
-						? $t('itinerary.day_logged', { values: { count: res.data.visits.length } })
-						: $t('itinerary.nothing_to_log')
-				);
-			} else if (res.data?.code === 'date_required') {
-				logDayPromptFor = day.id;
-			} else if (res.status !== 409) {
-				addToast('error', errorMessage(res.data, $t('itinerary.save_failed')));
-			}
-		} finally {
-			loggingDay = null;
-		}
-	}
-
 	// ---------------------------------------------------------------- object modals
 
 	type CreateTarget = { dayIndex: number | null; isGlobal: boolean };
 	let fileDialog = $state<{
 		kind: 'trail' | 'activity' | 'photos';
-		day: CollectionItineraryDay;
+		/** Null adds trip-wide photos. */
+		day: CollectionItineraryDay | null;
 		/** The saved activity being edited. */
 		activity?: Activity;
 	} | null>(null);
@@ -1289,6 +1193,17 @@
 						{$t('itinerary.day_photos')}
 					</button>
 				</li>
+			{:else if target.isGlobal}
+				<li>
+					<button
+						type="button"
+						role="menuitem"
+						onclick={() => (fileDialog = { kind: 'photos', day: null })}
+					>
+						<ImageMultipleOutline class="h-4 w-4 opacity-70" />
+						{$t('itinerary.trip_photos')}
+					</button>
+				</li>
 			{/if}
 		</ul>
 	</div>
@@ -1302,12 +1217,10 @@
 		{row}
 		{canModify}
 		{dateFormat}
-		hasProjectedDate={options.projected}
 		draggable={options.draggable}
 		continuation={options.continuation}
 		{readMode}
 		{collection}
-		onLogVisit={logVisit}
 		onEditObject={editObject}
 		onViewObject={viewObject}
 		onEditPlacement={(target) =>
@@ -1477,8 +1390,8 @@
 			{/if}
 		</div>
 
-		<!-- Trip-wide notes and checklists -->
-		{#if zones.global.length > 0 || planning}
+		<!-- Trip-wide notes, checklists and photos -->
+		{#if zones.global.length > 0 || tripPhotoCount > 0 || planning}
 			<section
 				id="plan-section-global"
 				data-plan-section="global"
@@ -1496,6 +1409,7 @@
 						{/if}
 					</div>
 					{@render zone('global', zones.global, false, $t('itinerary.no_trip_context_items'))}
+					<DayFileRows bind:collection day={null} {canModify} {readMode} {anchored} only="photos" />
 				</div>
 			</section>
 		{/if}
@@ -1525,7 +1439,7 @@
 					{/if}
 				</div>
 				{@render zone('ideas', zones.ideas, false, $t('itinerary.ideas_empty'), ideasZoneLimit)}
-				<DayFileRows bind:collection day={null} {canModify} {readMode} {anchored} />
+				<DayFileRows bind:collection day={null} {canModify} {readMode} {anchored} only="files" />
 				{#if unplaced.length > 0}
 					<div class="space-y-2 pt-2">
 						<h4 class="text-xs font-semibold uppercase tracking-wide opacity-60">
@@ -1557,7 +1471,6 @@
 			{@const key = dayZone(day.id)}
 			{@const rows = zones[key] ?? []}
 			{@const carried = continuing.get(day.index ?? 0) ?? []}
-			{@const loggable = loggableCount(day)}
 			<section
 				id={`plan-section-${day.index}`}
 				data-plan-section={String(day.index)}
@@ -1645,21 +1558,6 @@
 
 						{#if canModify}
 							<div class="flex shrink-0 items-center gap-1">
-								{#if loggable > 0 && logDayPromptFor !== day.id}
-									<button
-										type="button"
-										class="btn btn-sm btn-ghost gap-1"
-										disabled={loggingDay === day.id}
-										onclick={() => logDay(day)}
-									>
-										{#if loggingDay === day.id}
-											<span class="loading loading-spinner loading-xs"></span>
-										{:else}
-											<CheckAll class="h-4 w-4" />
-										{/if}
-										{$t('itinerary.log_day')}
-									</button>
-								{/if}
 								{#if planning}
 									{#if !day.name && !dayFieldEditing(day, 'name')}
 										<button
@@ -1769,41 +1667,6 @@
 						{/if}
 					</div>
 
-					{#if logDayPromptFor === day.id}
-						<form
-							class="flex flex-wrap items-center gap-2"
-							onsubmit={(e) => {
-								e.preventDefault();
-								void logDay(day, logDayDate);
-							}}
-						>
-							<span class="text-sm">{$t('itinerary.visit_date')}</span>
-							<div class="join">
-								<input
-									type="date"
-									class="input input-sm join-item"
-									bind:value={logDayDate}
-									required
-								/>
-								<button
-									type="submit"
-									class="btn btn-sm btn-primary join-item"
-									disabled={loggingDay === day.id}
-								>
-									{$t('itinerary.log_day')}
-								</button>
-								<button
-									type="button"
-									class="btn btn-sm btn-ghost join-item"
-									aria-label={$t('about.close')}
-									onclick={() => (logDayPromptFor = null)}
-								>
-									<Close class="h-4 w-4" />
-								</button>
-							</div>
-						</form>
-					{/if}
-
 					{#if carried.length > 0}
 						<div class="flex flex-col gap-2">
 							{#each carried as row (row.id)}
@@ -1855,7 +1718,7 @@
 				aria-label={$t('itinerary.jump_to_day')}
 				{@attach fitRail}
 			>
-				{#if zones.global.length > 0 || planning}
+				{#if zones.global.length > 0 || tripPhotoCount > 0 || planning}
 					<button
 						type="button"
 						data-jump="global"

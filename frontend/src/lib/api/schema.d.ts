@@ -1689,7 +1689,7 @@ export interface paths {
         };
         /**
          * Get a Content Image
-         * @description Images on locations, visits, lodging, transportation, notes, trip days, activities and trails.
+         * @description Images on locations, visits, lodging, transportation, notes, trips, trip days, activities and trails.
          *
          *     An image belongs to the owner of the record it is on. Photos taken with a location in their
          *     metadata get coordinates and appear on the map. Images can also point at an Immich photo.
@@ -1703,7 +1703,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a Content Image
-         * @description Images on locations, visits, lodging, transportation, notes, trip days, activities and trails.
+         * @description Images on locations, visits, lodging, transportation, notes, trips, trip days, activities and trails.
          *
          *     An image belongs to the owner of the record it is on. Photos taken with a location in their
          *     metadata get coordinates and appear on the map. Images can also point at an Immich photo.
@@ -5143,9 +5143,10 @@ export interface components {
          *     * `collectionitineraryday` - collectionitineraryday
          *     * `activity` - activity
          *     * `trail` - trail
+         *     * `collection` - collection
          * @enum {string}
          */
-        ImageContentTypeEnum: "location" | "transportation" | "note" | "lodging" | "visit" | "collectionitineraryday" | "activity" | "trail";
+        ImageContentTypeEnum: "location" | "transportation" | "note" | "lodging" | "visit" | "collectionitineraryday" | "activity" | "trail" | "collection";
         ImageFetchRequest: {
             /**
              * Format: uri
@@ -5221,6 +5222,7 @@ export interface components {
              *     * `collectionitineraryday` - collectionitineraryday
              *     * `activity` - activity
              *     * `trail` - trail
+             *     * `collection` - collection
              */
             content_type: components["schemas"]["ImageContentTypeEnum"];
             /**

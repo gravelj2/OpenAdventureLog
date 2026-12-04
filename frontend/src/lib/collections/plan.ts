@@ -24,8 +24,6 @@ export type PlanRow = {
 	object: PlanObject | null;
 };
 
-export type LogVisitResult = 'ok' | 'date_required' | 'error';
-
 export type PlacementPayload = {
 	day_index: number | null;
 	is_global: boolean;
@@ -273,7 +271,7 @@ export function placementRange(
 }
 
 /**
- * A visit already written for this stop, either by Log visit or earlier on the
+ * A visit already written for this stop, either by the automatic log or earlier on the
  * same dates. A visit on a different day does not count.
  */
 export function recordedVisitId(

@@ -124,3 +124,56 @@ def log_day(collection, day, visit_date=None):
             logged.append(item)
         promote_ready_activities(day, visit_date)
     return logged
+
+
+def log_ended_days(now=None):
+    """
+    Fork: log the stops of every trip day that has ended. The scheduled task calls this.
+
+    A day has ended once its date is before today in the trip's timezone. Each non-optional
+    place stop is looked at once (``auto_logged_at``): one without a visit gets one, so a
+    visit the user deletes later is not created again. Optional stops stay unlogged. Day
+    activities are copied onto the visit as Log day did. Returns the number of visits linked.
+    """
+    from django.utils import timezone as django_timezone
+
+    from adventures.models import CollectionItineraryDay, CollectionItineraryItem
+    from .dates import _tzinfo
+    from .files import promote_ready_activities
+
+    now = now or django_timezone.now()
+    # No timezone is more than a day ahead of UTC, so this only skips days that cannot have ended.
+    latest = now.date()
+    days = (
+        CollectionItineraryDay.objects.filter(
+            index__isnull=False,
+            date__lt=latest,
+            collection__start_date__isnull=False,
+            items__auto_logged_at__isnull=True,
+            items__content_type__model='location',
+            items__is_optional=False,
+        )
+        .select_related('collection')
+        .distinct()
+    )
+    logged = 0
+    for day in days:
+        if day.date >= now.astimezone(_tzinfo(day.collection.timezone)).date():
+            continue
+        with transaction.atomic():
+            items = CollectionItineraryItem.objects.filter(
+                day=day,
+                auto_logged_at__isnull=True,
+                content_type__model='location',
+                is_optional=False,
+            ).select_related('day', 'content_type', 'collection')
+            new_visits = False
+            for item in items:
+                if not item.logged_visit_id:
+                    log_visited(item)
+                    new_visits = True
+                    logged += 1
+                CollectionItineraryItem.objects.filter(pk=item.pk).update(auto_logged_at=now)
+            if new_visits:
+                promote_ready_activities(day)
+    return logged

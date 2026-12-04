@@ -618,7 +618,7 @@ SPECTACULAR_SETTINGS = {
         'ItineraryContentTypeEnum': ['location', 'lodging', 'transportation', 'note', 'checklist'],
         'PlaceableContentTypeEnum': ['location', 'lodging', 'transportation', 'note', 'checklist', 'visit'],
         'ImageContentTypeEnum': [
-            'location', 'transportation', 'note', 'lodging', 'visit', 'collectionitineraryday', 'activity', 'trail',
+            'location', 'transportation', 'note', 'lodging', 'visit', 'collectionitineraryday', 'activity', 'trail', 'collection',
         ],
     },
 }

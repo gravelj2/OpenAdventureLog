@@ -5,12 +5,7 @@
 	import { formatDisplayTime, type DateFormatPreference } from '#lib/dateFormat.js';
 	import { formatMoney, toMoneyValue } from '#lib/money.js';
 	import { applyDropdownFlip } from '#lib/utils/flipDropdown.js';
-	import {
-		clockValue,
-		recordedVisitId,
-		type LogVisitResult,
-		type PlanRow
-	} from '#lib/collections/plan.js';
+	import { clockValue, recordedVisitId, type PlanRow } from '#lib/collections/plan.js';
 	import type { Collection } from '#lib/types.js';
 	import MapMarker from '~icons/mdi/map-marker';
 	import Bed from '~icons/mdi/bed';
@@ -25,21 +20,17 @@
 	import DotsVertical from '~icons/mdi/dots-vertical';
 	import DragVertical from '~icons/mdi/drag-vertical';
 	import CheckCircle from '~icons/mdi/check-circle';
-	import Close from '~icons/mdi/close';
 	import Plus from '~icons/mdi/plus';
 
 	interface Props {
 		row: PlanRow;
 		canModify: boolean;
 		dateFormat: DateFormatPreference;
-		/** True when the visit date can come from the anchor, so Log visit needs no prompt. */
-		hasProjectedDate: boolean;
-		/** Rendered on a later day of a span; not draggable and not loggable. */
+		/** Rendered on a later day of a span; not draggable. */
 		continuation?: boolean;
 		draggable?: boolean;
 		readMode?: boolean;
 		collection?: Collection;
-		onLogVisit?: (row: PlanRow, date?: string) => Promise<LogVisitResult>;
 		onEditObject?: (row: PlanRow) => void;
 		onViewObject?: (row: PlanRow) => void;
 		onEditPlacement?: (row: PlanRow) => void;
@@ -54,12 +45,10 @@
 		row,
 		canModify,
 		dateFormat,
-		hasProjectedDate,
 		continuation = false,
 		draggable = false,
 		readMode = false,
 		collection,
-		onLogVisit,
 		onEditObject,
 		onViewObject,
 		onEditPlacement,
@@ -69,10 +58,6 @@
 		onRemoveFromCollection,
 		onAddToPlan
 	}: Props = $props();
-
-	let askingDate = $state(false);
-	let visitDate = $state(new Date().toISOString().slice(0, 10));
-	let logging = $state(false);
 
 	const item = $derived(row.item);
 	const placeName = $derived(
@@ -144,38 +129,7 @@
 			? recordedVisitId(collection, item)
 			: (item?.logged_visit ?? null)
 	);
-	const canLog = $derived(
-		canModify && !continuation && row.type === 'location' && Boolean(item) && !recordedVisit
-	);
 	const isVisited = $derived(row.type === 'location' && Boolean(recordedVisit));
-
-	async function logVisit(date?: string) {
-		if (!onLogVisit || logging) return;
-		logging = true;
-		try {
-			const result = await onLogVisit(row, date);
-			if (result === 'date_required') {
-				askingDate = true;
-			} else if (result === 'ok') {
-				askingDate = false;
-			}
-		} finally {
-			logging = false;
-		}
-	}
-
-	function handleLogClick() {
-		if (hasProjectedDate) {
-			void logVisit();
-		} else {
-			askingDate = true;
-		}
-	}
-
-	function confirmDate(event: SubmitEvent) {
-		event.preventDefault();
-		if (visitDate) void logVisit(visitDate);
-	}
 </script>
 
 <div
@@ -288,42 +242,6 @@
 				<CheckCircle class="h-3.5 w-3.5" />
 				{$t('itinerary.visited')}
 			</a>
-		{:else if canLog && askingDate}
-			<form class="join" onsubmit={confirmDate}>
-				<input
-					type="date"
-					class="input input-sm join-item w-36"
-					bind:value={visitDate}
-					aria-label={$t('itinerary.visit_date')}
-					required
-				/>
-				<button type="submit" class="btn btn-sm btn-primary join-item" disabled={logging}>
-					{#if logging}
-						<span class="loading loading-spinner loading-xs"></span>
-					{/if}
-					{$t('itinerary.log')}
-				</button>
-				<button
-					type="button"
-					class="btn btn-sm btn-ghost join-item"
-					aria-label={$t('about.close')}
-					onclick={() => (askingDate = false)}
-				>
-					<Close class="h-4 w-4" />
-				</button>
-			</form>
-		{:else if canLog}
-			<button
-				type="button"
-				class="btn btn-sm btn-ghost"
-				disabled={logging}
-				onclick={handleLogClick}
-			>
-				{#if logging}
-					<span class="loading loading-spinner loading-xs"></span>
-				{/if}
-				{$t('itinerary.log_visit')}
-			</button>
 		{/if}
 
 		{#if canModify && !readMode && !item && onAddToPlan}

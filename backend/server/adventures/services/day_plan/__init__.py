@@ -36,13 +36,13 @@ from .spans import (
     validate_span,
     write_object_dates,
 )
-from .visits import log_day, log_visited
+from .visits import log_day, log_ended_days, log_visited
 
 __all__ = [
     'DayPlanError', 'apply_type_change', 'build_days', 'clear_object_dates', 'compact_bucket',
     'convert_collection', 'day_count', 'delete_day', 'duplicate_day', 'get_day', 'get_day_by_index',
     'inclusive_span', 'indexed_days', 'insert_day', 'is_day_based', 'local_date', 'log_day',
-    'log_visited', 'move_day', 'move_placement', 'move_to_date', 'place_object', 'plan_by_days',
+    'log_ended_days', 'log_visited', 'move_day', 'move_placement', 'move_to_date', 'place_object', 'plan_by_days',
     'parse_clock', 'parse_day_date', 'parse_flag', 'projected_date', 'reorder_day_plan', 'set_anchor', 'set_duration', 'shift_anchor',
     'shift_datetime', 'shift_object_dates', 'span_bounds', 'sync_projection', 'validate_span',
     'write_object_dates',

@@ -17,7 +17,8 @@
 
 	interface Props {
 		collection: Collection;
-		day: CollectionItineraryDay;
+		/** Null adds trip-wide photos (kind 'photos' only). */
+		day: CollectionItineraryDay | null;
 		kind: 'trail' | 'activity' | 'photos';
 		/** Edit this saved day activity instead of adding one. */
 		activity?: Activity | null;
@@ -36,29 +37,40 @@
 	const dayTrails = $derived(
 		(collection.day_trails ?? []).filter(
 			(trail) =>
-				trail.day === day.id ||
-				(trail.day_index &&
-					trail.span_end_index &&
-					day.index &&
-					trail.day_index <= day.index &&
-					day.index <= trail.span_end_index)
+				!!day &&
+				(trail.day === day.id ||
+					(trail.day_index &&
+						trail.span_end_index &&
+						day.index &&
+						trail.day_index <= day.index &&
+						day.index <= trail.span_end_index))
 		)
 	);
 	const laterDays = $derived(
 		(collection.itinerary_days ?? [])
-			.filter((entry) => (entry.index ?? 0) > (day.index ?? 0))
+			.filter((entry) => (entry.index ?? 0) > (day?.index ?? 0))
 			.map((entry) => ({
 				index: entry.index ?? 0,
 				label: $t('itinerary.day_n', { values: { n: entry.index } })
 			}))
 	);
 	const subtitle = $derived(
-		[$t('itinerary.day_n', { values: { n: day.index } }), day.date].filter(Boolean).join(' · ')
+		day
+			? [$t('itinerary.day_n', { values: { n: day.index } }), day.date].filter(Boolean).join(' · ')
+			: $t('itinerary.trip_wide')
+	);
+	// Day photos sit on the day; trip-wide photos sit on the collection.
+	const photoParent = $derived(
+		day
+			? { contentType: 'collectionitineraryday', id: day.id }
+			: { contentType: 'collection', id: collection.id }
 	);
 
 	let photos = $state<ContentImage[]>(
 		(collection.day_images ?? []).filter(
-			(image) => image.content_type === 'collectionitineraryday' && image.object_id === day.id
+			(image) =>
+				image.content_type === (day ? 'collectionitineraryday' : 'collection') &&
+				image.object_id === (day ? day.id : collection.id)
 		)
 	);
 	let immichIntegration = $state(false);
@@ -79,21 +91,18 @@
 
 	const importedIds = $derived(
 		(collection.day_activities ?? [])
-			.filter((item) => item.day === day.id && item.external_service_id)
+			.filter((item) => !!day && item.day === day.id && item.external_service_id)
 			.map((item) => item.external_service_id as string)
 	);
 
 	function rememberPhotos(next: ContentImage[]) {
+		const { contentType, id } = photoParent;
 		const others = (collection.day_images ?? []).filter(
-			(image) => !(image.content_type === 'collectionitineraryday' && image.object_id === day.id)
+			(image) => !(image.content_type === contentType && image.object_id === id)
 		);
 		collection.day_images = [
 			...others,
-			...next.map((image) => ({
-				...image,
-				content_type: 'collectionitineraryday',
-				object_id: day.id
-			}))
+			...next.map((image) => ({ ...image, content_type: contentType, object_id: id }))
 		];
 	}
 
@@ -123,7 +132,7 @@
 	{subtitle}
 	{onClose}
 >
-	{#if kind === 'trail'}
+	{#if kind === 'trail' && day}
 		<TrailComposer
 			dayId={day.id}
 			{userIsOwner}
@@ -132,7 +141,7 @@
 			onCreated={rememberTrail}
 			onCancel={onClose}
 		/>
-	{:else if kind === 'activity'}
+	{:else if kind === 'activity' && day}
 		<ActivityComposer
 			dayId={day.id}
 			{activity}
@@ -148,9 +157,9 @@
 	{:else}
 		<ImageManagement
 			bind:images={photos}
-			objectId={day.id}
-			contentType="collectionitineraryday"
-			defaultSearchTerm={day.name || collection.name}
+			objectId={photoParent.id}
+			contentType={photoParent.contentType}
+			defaultSearchTerm={day?.name || collection.name}
 			{immichIntegration}
 			{copyImmichLocally}
 			on:imagesUpdated={(event) => rememberPhotos(event.detail)}

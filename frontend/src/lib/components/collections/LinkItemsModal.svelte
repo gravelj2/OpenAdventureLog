@@ -69,10 +69,11 @@
 	const linkedIds = $derived(
 		new Set((collection.locations ?? []).map((location) => String(location.id)))
 	);
-	const plannedIds = $derived(
+	// A place may sit on several days, but Ideas holds it once.
+	const ideaIds = $derived(
 		new Set(
 			(collection.itinerary ?? [])
-				.filter((item) => item.day_index != null)
+				.filter((item) => item.day_index == null && !item.is_global)
 				.map((item) => String(item.object_id))
 		)
 	);
@@ -308,7 +309,7 @@
 						{@const inCollection = row.type === 'location' && linkedIds.has(row.id)}
 						{@const done =
 							added.has(key) ||
-							(scope.kind === 'ideas' && plannedIds.has(row.id)) ||
+							(scope.kind === 'ideas' && ideaIds.has(row.id)) ||
 							(inCollection && scope.kind === 'collection')}
 						<div
 							class="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 transition-colors {done
@@ -348,7 +349,11 @@
 							{#if done}
 								<span class="badge badge-success badge-soft gap-1 whitespace-nowrap">
 									<Check class="h-3.5 w-3.5" />
-									{added.has(key) ? $t('itinerary.added') : $t('itinerary.already_in_collection')}
+									{added.has(key)
+										? $t('itinerary.added')
+										: scope.kind === 'ideas'
+											? $t('itinerary.in_ideas')
+											: $t('itinerary.already_in_collection')}
 								</span>
 							{:else}
 								<button

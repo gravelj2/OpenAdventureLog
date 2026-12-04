@@ -33,7 +33,8 @@ def place_object(collection, content_type, object_id, *, day=None, is_global=Fal
 
     with transaction.atomic():
         collection = lock(collection)
-        if day is None and not is_global:
+        # Fork: a place may sit on several days, so it may also wait in Ideas for another one.
+        if day is None and not is_global and item_type != 'location':
             on_a_day = CollectionItineraryItem.objects.filter(
                 collection=collection,
                 content_type=content_type,

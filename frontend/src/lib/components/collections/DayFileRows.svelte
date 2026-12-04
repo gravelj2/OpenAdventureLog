@@ -25,6 +25,8 @@
 		anchored?: boolean;
 		onLogged?: (result: { item?: CollectionItineraryItem; visit?: Visit }) => void;
 		onEditActivity?: (activity: Activity) => void;
+		/** Fork: Ideas lists the trails and activities, Trip-wide lists the trip photos. */
+		only?: 'all' | 'files' | 'photos';
 	}
 
 	let {
@@ -34,23 +36,28 @@
 		readMode = false,
 		anchored = false,
 		onLogged,
-		onEditActivity
+		onEditActivity,
+		only = 'all'
 	}: Props = $props();
 
 	const planning = $derived(canModify && !readMode);
 
 	const trails = $derived.by(() => {
+		if (only === 'photos') return [];
 		const all = collection.day_trails ?? [];
 		if (!day) return all.filter((trail) => !trail.day);
 		return all.filter((trail) => coversDay(trail, day));
 	});
 	const activities = $derived(
-		(collection.day_activities ?? []).filter((activity) =>
-			day ? activity.day === day.id : !activity.day
-		)
+		only === 'photos'
+			? []
+			: (collection.day_activities ?? []).filter((activity) =>
+					day ? activity.day === day.id : !activity.day
+				)
 	);
 	const photos = $derived.by(() => {
 		const images = collection.day_images ?? [];
+		if (only === 'files') return [];
 		if (!day) {
 			return images.filter((image) => image.content_type === 'collection');
 		}

@@ -545,9 +545,9 @@
 		objectId: string,
 		dayIndex: number | null,
 		isGlobal: boolean
-	) {
-		if (!collection || !dayPlanner) return;
-		if (alreadyPlaced(type, objectId, dayIndex, isGlobal)) return;
+	): Promise<boolean> {
+		if (!collection || !dayPlanner) return false;
+		if (alreadyPlaced(type, objectId, dayIndex, isGlobal)) return true;
 		const response = await fetch(`/api/collections/${collection.id}/itinerary-items/`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -561,13 +561,14 @@
 		});
 		if (!response.ok) {
 			addToast('error', $t('itinerary.save_failed'));
-			return;
+			return false;
 		}
 		const data = await response.json();
 		if (data?.id) {
 			collection.itinerary = [...(collection.itinerary ?? []), data];
 			collection = { ...collection };
 		}
+		return true;
 	}
 
 	async function addFromLink(type: PlanObjectType, id: string) {
@@ -583,8 +584,9 @@
 		}
 		const isGlobal = scope.kind === 'global';
 		const dayIndex = scope.kind === 'day' ? scope.index : null;
-		await placeItem(type, id, dayIndex, isGlobal);
-		addToast('success', $t('itinerary.placement_saved'));
+		if (await placeItem(type, id, dayIndex, isGlobal)) {
+			addToast('success', $t('itinerary.placement_saved'));
+		}
 	}
 
 	// Folder layout follows collection type. Dates no longer decide the view.

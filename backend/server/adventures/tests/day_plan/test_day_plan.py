@@ -301,12 +301,12 @@ class PlacementTests(DayPlanTestBase):
         self.assertIsNone(hotel.check_out)
 
     def test_an_item_already_on_a_day_cannot_also_sit_in_ideas(self):
+        # Fork: a place repeats, so it may also wait in Ideas for another day.
         museum = self.location('Museum', self.trip)
         self.place(museum, 'location', 1)
-        refused = self.place(museum, 'location')
-        self.assertEqual(refused.status_code, 400, refused.content)
-        self.assertEqual(refused.json()['code'], 'already_planned')
-        self.assertEqual(len(self.placements(self.trip, museum)), 1)
+        idea = self.place(museum, 'location')
+        self.assertEqual(idea.status_code, 201, idea.content)
+        self.assertEqual(len(self.placements(self.trip, museum)), 2)
 
         hotel = Lodging.objects.create(user=self.user, name='Hotel', collection=self.trip)
         self.place(hotel, 'lodging', 2)

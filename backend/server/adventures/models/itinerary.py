@@ -99,6 +99,9 @@ class CollectionItineraryItem(models.Model):
         blank=True,
         null=True,
     )
+    # Fork: when the nightly pass looked at this stop after its day ended. Each stop is logged
+    # once, so a visit the user deletes is not created again.
+    auto_logged_at = models.DateTimeField(blank=True, null=True, editable=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

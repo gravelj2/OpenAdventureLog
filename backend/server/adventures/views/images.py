@@ -64,7 +64,7 @@ IMMICH_ASSET_ID = re.compile(r'[0-9A-Za-z-]{1,64}')
 )
 class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
     """
-    Images on locations, visits, lodging, transportation, notes, trip days, activities and trails.
+    Images on locations, visits, lodging, transportation, notes, trips, trip days, activities and trails.
 
     An image belongs to the owner of the record it is on. Photos taken with a location in their
     metadata get coordinates and appear on the map. Images can also point at an Immich photo.
@@ -82,6 +82,8 @@ class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
         'collectionitineraryday': CollectionItineraryDay,
         'activity': Activity,
         'trail': Trail,
+        # Fork: trip-wide photos.
+        'collection': Collection,
     }
     validate_object_uuid = True
 

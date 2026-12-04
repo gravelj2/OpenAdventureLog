@@ -90,6 +90,10 @@ class IsOwnerOrSharedWithFullAccess(permissions.BasePermission):
         if type(obj).__name__ == 'CollectionItineraryDay':
             return collection_allows(obj.collection)
 
+        # Fork: trip-wide photos sit on the collection itself.
+        if type(obj).__name__ == 'Collection':
+            return collection_allows(obj)
+
         if type(obj).__name__ == 'CollectionItineraryItem':
             return collection_allows(obj.collection)
 

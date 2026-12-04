@@ -81,6 +81,18 @@ def sync_visited_regions_nightly(timestamp):
     call_command('sync_visited_regions')
 
 
+# Fork: hourly, so a trip's day is logged soon after midnight wherever the trip is.
+@app.periodic(cron='5 * * * *')
+@app.task(name='adventures.log_ended_trip_days', queueing_lock='adventures.log_ended_trip_days', lock='adventures.log_ended_trip_days')
+def log_ended_trip_days(timestamp):
+    """Log the place stops of trip days that have ended as visits."""
+    from adventures.services.day_plan import log_ended_days
+
+    logged = log_ended_days()
+    if logged:
+        logger.info('Logged %s visits from ended trip days', logged)
+
+
 # ---------------------------------------------------------------------------
 # Exports and imports. Each runs for a ``jobs.BackgroundJob`` and reports to it.
 # The request has already checked who may do this; a task re-reads everything by id.
