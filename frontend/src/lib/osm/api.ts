@@ -90,6 +90,23 @@ export const disconnectOsm = () => call<void>('/', 'DELETE');
 export const postOsmNote = (lat: number, lon: number, text: string) =>
 	call<{ id: number; url: string }>('/notes/', 'POST', { lat, lon, text });
 
+/** Hours, website, phone and email of the OSM element a place is linked to (fork). */
+export type OsmPlaceDetails = {
+	type: 'node' | 'way' | 'relation';
+	id: number;
+	url: string;
+	opening_hours: string | null;
+	website: string | null;
+	phone: string | null;
+	email: string | null;
+};
+
+export async function getOsmDetails(locationId: string): Promise<OsmPlaceDetails | null> {
+	const res = await fetch(`/api/locations/${locationId}/osm-details/`);
+	if (!res.ok) return null;
+	return (await res.json()) as OsmPlaceDetails;
+}
+
 export const getOsmElement = (type: string, id: number) =>
 	call<OsmElement>(`/elements/${type}/${id}/`);
 

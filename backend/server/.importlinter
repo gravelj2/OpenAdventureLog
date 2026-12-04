@@ -26,5 +26,6 @@ ignore_imports =
     adventures.serializers.activity -> integrations.facade
     adventures.serializers.media -> integrations.facade
     adventures.views.images -> integrations.facade
+    adventures.views.locations -> integrations.facade
     # A place embeds its owner's profile, built by the users app.
     adventures.serializers.location -> users.serializers

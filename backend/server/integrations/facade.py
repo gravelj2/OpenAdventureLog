@@ -7,6 +7,7 @@ may use `adventures`, and `adventures` reaches integrations only through here.
 """
 
 from integrations.models import ImmichIntegration, WandererIntegration
+from integrations.services.osm.contribute import place_details as osm_place_details
 from integrations.services.wanderer import (
     build_wanderer_trail_view_url,
     extract_wanderer_author_from_trail,
@@ -22,6 +23,7 @@ __all__ = [
     'fetch_trail_geojson',
     'immich_integration_for',
     'immich_integrations_by_user',
+    'osm_place_details',
     'wanderer_integration_for',
 ]
 

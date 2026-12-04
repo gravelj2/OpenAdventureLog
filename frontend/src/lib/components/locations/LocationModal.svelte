@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { osmOffer } from '#lib/osm/offer.svelte.js';
+	import { parseOsmShortId } from '#lib/osm/ids.js';
 	import { createEventDispatcher, onMount, untrack } from 'svelte';
 	import type { Collection, Location, User } from '#lib/types.js';
 	import { t } from 'svelte-i18n';
@@ -142,6 +144,10 @@
 		if (prefill.location) location.location = prefill.location;
 		if (typeof prefill.latitude === 'number') location.latitude = prefill.latitude;
 		if (typeof prefill.longitude === 'number') location.longitude = prefill.longitude;
+		// Fork: keep the OpenStreetMap element a search result came from (quick add does too).
+		const osmRef = parseOsmShortId(prefill.place_id);
+		location.osm_type = osmRef?.osm_type ?? null;
+		location.osm_id = osmRef?.osm_id ?? null;
 		if (typeof prefill.rating === 'number') location.rating = prefill.rating;
 		if (!location.link && prefill.website) {
 			location.link = prefill.website;
@@ -266,6 +272,8 @@
 				dispatch('save', location);
 			} else {
 				dispatch('create', location);
+				// Fork: a new place OSM does not know (pinned by hand) may be added there too.
+				osmOffer.offerFor(location);
 			}
 		}
 

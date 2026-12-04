@@ -8243,6 +8243,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/locations/{id}/osm-details/:
+    get:
+      operationId: locations_osm_details
+      description: |-
+        Opening hours, website, phone and email of the OSM element the place is linked to, read
+        from OpenStreetMap (cached for up to an hour, refreshed after an edit from the app).
+      summary: Get the place's details from OpenStreetMap
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this location.
+        required: true
+      tags:
+      - Locations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmPlaceDetails'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: Not found, or the place is not linked to OpenStreetMap (`osm.not_linked`).
   /api/locations/{id}/share-image/{aspect}/:
     get:
       operationId: locations_share_image
@@ -17396,6 +17440,48 @@ components:
       - lat
       - lon
       - text
+    OsmPlaceDetails:
+      type: object
+      description: What a place page shows from its OpenStreetMap element (fork).
+      properties:
+        type:
+          $ref: '#/components/schemas/OsmPlaceDetailsTypeEnum'
+        id:
+          type: integer
+        url:
+          type: string
+          description: The element on the OpenStreetMap website.
+        opening_hours:
+          type: string
+          nullable: true
+          description: As OSM writes it, e.g. `Mo-Fr 09:00-17:00`.
+        website:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+      required:
+      - email
+      - id
+      - opening_hours
+      - phone
+      - type
+      - url
+      - website
+    OsmPlaceDetailsTypeEnum:
+      enum:
+      - node
+      - way
+      - relation
+      type: string
+      description: |-
+        * `node` - node
+        * `way` - way
+        * `relation` - relation
     OsmStatus:
       type: object
       properties:

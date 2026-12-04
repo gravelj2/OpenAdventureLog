@@ -88,6 +88,7 @@
 
 	import Navbar from '#lib/components/Navbar.svelte';
 	import Toast from '#lib/components/Toast.svelte';
+	import OsmOfferHost from '#lib/components/osm/OsmOfferHost.svelte';
 	import CommandPalette from '#lib/components/search/CommandPalette.svelte';
 	import LocationDrawer from '#lib/components/locations/LocationDrawer.svelte';
 	import '../app.css';
@@ -106,6 +107,7 @@
 		<Navbar {data} />
 		{#if data.user}
 			<CommandPalette />
+			<OsmOfferHost />
 		{/if}
 		<Toast />
 		<LocationDrawer />

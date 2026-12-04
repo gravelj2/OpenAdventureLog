@@ -28,6 +28,7 @@ from adventures.serializers.location import (
     LocationListQuerySerializer,
     LocationSuggestQuerySerializer,
     LocationSuggestResponseSerializer,
+    OsmPlaceDetailsSerializer,
     ShareImageQuerySerializer,
     SunTimesQuerySerializer,
     SunTimesSerializer,
@@ -50,6 +51,7 @@ from adventures.throttling import ExternalGeocodeThrottle, ExternalSunriseSunset
 from adventures.utils.language import resolve_request_language
 from adventures.utils.query_optimization import optimize_locations
 from adventures.views.mixins import PaginatedResponseMixin
+from integrations.facade import osm_place_details
 from core.visibility import can_read_published
 from core import pagination
 from core.exceptions import APIError
@@ -379,6 +381,26 @@ class LocationViewSet(ConditionalWritesMixin, ClientIdsMixin, PaginatedResponseM
         if not times:
             raise NotFound('Sunrise and sunset are not available for this date.')
         return Response(times)
+
+    @extend_schema(
+        responses={200: OsmPlaceDetailsSerializer, 404: OpenApiResponse(
+            description='Not found, or the place is not linked to OpenStreetMap (`osm.not_linked`).')},
+    )
+    @action(detail=True, methods=['get'], url_path='osm-details')
+    def osm_details(self, request, pk=None):
+        """
+        Get the place's details from OpenStreetMap
+
+        Opening hours, website, phone and email of the OSM element the place is linked to, read
+        from OpenStreetMap (cached for up to an hour, refreshed after an edit from the app).
+        """
+        location = Location.objects.filter(pk=as_uuid(pk)).first() if as_uuid(pk) else None
+        if location is None or not can_read_location(request, location):
+            raise NotFound('Location not found.')
+        if not (location.osm_type and location.osm_id):
+            raise APIError('This place is not linked to OpenStreetMap.', code='osm.not_linked',
+                           status=status.HTTP_404_NOT_FOUND)
+        return Response(osm_place_details(location.osm_type, location.osm_id))
 
     @extend_schema(responses=MapPinSerializer(many=True))
     @action(detail=False, methods=['get'], url_path='pins', pagination_class=None)

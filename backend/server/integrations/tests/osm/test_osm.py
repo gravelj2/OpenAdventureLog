@@ -292,3 +292,54 @@ class CreateTests(OsmTestBase):
         other = Location.objects.create(user=make_user('someone-else'), name='Theirs')
         self.assertEqual(self.create(token, location_id=str(other.id)).status_code, 404)
         self.assertEqual(self.fake.uploads(), [])
+
+
+class PlaceDetailsTests(OsmTestBase):
+    """A linked place shows its OSM hours, website, phone and email (fork)."""
+
+    def setUp(self):
+        super().setUp()
+        from django.core.cache import cache
+        cache.clear()
+        self.fake.element = {**CAFE, 'tags': {
+            **CAFE['tags'], 'opening_hours': 'Mo-Fr 08:00-18:00', 'contact:website': 'https://lune.example',
+            'phone': '+33 1 23 45 67 89',
+        }}
+        self.place = Location.objects.create(user=self.user, name='Café Lune', osm_type='node', osm_id=42)
+
+    def details(self, place=None):
+        return self.client.get(f'/api/locations/{(place or self.place).id}/osm-details/')
+
+    def element_reads(self):
+        return [call for call in self.fake.calls if call[1].endswith('node/42.json')]
+
+    def test_reads_the_details_without_an_osm_account(self):
+        answer = self.details()
+        self.assertEqual(answer.status_code, 200, answer.content)
+        self.assertEqual(answer.json(), {
+            'type': 'node', 'id': 42, 'url': 'https://www.openstreetmap.org/node/42',
+            'opening_hours': 'Mo-Fr 08:00-18:00', 'website': 'https://lune.example',
+            'phone': '+33 1 23 45 67 89', 'email': None,
+        })
+
+    def test_reads_osm_once_until_an_edit(self):
+        self.connect()
+        self.details()
+        self.details()
+        self.assertEqual(len(self.element_reads()), 1)
+        self.client.post('/api/integrations/osm/elements/node/42/',
+                         {'version': 3, 'changes': {'phone': '+33 1 00 00 00 00'}, 'comment': 'Phone from the sign'},
+                         format='json')
+        reads = len(self.element_reads())
+        self.details()
+        self.assertEqual(len(self.element_reads()), reads + 1)
+
+    def test_a_place_not_linked_to_osm(self):
+        place = Location.objects.create(user=self.user, name='Pinned by hand')
+        answer = self.details(place)
+        self.assertEqual(answer.status_code, 404)
+        self.assertEqual(answer.json()['code'], 'osm.not_linked')
+
+    def test_someone_who_cannot_see_the_place(self):
+        self.client.force_authenticate(make_user('stranger'))
+        self.assertEqual(self.details().status_code, 404)

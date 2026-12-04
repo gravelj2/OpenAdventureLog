@@ -78,6 +78,11 @@
 	let mapCenter: [number, number] = $state([-74.5, 40]);
 	let mapZoom = $state(2);
 	let isSearching = $state(false);
+	// Fork: what the last search looked for, to say when it found nothing; and the name for a
+	// place the user pins on the map themselves because search did not find it.
+	let searchedFor = $state<string | null>(null);
+	let pinName = $state<string | null>(null);
+	let mapCard = $state<HTMLElement | null>(null);
 	let isReverseGeocoding = $state(false);
 	let isEnrichingDescription = $state(false);
 	let isQuickAdding = $state(false);
@@ -268,6 +273,7 @@
 			const rawResults = payload?.results || [];
 			searchProvider = payload?.provider_used || null;
 			searchResults = Array.isArray(rawResults) ? rawResults.map(toPlaceResult) : [];
+			searchedFor = query.trim();
 		} catch (error) {
 			console.error('Search error:', error);
 			searchResults = [];
@@ -286,6 +292,7 @@
 	}
 
 	async function selectSearchResult(location: SelectedPlace) {
+		pinName = null;
 		selectedLocation = location;
 		selectedMarker = { lng: location.lng, lat: location.lat };
 		mapCenter = [location.lng, location.lat];
@@ -293,6 +300,30 @@
 		searchResults = [];
 		searchQuery = location.name;
 		await performDetailedReverseGeocode(location.lat, location.lng);
+	}
+
+	// Fork: search found nothing, so the user places it on the map under the name they searched.
+	function dropPin() {
+		pinName = searchedFor;
+		searchedFor = null;
+		mapCard?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+
+	/** A pinned place keeps its searched name and is not tied to whatever OSM has nearby. */
+	function asPinnedPlace(place: SelectedPlace): SelectedPlace {
+		if (!pinName) return place;
+		return {
+			...place,
+			id: `manual-${place.lat}-${place.lng}`,
+			name: pinName,
+			place_id: null,
+			type: undefined,
+			category: undefined,
+			types: [],
+			description: null,
+			website: null,
+			phone_number: null
+		};
 	}
 
 	async function handleMapClick(e: { detail: { lngLat: { lng: number; lat: number } } }) {
@@ -313,14 +344,14 @@
 			searchProvider = payload?.provider_used || null;
 
 			if (Array.isArray(results) && results.length > 0) {
-				selectedLocation = {
+				selectedLocation = asPinnedPlace({
 					...toPlaceResult(results[0]),
 					lat,
 					lng
-				};
+				});
 				searchQuery = selectedLocation.name;
 			} else {
-				selectedLocation = {
+				selectedLocation = asPinnedPlace({
 					id: `manual-${lat}-${lng}`,
 					name: `Location at ${lat.toFixed(4)}, ${lng.toFixed(4)}`,
 					lat,
@@ -328,7 +359,7 @@
 					location: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
 					types: [],
 					photos: []
-				};
+				});
 				searchQuery = selectedLocation.name;
 			}
 
@@ -423,6 +454,8 @@
 		searchQuery = '';
 		searchResults = [];
 		searchProvider = null;
+		searchedFor = null;
+		pinName = null;
 		duplicates.reset();
 		quickAddedLocation = null;
 		selectedQuickAddCategory = null;
@@ -718,6 +751,17 @@
 							{/each}
 						</div>
 					</div>
+				{:else if searchedFor && !selectedLocation}
+					<div class="rounded-lg border border-base-300 bg-base-100 p-4 space-y-2">
+						<p class="text-sm">
+							{$t('adventures.no_matches_for', { values: { query: searchedFor } })}
+						</p>
+						<p class="text-sm text-base-content/70">{$t('adventures.drop_pin_hint')}</p>
+						<button type="button" class="btn btn-sm btn-primary gap-1.5" onclick={dropPin}>
+							<PinIcon class="w-4 h-4" />
+							{$t('adventures.drop_pin')}
+						</button>
+					</div>
 				{/if}
 
 				<div class="flex items-center gap-2">
@@ -731,7 +775,7 @@
 			</div>
 		</div>
 
-		<div class="card bg-base-100 border border-base-300">
+		<div class="card bg-base-100 border border-base-300 scroll-mt-4" bind:this={mapCard}>
 			<div class="card-body p-4">
 				<div class="flex items-center justify-between mb-4">
 					<h3 class="font-semibold flex items-center gap-2">
@@ -746,7 +790,11 @@
 					{/if}
 				</div>
 
-				{#if !selectedMarker}
+				{#if !selectedMarker && pinName}
+					<p class="text-sm mb-4">
+						{$t('adventures.pin_named', { values: { name: pinName } })}
+					</p>
+				{:else if !selectedMarker}
 					<p class="text-sm text-base-content/60 mb-4">
 						{#if mode === 'lodging'}
 							Click on the map to select a lodging

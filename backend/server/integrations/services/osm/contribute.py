@@ -14,8 +14,10 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core import signing
+from django.core.cache import cache
 from rest_framework import status
 
+from core.cache import build_cache_key, get_cached, set_cached
 from core.exceptions import APIError
 from core.osm_ids import parse_ref
 
@@ -136,6 +138,35 @@ def _web_url() -> str:
     return settings.OSM_URL
 
 
+# What a place page shows from OSM, each with the key OSM also uses for it.
+DETAIL_KEYS = {
+    'opening_hours': ('opening_hours',),
+    'website': ('website', 'contact:website'),
+    'phone': ('phone', 'contact:phone'),
+    'email': ('email', 'contact:email'),
+}
+_DETAILS_CACHE = 'osm-details'
+DETAILS_TIMEOUT = 60 * 60
+
+
+def place_details(osm_type: str, osm_id: int) -> Dict[str, Any]:
+    """Hours, website, phone and email of an element, read from OSM at most once an hour."""
+    cached = get_cached(_DETAILS_CACHE, osm_type, str(osm_id))
+    if cached is not None:
+        return cached
+    tags = read_element(osm_type, osm_id)['tags']
+    details = {
+        field: next((tags[key] for key in keys if tags.get(key)), None)
+        for field, keys in DETAIL_KEYS.items()
+    }
+    details.update(type=osm_type, id=osm_id, url=f'{_web_url()}/{osm_type}/{osm_id}')
+    return set_cached(_DETAILS_CACHE, osm_type, str(osm_id), value=details, timeout=DETAILS_TIMEOUT)
+
+
+def forget_details(osm_type: str, osm_id: int) -> None:
+    cache.delete(build_cache_key(_DETAILS_CACHE, osm_type, str(osm_id)))
+
+
 def edit_element(token: str, osm_type: str, osm_id: int, version: int, changes: Dict[str, Optional[str]],
                  comment: str, verified_on_site: bool) -> Dict[str, Any]:
     """Apply ``changes`` to the element the user saw at ``version``; refuse if it changed since."""
@@ -158,6 +189,7 @@ def edit_element(token: str, osm_type: str, osm_id: int, version: int, changes: 
     if not tags.get('name') and element['tags'].get('name'):
         raise _invalid('A place that has a name keeps one.')
     result = api.upload(token, comment, _survey_tags(verified_on_site), 'modify', element, tags)
+    forget_details(osm_type, osm_id)
     return {**result, 'changeset_url': f"{_web_url()}/changeset/{result['changeset']}",
             'url': f"{_web_url()}/{osm_type}/{osm_id}"}
 

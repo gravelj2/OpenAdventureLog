@@ -525,3 +525,15 @@ class SunTimesSerializer(serializers.Serializer):
     date = serializers.DateField()
     sunrise = serializers.CharField(help_text='Local time at the place, e.g. `6:12:03 AM`.')
     sunset = serializers.CharField()
+
+
+class OsmPlaceDetailsSerializer(serializers.Serializer):
+    """What a place page shows from its OpenStreetMap element (fork)."""
+
+    type = serializers.ChoiceField(choices=['node', 'way', 'relation'])
+    id = serializers.IntegerField()
+    url = serializers.CharField(help_text='The element on the OpenStreetMap website.')
+    opening_hours = serializers.CharField(allow_null=True, help_text='As OSM writes it, e.g. `Mo-Fr 09:00-17:00`.')
+    website = serializers.CharField(allow_null=True)
+    phone = serializers.CharField(allow_null=True)
+    email = serializers.CharField(allow_null=True)

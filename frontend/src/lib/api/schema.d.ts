@@ -2367,6 +2367,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/locations/{id}/osm-details/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the place's details from OpenStreetMap
+         * @description Opening hours, website, phone and email of the OSM element the place is linked to, read
+         *     from OpenStreetMap (cached for up to an hour, refreshed after an edit from the app).
+         */
+        get: operations["locations_osm_details"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/locations/{id}/share-image/{aspect}/": {
         parameters: {
             query?: never;
@@ -5948,6 +5969,25 @@ export interface components {
             /** @description Public. Say what is wrong at this spot. */
             text: string;
         };
+        /** @description What a place page shows from its OpenStreetMap element (fork). */
+        OsmPlaceDetails: {
+            type: components["schemas"]["OsmPlaceDetailsTypeEnum"];
+            id: number;
+            /** @description The element on the OpenStreetMap website. */
+            url: string;
+            /** @description As OSM writes it, e.g. `Mo-Fr 09:00-17:00`. */
+            opening_hours: string | null;
+            website: string | null;
+            phone: string | null;
+            email: string | null;
+        };
+        /**
+         * @description * `node` - node
+         *     * `way` - way
+         *     * `relation` - relation
+         * @enum {string}
+         */
+        OsmPlaceDetailsTypeEnum: "node" | "way" | "relation";
         OsmStatus: {
             /** @description The server has an OSM app (OSM_OAUTH_CLIENT_ID). */
             configured: boolean;
@@ -16409,6 +16449,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"];
                 };
+            };
+        };
+    };
+    locations_osm_details: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this location. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmPlaceDetails"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found, or the place is not linked to OpenStreetMap (`osm.not_linked`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
