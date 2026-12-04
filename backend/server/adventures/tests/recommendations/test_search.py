@@ -27,7 +27,7 @@ class RecommendationSearchTests(SimpleTestCase):
         self.assertEqual(result['sources_used'], {'osm': 1})
         self.assertEqual(result['results'][0]['source'], 'osm')
         self.assertEqual(result['results'][0]['sources'], ['osm'])
-        self.assertEqual((osm.call_args.kwargs['timeout'], osm.call_args.kwargs['max_mirrors']), (15, 3))
+        self.assertEqual((osm.call_args.kwargs['timeout'], osm.call_args.kwargs['max_mirrors']), (30, 3))
         self.assertEqual(result['warnings'], [])
 
     @patch(OSM)

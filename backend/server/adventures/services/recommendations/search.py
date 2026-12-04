@@ -44,7 +44,8 @@ def get_recommendations(
     if radius > MAX_OVERPASS_RADIUS_M:
         warnings.append('OpenStreetMap results are limited to a 10 km radius.')
     query = build_overpass_query(spec, origin[0], origin[1], radius)
-    payload = osm_reco_provider.execute_overpass_query(query, timeout=15, max_mirrors=3)
+    # Fork: public mirrors are often busy or slow; the last one tried may take ~20 s to answer.
+    payload = osm_reco_provider.execute_overpass_query(query, timeout=30, max_mirrors=3)
     if payload.error:
         raise ServiceError(
             'OpenStreetMap could not be reached for recommendations. Please try again later.',

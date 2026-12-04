@@ -428,7 +428,7 @@ OVERPASS_URLS = [
         'OVERPASS_URLS',
         'https://overpass-api.de/api/interpreter,'
         'https://lz4.overpass-api.de/api/interpreter,'
-        'https://overpass.kumi.systems/api/interpreter',
+        'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
     ).split(',')
     if url.strip()
 ]
