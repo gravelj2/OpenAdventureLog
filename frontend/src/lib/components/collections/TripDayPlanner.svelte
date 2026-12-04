@@ -54,6 +54,7 @@
 	import DayFileDialog from './DayFileDialog.svelte';
 	import DayFileRows from './DayFileRows.svelte';
 	import DayPlacementModal from './DayPlacementModal.svelte';
+	import StopDetailsModal from './StopDetailsModal.svelte';
 	import type { LinkScope } from './LinkItemsModal.svelte';
 	import LocationModal from '#lib/components/locations/LocationModal.svelte';
 	import LodgingModal from '#lib/components/lodging/LodgingModal.svelte';
@@ -671,6 +672,7 @@
 		addToast('info', $t('adventures.collection_remove_location_success'));
 	}
 
+	let stopView = $state<PlanRow | null>(null);
 	let placementEdit = $state<{
 		mode: 'edit' | 'add';
 		row: PlanRow;
@@ -1243,6 +1245,7 @@
 		onViewObject={viewObject}
 		onEditPlacement={(target) =>
 			(placementEdit = { mode: 'edit', row: target, dayIndex: target.item?.day_index ?? null })}
+		onViewStop={(target) => (stopView = target)}
 		onToggleOptional={toggleOptional}
 		onAddAgain={(target) => (placementEdit = { mode: 'add', row: target, dayIndex: null })}
 		onRemove={removePlacement}
@@ -1832,6 +1835,16 @@
 			</form>
 		</div>
 	</div>
+{/if}
+
+{#if stopView}
+	<StopDetailsModal
+		row={stopView}
+		{days}
+		{dateFormat}
+		{collection}
+		onClose={() => (stopView = null)}
+	/>
 {/if}
 
 {#if placementEdit}

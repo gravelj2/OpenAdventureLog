@@ -34,6 +34,8 @@
 		onEditObject?: (row: PlanRow) => void;
 		onViewObject?: (row: PlanRow) => void;
 		onEditPlacement?: (row: PlanRow) => void;
+		/** Fork: the Read tab opens a stop's details from its title. */
+		onViewStop?: (row: PlanRow) => void;
 		onToggleOptional?: (row: PlanRow) => void;
 		onAddAgain?: (row: PlanRow) => void;
 		onRemove?: (row: PlanRow) => void;
@@ -52,6 +54,7 @@
 		onEditObject,
 		onViewObject,
 		onEditPlacement,
+		onViewStop,
 		onToggleOptional,
 		onAddAgain,
 		onRemove,
@@ -91,10 +94,16 @@
 			Boolean(item) &&
 			Boolean(onEditPlacement)
 	);
+	// Fork: in Read, the title opens the stop's details instead.
+	const viewsStop = $derived(
+		row.type === 'location' && readMode && !continuation && Boolean(item) && Boolean(onViewStop)
+	);
 	const address = $derived(
 		row.type === 'location' && row.object ? ((row.object as Location).location ?? null) : null
 	);
-	const placeLine = $derived(row.type === 'location' && (editsStop || stopTitle) && row.object);
+	const placeLine = $derived(
+		row.type === 'location' && (editsStop || viewsStop || stopTitle) && row.object
+	);
 	const secondary = $derived.by(() => {
 		const obj = row.object;
 		if (!obj) return null;
@@ -206,11 +215,11 @@
 
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-				{#if editsStop}
+				{#if editsStop || viewsStop}
 					<button
 						type="button"
 						class="truncate text-left font-semibold hover:text-primary"
-						onclick={() => onEditPlacement?.(row)}
+						onclick={() => (editsStop ? onEditPlacement : onViewStop)?.(row)}
 					>
 						{name}
 					</button>
