@@ -5,7 +5,6 @@
 	import MapMarker from '~icons/mdi/map-marker-radius';
 	import MapOutline from '~icons/mdi/map-outline';
 	import ShareVariant from '~icons/mdi/share-variant';
-	import ImageMultiple from '~icons/mdi/image-multiple';
 	import Bus from '~icons/mdi/bus';
 	import {
 		isWebLink,
@@ -22,8 +21,6 @@
 		className?: string;
 		/** Hide the "Open in" label, e.g. where the context is already clear. */
 		showLabel?: boolean;
-		/** The viewer's Immich web app. Adds a link to this spot on its map (#1117). */
-		immichUrl?: string | null;
 	}
 
 	let {
@@ -31,8 +28,7 @@
 		latitude = null,
 		longitude = null,
 		className = '',
-		showLabel = true,
-		immichUrl = null
+		showLabel = true
 	}: Props = $props();
 
 	let displayName = $derived(placeName?.trim() || null);
@@ -66,19 +62,10 @@
 	}
 	let canShare = $derived(browser && typeof navigator.share === 'function' && Boolean(osmUrl));
 
-	// Immich's map opens at #zoom/lat/lng; it needs coordinates, not a name.
-	let immichMapUrl = $derived(
-		immichUrl && osmWebLink(place)
-			? `${immichUrl.replace(/\/+$/, '')}/map#15/${latitude}/${longitude}`
-			: null
-	);
-
+	// Fork: no Immich map link among these; Immich is still used for photos.
 	const LINKS = $derived([
 		...appLinks.map(appButton),
-		...(osmUrl ? [{ name: 'OpenStreetMap', short: 'OSM', href: osmUrl, icon: MapOutline }] : []),
-		...(immichMapUrl
-			? [{ name: 'Immich', short: 'Immich', href: immichMapUrl, icon: ImageMultiple }]
-			: [])
+		...(osmUrl ? [{ name: 'OpenStreetMap', short: 'OSM', href: osmUrl, icon: MapOutline }] : [])
 	]);
 
 	async function share() {
