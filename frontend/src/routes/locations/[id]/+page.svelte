@@ -26,6 +26,7 @@
 	import TrailCard from '#lib/components/cards/TrailCard.svelte';
 	import NewLocationModal from '#lib/components/locations/LocationModal.svelte';
 	import ExternalMapLinks from '#lib/components/shared/ExternalMapLinks.svelte';
+	import OsmPlaceCard from '#lib/components/osm/OsmPlaceCard.svelte';
 	import CopyButton from '#lib/components/shared/CopyButton.svelte';
 	import { osmWebLink } from '#lib/map/openIn.js';
 	import { contentImagesToGeoJson, EMPTY_IMAGE_PIN_GEOJSON } from '#lib/map/imagePins.js';
@@ -968,6 +969,21 @@
 						{/if}
 					</div>
 				</DetailCard>
+
+				{#if data.user && !embedded}
+					<OsmPlaceCard
+						locationId={adventure.id}
+						placeName={adventure.name}
+						latitude={adventure.latitude}
+						longitude={adventure.longitude}
+						osmType={adventure.osm_type}
+						osmId={adventure.osm_id}
+						canLink={isOwner}
+						onLinked={(type, id) => {
+							if (adventure) adventure = { ...adventure, osm_type: type, osm_id: id };
+						}}
+					/>
+				{/if}
 
 				{#if getTotalActivities(adventure) > 0}
 					<DetailCard title={$t('detail.activity_summary')} icon={Run}>

@@ -2050,6 +2050,148 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/integrations/osm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your OpenStreetMap connection */
+        get: operations["integrations_osm_retrieve"];
+        put?: never;
+        post?: never;
+        /** Disconnect OpenStreetMap */
+        delete: operations["integrations_osm_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/osm/authorize/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start connecting OpenStreetMap */
+        post: operations["osm_authorize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/osm/callback/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish connecting OpenStreetMap
+         * @description Send the `code` and `state` OSM added to the redirect address.
+         */
+        post: operations["osm_callback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/osm/elements/{osm_type}/{osm_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read or edit an OpenStreetMap element
+         * @description GET reads it live from OSM. POST changes some of its tags (from `editable_keys`) in one
+         *     changeset with your comment, only if it is still at the version you saw.
+         */
+        get: operations["osm_element_get"];
+        put?: never;
+        /**
+         * Read or edit an OpenStreetMap element
+         * @description GET reads it live from OSM. POST changes some of its tags (from `editable_keys`) in one
+         *     changeset with your comment, only if it is still at the version you saw.
+         */
+        post: operations["osm_element_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/osm/nearby/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find places already on OpenStreetMap near a spot
+         * @description Shown before adding a place, so one that is already mapped gets fixed instead.
+         */
+        post: operations["osm_nearby"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/osm/notes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a problem to OpenStreetMap
+         * @description Opens a public OSM note at this spot under your account, for mappers to look into.
+         */
+        post: operations["osm_notes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/osm/places/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a new place to OpenStreetMap
+         * @description One point with its kind, name and optional details, after `nearby/` for the same spot.
+         *     With `location_id`, that place of yours is linked to the new OSM place.
+         */
+        post: operations["osm_places"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations/wanderer/": {
         parameters: {
             query?: never;
@@ -5789,6 +5931,120 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        OsmAuthorize: {
+            /** @description Send the browser here. */
+            authorize_url: string;
+        };
+        OsmCallbackRequest: {
+            code: string;
+            state: string;
+        };
+        OsmChangeResult: {
+            changeset: number;
+            changeset_url: string;
+            id: number;
+            version: number;
+            url: string;
+        };
+        OsmCreateRequest: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lon: number;
+            /** @description One `tag` from `place_types`, e.g. `amenity=cafe`. */
+            place_type: string;
+            tags: {
+                [key: string]: string | null;
+            };
+            comment: string;
+            /** @default false */
+            verified_on_site: boolean;
+            /** @description From `nearby/` at this spot. */
+            check_token: string;
+            /**
+             * Format: uuid
+             * @description One of your places to link to the new OSM place.
+             */
+            location_id?: string | null;
+        };
+        OsmCreated: {
+            type: string;
+            id: number;
+            version: number;
+            changeset: number;
+            changeset_url: string;
+            url: string;
+        };
+        OsmEditRequest: {
+            /** @description The version you were shown. */
+            version: number;
+            /** @description Tag -> new value; empty or null removes the tag. */
+            changes: {
+                [key: string]: string | null;
+            };
+            /** @description Your changeset comment. */
+            comment: string;
+            /**
+             * @description Adds `source=survey`.
+             * @default false
+             */
+            verified_on_site: boolean;
+        };
+        OsmElement: {
+            type: string;
+            id: number;
+            version: number;
+            tags: {
+                [key: string]: string;
+            };
+            /** Format: double */
+            lat: number | null;
+            /** Format: double */
+            lon: number | null;
+            url: string;
+        };
+        OsmNearby: {
+            candidates: {
+                [key: string]: unknown;
+            }[];
+            /** @description Send with `places/` to add a new place here. */
+            check_token: string;
+        };
+        OsmNearbyRequest: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lon: number;
+            name?: string;
+        };
+        OsmNote: {
+            id: number;
+            url: string;
+        };
+        OsmNoteRequest: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lon: number;
+            /** @description Public. Say what is wrong at this spot. */
+            text: string;
+        };
+        OsmStatus: {
+            /** @description The server has an OSM app (OSM_OAUTH_CLIENT_ID). */
+            configured: boolean;
+            connected: boolean;
+            display_name: string | null;
+            /** @description The OSM website this server talks to (the sandbox while testing). */
+            osm_url: string;
+            sandbox: boolean;
+            /** @description Register this as the OSM app's redirect URI. */
+            redirect_uri: string;
+            /** @description `{tag, label}` for new places. */
+            place_types: {
+                [key: string]: unknown;
+            }[];
+            editable_keys: string[];
+        };
         /**
          * @description * `node` - Node
          *     * `way` - Way
@@ -14975,6 +15231,439 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    integrations_osm_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmStatus"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    integrations_osm_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected (and revoked at OSM if it answered). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    osm_authorize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmAuthorize"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`, or an error OpenStreetMap answered with (`osm.*`, with `osm_message`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    osm_callback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OsmCallbackRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OsmCallbackRequest"];
+                "multipart/form-data": components["schemas"]["OsmCallbackRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmStatus"];
+                };
+            };
+            /** @description `osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`, or an error OpenStreetMap answered with (`osm.*`, with `osm_message`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    osm_element_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                osm_id: number;
+                osm_type: "node" | "relation" | "way";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmElement"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`, or an error OpenStreetMap answered with (`osm.*`, with `osm_message`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    osm_element_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                osm_id: number;
+                osm_type: "node" | "relation" | "way";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OsmEditRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OsmEditRequest"];
+                "multipart/form-data": components["schemas"]["OsmEditRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmChangeResult"];
+                };
+            };
+            /** @description `osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`, or an error OpenStreetMap answered with (`osm.*`, with `osm_message`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `osm.conflict`: changed meanwhile; `element` has the new state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    osm_nearby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OsmNearbyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OsmNearbyRequest"];
+                "multipart/form-data": components["schemas"]["OsmNearbyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmNearby"];
+                };
+            };
+            /** @description `osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`, or an error OpenStreetMap answered with (`osm.*`, with `osm_message`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    osm_notes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OsmNoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OsmNoteRequest"];
+                "multipart/form-data": components["schemas"]["OsmNoteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmNote"];
+                };
+            };
+            /** @description `osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`, or an error OpenStreetMap answered with (`osm.*`, with `osm_message`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    osm_places: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OsmCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OsmCreateRequest"];
+                "multipart/form-data": components["schemas"]["OsmCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OsmCreated"];
+                };
+            };
+            /** @description `osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`, or an error OpenStreetMap answered with (`osm.*`, with `osm_message`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
         };
     };

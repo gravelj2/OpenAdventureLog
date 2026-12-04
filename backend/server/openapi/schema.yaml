@@ -6960,6 +6960,413 @@ paths:
           description: Nothing found, or not connected.
         '503':
           description: Your Immich server is unreachable (`immich.server_down`).
+  /api/integrations/osm/:
+    get:
+      operationId: integrations_osm_retrieve
+      summary: Get your OpenStreetMap connection
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmStatus'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    delete:
+      operationId: integrations_osm_destroy
+      summary: Disconnect OpenStreetMap
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: Disconnected (and revoked at OSM if it answered).
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/integrations/osm/authorize/:
+    post:
+      operationId: osm_authorize
+      summary: Start connecting OpenStreetMap
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmAuthorize'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: '`osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`,
+            or an error OpenStreetMap answered with (`osm.*`, with `osm_message`).'
+  /api/integrations/osm/callback/:
+    post:
+      operationId: osm_callback
+      description: Send the `code` and `state` OSM added to the redirect address.
+      summary: Finish connecting OpenStreetMap
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OsmCallbackRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OsmCallbackRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OsmCallbackRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmStatus'
+          description: ''
+        '400':
+          description: '`osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`,
+            or an error OpenStreetMap answered with (`osm.*`, with `osm_message`).'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/integrations/osm/elements/{osm_type}/{osm_id}/:
+    get:
+      operationId: osm_element_get
+      description: |-
+        GET reads it live from OSM. POST changes some of its tags (from `editable_keys`) in one
+        changeset with your comment, only if it is still at the version you saw.
+      summary: Read or edit an OpenStreetMap element
+      parameters:
+      - in: path
+        name: osm_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: osm_type
+        schema:
+          type: string
+          enum:
+          - node
+          - relation
+          - way
+        required: true
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmElement'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: '`osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`,
+            or an error OpenStreetMap answered with (`osm.*`, with `osm_message`).'
+    post:
+      operationId: osm_element_post
+      description: |-
+        GET reads it live from OSM. POST changes some of its tags (from `editable_keys`) in one
+        changeset with your comment, only if it is still at the version you saw.
+      summary: Read or edit an OpenStreetMap element
+      parameters:
+      - in: path
+        name: osm_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: osm_type
+        schema:
+          type: string
+          enum:
+          - node
+          - relation
+          - way
+        required: true
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OsmEditRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OsmEditRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OsmEditRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmChangeResult'
+          description: ''
+        '400':
+          description: '`osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`,
+            or an error OpenStreetMap answered with (`osm.*`, with `osm_message`).'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+        '409':
+          description: '`osm.conflict`: changed meanwhile; `element` has the new state.'
+  /api/integrations/osm/nearby/:
+    post:
+      operationId: osm_nearby
+      description: Shown before adding a place, so one that is already mapped gets
+        fixed instead.
+      summary: Find places already on OpenStreetMap near a spot
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OsmNearbyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OsmNearbyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OsmNearbyRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmNearby'
+          description: ''
+        '400':
+          description: '`osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`,
+            or an error OpenStreetMap answered with (`osm.*`, with `osm_message`).'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/integrations/osm/notes/:
+    post:
+      operationId: osm_notes
+      description: Opens a public OSM note at this spot under your account, for mappers
+        to look into.
+      summary: Report a problem to OpenStreetMap
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OsmNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OsmNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OsmNoteRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmNote'
+          description: ''
+        '400':
+          description: '`osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`,
+            or an error OpenStreetMap answered with (`osm.*`, with `osm_message`).'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/integrations/osm/places/:
+    post:
+      operationId: osm_places
+      description: |-
+        One point with its kind, name and optional details, after `nearby/` for the same spot.
+        With `location_id`, that place of yours is linked to the new OSM place.
+      summary: Add a new place to OpenStreetMap
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OsmCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OsmCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OsmCreateRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OsmCreated'
+          description: ''
+        '400':
+          description: '`osm.not_configured`, `osm.not_connected`, `osm.reconnect_required`,
+            or an error OpenStreetMap answered with (`osm.*`, with `osm_message`).'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
   /api/integrations/wanderer/:
     get:
       operationId: integrations_wanderer_retrieve
@@ -16922,6 +17329,275 @@ components:
     NullEnum:
       enum:
       - null
+    OsmAuthorize:
+      type: object
+      properties:
+        authorize_url:
+          type: string
+          description: Send the browser here.
+      required:
+      - authorize_url
+    OsmCallbackRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 512
+        state:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - code
+      - state
+    OsmChangeResult:
+      type: object
+      properties:
+        changeset:
+          type: integer
+        changeset_url:
+          type: string
+        id:
+          type: integer
+        version:
+          type: integer
+        url:
+          type: string
+      required:
+      - changeset
+      - changeset_url
+      - id
+      - url
+      - version
+    OsmCreateRequest:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lon:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        place_type:
+          type: string
+          minLength: 1
+          description: One `tag` from `place_types`, e.g. `amenity=cafe`.
+        tags:
+          type: object
+          additionalProperties:
+            type: string
+            nullable: true
+            maxLength: 255
+        comment:
+          type: string
+          minLength: 1
+          maxLength: 255
+        verified_on_site:
+          type: boolean
+          default: false
+        check_token:
+          type: string
+          description: From `nearby/` at this spot.
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: One of your places to link to the new OSM place.
+      required:
+      - check_token
+      - comment
+      - lat
+      - lon
+      - place_type
+      - tags
+    OsmCreated:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: integer
+        version:
+          type: integer
+        changeset:
+          type: integer
+        changeset_url:
+          type: string
+        url:
+          type: string
+      required:
+      - changeset
+      - changeset_url
+      - id
+      - type
+      - url
+      - version
+    OsmEditRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: The version you were shown.
+        changes:
+          type: object
+          additionalProperties:
+            type: string
+            nullable: true
+            maxLength: 255
+          description: Tag -> new value; empty or null removes the tag.
+        comment:
+          type: string
+          minLength: 1
+          description: Your changeset comment.
+          maxLength: 255
+        verified_on_site:
+          type: boolean
+          default: false
+          description: Adds `source=survey`.
+      required:
+      - changes
+      - comment
+      - version
+    OsmElement:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: integer
+        version:
+          type: integer
+        tags:
+          type: object
+          additionalProperties:
+            type: string
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lon:
+          type: number
+          format: double
+          nullable: true
+        url:
+          type: string
+      required:
+      - id
+      - lat
+      - lon
+      - tags
+      - type
+      - url
+      - version
+    OsmNearby:
+      type: object
+      properties:
+        candidates:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        check_token:
+          type: string
+          description: Send with `places/` to add a new place here.
+      required:
+      - candidates
+      - check_token
+    OsmNearbyRequest:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lon:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        name:
+          type: string
+          maxLength: 255
+      required:
+      - lat
+      - lon
+    OsmNote:
+      type: object
+      properties:
+        id:
+          type: integer
+        url:
+          type: string
+      required:
+      - id
+      - url
+    OsmNoteRequest:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lon:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        text:
+          type: string
+          minLength: 1
+          description: Public. Say what is wrong at this spot.
+          maxLength: 2000
+      required:
+      - lat
+      - lon
+      - text
+    OsmStatus:
+      type: object
+      properties:
+        configured:
+          type: boolean
+          description: The server has an OSM app (OSM_OAUTH_CLIENT_ID).
+        connected:
+          type: boolean
+        display_name:
+          type: string
+          nullable: true
+        osm_url:
+          type: string
+          description: The OSM website this server talks to (the sandbox while testing).
+        sandbox:
+          type: boolean
+        redirect_uri:
+          type: string
+          description: Register this as the OSM app's redirect URI.
+        place_types:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: '`{tag, label}` for new places.'
+        editable_keys:
+          type: array
+          items:
+            type: string
+      required:
+      - configured
+      - connected
+      - display_name
+      - editable_keys
+      - osm_url
+      - place_types
+      - redirect_uri
+      - sandbox
     OsmTypeEnum:
       enum:
       - node

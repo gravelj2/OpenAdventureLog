@@ -222,6 +222,9 @@ export type Location = {
 	id: string;
 	name: string;
 	location?: string | null;
+	/** The OpenStreetMap element this place is linked to (fork). */
+	osm_type?: 'node' | 'way' | 'relation' | null;
+	osm_id?: number | null;
 	tags?: string[] | null;
 	description?: string | null;
 	rating?: number | null;

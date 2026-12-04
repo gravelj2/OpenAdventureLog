@@ -35,6 +35,7 @@ geojson==3.3.0
 gpxpy==1.6.2
 fitdecode==0.11.0  # Reads Garmin FIT activity files
 defusedxml==0.7.1  # Safe XML parsing for uploaded TCX and KML files
+cryptography==51.0.1  # Encrypts stored OpenStreetMap tokens (fork)
 pymemcache==4.0.0
 redis==5.2.1  # Optional: only used when CACHE_BACKEND=redis
 legacy-cgi==2.6.4

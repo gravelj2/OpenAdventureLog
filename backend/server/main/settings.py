@@ -451,6 +451,22 @@ OSM_USER_AGENT = getenv(
     'OSM_USER_AGENT', 'OpenAdventureLog (+https://github.com/gravelj2/OpenAdventureLog)'
 ).strip()
 
+# Fork (Phase 4): improving OpenStreetMap from the app, under each user's own OSM account.
+# Off until you register an OAuth 2 app on openstreetmap.org (redirect URI below) and set its id.
+# For testing, point OSM_URL and OSM_API_URL at the sandbox, https://master.apis.dev.openstreetmap.org,
+# with an app registered there.
+OSM_URL = getenv('OSM_URL', 'https://www.openstreetmap.org').strip().rstrip('/')
+OSM_API_URL = (
+    getenv('OSM_API_URL', '').strip().rstrip('/')
+    or ('https://api.openstreetmap.org' if OSM_URL == 'https://www.openstreetmap.org' else OSM_URL)
+)
+OSM_OAUTH_CLIENT_ID = getenv('OSM_OAUTH_CLIENT_ID', '').strip()
+OSM_OAUTH_CLIENT_SECRET = getenv('OSM_OAUTH_CLIENT_SECRET', '').strip()
+OSM_OAUTH_REDIRECT_URI = getenv('OSM_OAUTH_REDIRECT_URI', '').strip()
+# Key for the stored OSM tokens. Defaults to one derived from SECRET_KEY (changing that key then
+# means everyone reconnects).
+OSM_TOKEN_KEY = getenv('OSM_TOKEN_KEY', '').strip()
+
 # Map tiles drawn into exported PDFs (trip books and field guides). The server fetches them while it
 # makes the file; if they cannot be fetched the maps are drawn without a basemap. Set
 # PDF_MAP_TILES=false to never contact the tile server. The URL takes {z}, {x} and {y}; an "@2x"

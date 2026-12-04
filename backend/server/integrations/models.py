@@ -55,3 +55,33 @@ class EndurainIntegration(models.Model):
     class Meta:
         verbose_name = 'Endurain Integration'
         verbose_name_plural = 'Endurain Integrations'
+
+class OsmConnection(models.Model):
+    """
+    Fork (Phase 4): a user's OpenStreetMap account, connected through OAuth 2 so their notes and
+    edits go to OSM under their own name. The token is stored encrypted (``core.crypto``).
+    """
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='osm_connection')
+    osm_user_id = models.BigIntegerField()
+    display_name = models.CharField(max_length=255)
+    access_token = models.TextField(help_text='Encrypted; read it with OsmConnection.token.')
+    scope = models.CharField(max_length=255, blank=True, default='')
+    # Which OSM server the token belongs to, so a switch to or from the sandbox asks to reconnect.
+    api_url = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, primary_key=True)
+
+    @property
+    def token(self) -> str | None:
+        """The plain access token, or None when the key changed since it was saved."""
+        from core.crypto import decrypt
+
+        return decrypt(self.access_token)
+
+    def __str__(self):
+        return f'{self.user.username} - {self.display_name}'
+
+    class Meta:
+        verbose_name = 'OpenStreetMap Connection'
+        verbose_name_plural = 'OpenStreetMap Connections'

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from allauth.account.decorators import secure_admin_login
 
-from integrations.models import EndurainIntegration, ImmichIntegration, WandererIntegration
+from integrations.models import EndurainIntegration, ImmichIntegration, OsmConnection, WandererIntegration
 
 admin.site.login = secure_admin_login(admin.site.login)
 
@@ -72,3 +72,12 @@ class EndurainIntegrationAdmin(admin.ModelAdmin):
             },
         ),
     )
+
+
+@admin.register(OsmConnection)
+class OsmConnectionAdmin(admin.ModelAdmin):
+    list_display = ('user', 'display_name', 'osm_user_id', 'api_url', 'created_at')
+    search_fields = ('user__username', 'display_name')
+    # The token is encrypted and never shown; delete the row to disconnect someone.
+    exclude = ('access_token',)
+    readonly_fields = ('user', 'osm_user_id', 'display_name', 'scope', 'api_url', 'created_at')

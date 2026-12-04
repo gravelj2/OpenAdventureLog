@@ -12,6 +12,7 @@
 	import WandererLogoSrc from '#lib/assets/wanderer.svg';
 	import EndurainLogo from '#lib/assets/endurain.png';
 	import { BUILTIN_INTEGRATIONS } from './integrationCatalog';
+	import OsmConnectCard from '../osm/OsmConnectCard.svelte';
 	import MapIcon from '~icons/mdi/map';
 	import BookOpenPageVariant from '~icons/mdi/book-open-page-variant';
 	import WeatherSunset from '~icons/mdi/weather-sunset';
@@ -734,6 +735,9 @@
 					</div>
 				{/if}
 			</div>
+
+			<!-- Fork (Phase 4): OpenStreetMap contributions -->
+			<OsmConnectCard />
 		</div>
 	</section>
 
