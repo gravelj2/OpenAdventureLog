@@ -6,6 +6,7 @@ import {
 	isUsableTemplate,
 	isWebLink,
 	mapAppLink,
+	mapAppLinks,
 	osmSearchLink,
 	osmWebLink
 } from './openIn';
@@ -22,7 +23,7 @@ describe('openIn', () => {
 		expect(mapAppLink(louvre, null, IPHONE)).toBe(
 			'https://www.openstreetmap.org/?mlat=48.8606&mlon=2.3376#map=16/48.8606/2.3376'
 		);
-		expect(defaultMapLinkTemplate(undefined)).toBe(MAP_LINK_PRESETS[2].template);
+		expect(defaultMapLinkTemplate(undefined)).toBe(MAP_LINK_PRESETS[3].template);
 	});
 
 	it("prefers the account's own template", () => {
@@ -66,5 +67,15 @@ describe('openIn', () => {
 		);
 		expect(isWebLink('https://www.openstreetmap.org/')).toBe(true);
 		expect(isWebLink('geo:1,2')).toBe(false);
+	});
+
+	it('offers one link per chosen app, in order', () => {
+		const links = mapAppLinks(
+			louvre,
+			'om://map?v=1&ll={lat},{lon}&n={name} transit://directions?to={lat},{lon} myapp://go?{lat},{lon}',
+			IPHONE
+		);
+		expect(links.map((link) => link.preset)).toEqual(['organic', 'transit', null]);
+		expect(links[1].href).toBe(`transit://directions?to=${louvre.latitude},${louvre.longitude}`);
 	});
 });

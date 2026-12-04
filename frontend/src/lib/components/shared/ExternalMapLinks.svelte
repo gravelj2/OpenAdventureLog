@@ -6,7 +6,14 @@
 	import MapOutline from '~icons/mdi/map-outline';
 	import ShareVariant from '~icons/mdi/share-variant';
 	import ImageMultiple from '~icons/mdi/image-multiple';
-	import { isWebLink, mapAppLink, osmSearchLink, osmWebLink } from '#lib/map/openIn.js';
+	import Bus from '~icons/mdi/bus';
+	import {
+		isWebLink,
+		mapAppLinks,
+		osmSearchLink,
+		osmWebLink,
+		type MapAppLink
+	} from '#lib/map/openIn.js';
 
 	interface Props {
 		placeName?: string | null;
@@ -36,7 +43,27 @@
 	// setting, else geo: on Android), the OpenStreetMap website, and the system share sheet,
 	// which lists the apps installed on iOS.
 	let osmUrl = $derived(osmWebLink(place) ?? (displayName ? osmSearchLink(displayName) : null));
-	let appUrl = $derived(mapAppLink(place, page.data.user?.map_link_template, userAgent));
+	let appLinks = $derived(
+		mapAppLinks(place, page.data.user?.map_link_template, userAgent).filter(
+			(link) => link.href !== osmUrl
+		)
+	);
+
+	// One button per app the account picked (Settings > Profile > Open places in).
+	function appButton(link: MapAppLink) {
+		if (link.preset === 'organic') {
+			return { name: 'Organic Maps', short: 'Organic Maps', href: link.href, icon: MapMarker };
+		}
+		if (link.preset === 'transit') {
+			return { name: 'Transit', short: 'Transit', href: link.href, icon: Bus };
+		}
+		return {
+			name: $t('detail.map_app'),
+			short: $t('detail.map_app'),
+			href: link.href,
+			icon: MapMarker
+		};
+	}
 	let canShare = $derived(browser && typeof navigator.share === 'function' && Boolean(osmUrl));
 
 	// Immich's map opens at #zoom/lat/lng; it needs coordinates, not a name.
@@ -47,9 +74,7 @@
 	);
 
 	const LINKS = $derived([
-		...(appUrl && appUrl !== osmUrl
-			? [{ name: $t('detail.map_app'), short: $t('detail.map_app'), href: appUrl, icon: MapMarker }]
-			: []),
+		...appLinks.map(appButton),
 		...(osmUrl ? [{ name: 'OpenStreetMap', short: 'OSM', href: osmUrl, icon: MapOutline }] : []),
 		...(immichMapUrl
 			? [{ name: 'Immich', short: 'Immich', href: immichMapUrl, icon: ImageMultiple }]

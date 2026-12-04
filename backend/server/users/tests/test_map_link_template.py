@@ -45,8 +45,21 @@ class MapLinkTemplateTests(APITestCase):
             'www.example.com/?q={lat},{lon}',
             'https://example.com/?q={lat}',
             'https://example.com/?q={lat}, {lon}',
+            'om://map?ll={lat},{lon} https://example.com/?q={lat}',
         ):
             with self.subTest(value=value):
                 self.assertEqual(self.patch(value).status_code, 400)
         self.user.refresh_from_db()
         self.assertIsNone(self.user.map_link_template)
+
+    def test_several_apps_are_saved_in_order_without_repeats(self):
+        organic = 'om://map?v=1&ll={lat},{lon}&n={name}'
+        transit = 'transit://directions?to={lat},{lon}'
+        response = self.patch(f' {organic}\n{transit}  {organic} ')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.map_link_template, f'{organic} {transit}')
+
+    def test_at_most_four_apps(self):
+        links = ' '.join(f'geo:{{lat}},{{lon}}?z={n}' for n in range(5))
+        self.assertEqual(self.patch(links).status_code, 400)

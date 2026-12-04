@@ -10,7 +10,12 @@
 		type DateFormatPreference
 	} from '#lib/dateFormat.js';
 	import { getBasemapOptions } from '#lib';
-	import { MAP_LINK_PRESETS, isUsableTemplate, type MapLinkPresetId } from '#lib/map/openIn.js';
+	import {
+		MAP_LINK_PRESETS,
+		isUsableTemplate,
+		splitMapLinkTemplates,
+		type MapLinkPresetId
+	} from '#lib/map/openIn.js';
 	import type { ProfileVisibility, User } from '#lib/types.js';
 	import SettingsCard from './SettingsCard.svelte';
 	import SettingsSectionHeader from './SettingsSectionHeader.svelte';
@@ -80,33 +85,37 @@
 
 	// Fork (Phase 2b): which app "Map app" opens. Presets are stored as their template, so a
 	// stored template that matches no preset is a custom one.
-	type MapLinkChoice = 'auto' | MapLinkPresetId | 'custom';
-	const MAP_LINK_LABELS: Record<MapLinkChoice, string> = {
-		auto: 'settings.map_link_auto',
-		geo: 'settings.map_link_geo',
-		organic: 'settings.map_link_organic',
-		osm: 'settings.map_link_osm',
-		custom: 'settings.map_link_custom'
-	};
+	// Several apps may be picked; each gets its own button on a place. Nothing picked means
+	// the device default. Stored as the templates separated by spaces.
+	const MAP_LINK_APPS: { id: MapLinkPresetId; label: string }[] = [
+		{ id: 'organic', label: 'settings.map_link_organic' },
+		{ id: 'transit', label: 'settings.map_link_transit' },
+		{ id: 'geo', label: 'settings.map_link_geo' }
+	];
 	const MAP_LINK_PLACEHOLDERS = ['{lat}', '{lon}', '{name}'];
-	const storedMapLink = user.map_link_template?.trim() || '';
-	let mapLinkChoice = $state<MapLinkChoice>(
-		!storedMapLink
-			? 'auto'
-			: (MAP_LINK_PRESETS.find((preset) => preset.template === storedMapLink)?.id ?? 'custom')
+	const storedMapLinks = splitMapLinkTemplates(user.map_link_template);
+	const presetTemplate = (id: MapLinkPresetId) =>
+		MAP_LINK_PRESETS.find((preset) => preset.id === id)?.template ?? '';
+	let pickedMapApps = $state<MapLinkPresetId[]>(
+		MAP_LINK_APPS.filter((app) => storedMapLinks.includes(presetTemplate(app.id))).map(
+			(app) => app.id
+		)
 	);
-	let customMapLink = $state(
-		MAP_LINK_PRESETS.some((preset) => preset.template === storedMapLink) ? '' : storedMapLink
-	);
+	const storedCustomLink =
+		storedMapLinks.find((link) => !MAP_LINK_PRESETS.some((preset) => preset.template === link)) ??
+		'';
+	let useCustomMapLink = $state(Boolean(storedCustomLink));
+	let customMapLink = $state(storedCustomLink);
 	const mapLinkTemplate = $derived(
-		mapLinkChoice === 'auto'
-			? ''
-			: mapLinkChoice === 'custom'
-				? customMapLink.trim()
-				: (MAP_LINK_PRESETS.find((preset) => preset.id === mapLinkChoice)?.template ?? '')
+		[
+			...MAP_LINK_APPS.filter((app) => pickedMapApps.includes(app.id)).map((app) =>
+				presetTemplate(app.id)
+			),
+			...(useCustomMapLink && isUsableTemplate(customMapLink.trim()) ? [customMapLink.trim()] : [])
+		].join(' ')
 	);
 	const customMapLinkInvalid = $derived(
-		mapLinkChoice === 'custom' && customMapLink.trim() !== '' && !isUsableTemplate(customMapLink)
+		useCustomMapLink && customMapLink.trim() !== '' && !isUsableTemplate(customMapLink.trim())
 	);
 </script>
 
@@ -294,18 +303,30 @@
 				<p class="field-hint">{$t('settings.map_style_desc')}</p>
 			</div>
 			<div class="flex flex-col md:col-span-2">
-				<label class="field-label" for="map_link_choice">{$t('settings.map_link')}</label>
-				<select
-					id="map_link_choice"
-					class="select select-primary w-full"
-					bind:value={mapLinkChoice}
-				>
-					{#each Object.entries(MAP_LINK_LABELS) as [value, label] (value)}
-						<option {value}>{$t(label)}</option>
+				<span class="field-label" id="map_link_label">{$t('settings.map_link')}</span>
+				<div class="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-labelledby="map_link_label">
+					{#each MAP_LINK_APPS as app (app.id)}
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								value={app.id}
+								bind:group={pickedMapApps}
+							/>
+							<span>{$t(app.label)}</span>
+						</label>
 					{/each}
-				</select>
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={useCustomMapLink}
+						/>
+						<span>{$t('settings.map_link_custom')}</span>
+					</label>
+				</div>
 				<input type="hidden" name="map_link_template" value={mapLinkTemplate} />
-				{#if mapLinkChoice === 'custom'}
+				{#if useCustomMapLink}
 					<input
 						type="text"
 						class="input input-primary w-full mt-2 font-mono text-sm"
