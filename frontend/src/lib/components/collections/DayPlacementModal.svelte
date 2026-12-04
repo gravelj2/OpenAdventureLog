@@ -4,7 +4,7 @@
 	import type { CollectionItineraryDay, Location, MoneyValue } from '#lib/types.js';
 	import { DEFAULT_CURRENCY, toMoneyValue } from '#lib/money.js';
 	import MoneyInput from '../shared/MoneyInput.svelte';
-	import { formatDisplayDate, type DateFormatPreference } from '#lib/dateFormat.js';
+	import { formatDisplayDate, formatWeekday, type DateFormatPreference } from '#lib/dateFormat.js';
 	import {
 		clockValue,
 		GLOBAL_TYPES,
@@ -73,7 +73,7 @@
 
 	function visitLabel(visit: (typeof visits)[number]): string {
 		const date = visit.start_date
-			? formatDisplayDate(visit.start_date.slice(0, 10), dateFormat)
+			? formatDisplayDate(visit.start_date.slice(0, 10), dateFormat, { weekday: 'long' })
 			: '';
 		return [date, visit.title?.trim() || $t('itinerary.linked_visit_untitled')]
 			.filter(Boolean)
@@ -104,7 +104,7 @@
 
 	function dayLabel(day: CollectionItineraryDay): string {
 		const title = $t('itinerary.day_n', { values: { n: day.index } });
-		const date = day.date ? formatDisplayDate(day.date, dateFormat) : '';
+		const date = day.date ? formatDisplayDate(day.date, dateFormat, { weekday: 'long' }) : '';
 		return [title, date, day.name].filter(Boolean).join(' · ');
 	}
 
@@ -269,6 +269,11 @@
 									<span class="text-sm font-bold">
 										{$t('itinerary.day_n', { values: { n: day.index } })}
 									</span>
+									{#if day.date}
+										<span class="w-full truncate text-xs font-medium text-base-content/80">
+											{formatWeekday(day.date, dateFormat)}
+										</span>
+									{/if}
 									<span class="w-full truncate text-xs text-base-content/70">
 										{day.date
 											? formatDisplayDate(day.date, dateFormat, dense ? { year: '2-digit' } : {})
@@ -285,42 +290,6 @@
 						</div>
 					{/if}
 				</section>
-
-				{#if isPlace}
-					<details
-						class="group rounded-xl border border-base-300 bg-base-200/40"
-						open={Boolean(initial.cost.amount !== null || initial.loggedVisit)}
-					>
-						<summary
-							class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold"
-						>
-							<span>{$t('itinerary.cost_and_visit')}</span>
-							<ChevronDown class="h-4 w-4 transition group-open:rotate-180" />
-						</summary>
-						<div class="space-y-4 px-4 pb-4">
-							<div>
-								<MoneyInput
-									label={$t('itinerary.stop_cost')}
-									value={cost}
-									{defaultCurrency}
-									on:change={(event) => (cost = event.detail)}
-								/>
-								<p class="mt-1 text-xs text-base-content/60">{$t('itinerary.stop_cost_hint')}</p>
-							</div>
-							{#if mode === 'edit' && visits.length}
-								<label class="flex flex-col" for="placement-visit">
-									<span class="field-label">{$t('itinerary.linked_visit')}</span>
-									<select id="placement-visit" class="select w-full" bind:value={loggedVisit}>
-										<option value="">{$t('itinerary.linked_visit_none')}</option>
-										{#each visits as visit (visit.id)}
-											<option value={visit.id}>{visitLabel(visit)}</option>
-										{/each}
-									</select>
-								</label>
-							{/if}
-						</div>
-					</details>
-				{/if}
 
 				{#if where !== 'global'}
 					<details class="group rounded-xl border border-base-300 bg-base-200/40">
@@ -375,6 +344,41 @@
 								/>
 								<span class="font-semibold text-base-content">{$t('itinerary.mark_optional')}</span>
 							</label>
+						</div>
+					</details>
+				{/if}
+				{#if isPlace}
+					<details
+						class="group rounded-xl border border-base-300 bg-base-200/40"
+						open={Boolean(initial.cost.amount !== null || initial.loggedVisit)}
+					>
+						<summary
+							class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold"
+						>
+							<span>{$t('itinerary.cost_and_visit')}</span>
+							<ChevronDown class="h-4 w-4 transition group-open:rotate-180" />
+						</summary>
+						<div class="space-y-4 px-4 pb-4">
+							<div>
+								<MoneyInput
+									label={$t('itinerary.stop_cost')}
+									value={cost}
+									{defaultCurrency}
+									on:change={(event) => (cost = event.detail)}
+								/>
+								<p class="mt-1 text-xs text-base-content/60">{$t('itinerary.stop_cost_hint')}</p>
+							</div>
+							{#if mode === 'edit' && visits.length}
+								<label class="flex flex-col" for="placement-visit">
+									<span class="field-label">{$t('itinerary.linked_visit')}</span>
+									<select id="placement-visit" class="select w-full" bind:value={loggedVisit}>
+										<option value="">{$t('itinerary.linked_visit_none')}</option>
+										{#each visits as visit (visit.id)}
+											<option value={visit.id}>{visitLabel(visit)}</option>
+										{/each}
+									</select>
+								</label>
+							{/if}
 						</div>
 					</details>
 				{/if}

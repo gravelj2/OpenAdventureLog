@@ -511,20 +511,6 @@
 			);
 		}
 	}
-	function alreadyPlaced(
-		type: PlanObjectType,
-		objectId: string,
-		dayIndex: number | null,
-		isGlobal: boolean
-	) {
-		return (collection?.itinerary ?? []).some((item) => {
-			if (placementType(item) !== type || String(item.object_id) !== String(objectId)) return false;
-			if (isGlobal) return Boolean(item.is_global);
-			if (dayIndex == null) return !item.day_index && !item.is_global;
-			return item.day_index === dayIndex;
-		});
-	}
-
 	async function linkLocation(locationId: string): Promise<boolean> {
 		if (!collection) return false;
 		if ((collection.locations ?? []).some((item) => String(item.id) === String(locationId)))
@@ -545,9 +531,10 @@
 		objectId: string,
 		dayIndex: number | null,
 		isGlobal: boolean
-	): Promise<boolean> {
-		if (!collection || !dayPlanner) return false;
-		if (alreadyPlaced(type, objectId, dayIndex, isGlobal)) return true;
+	): Promise<string | null> {
+		if (!collection || !dayPlanner) return null;
+		// The server decides what a repeat means: a second stop for a place, the same Ideas row,
+		// or a move for lodging, transport and notes.
 		const response = await fetch(`/api/collections/${collection.id}/itinerary-items/`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -561,15 +548,18 @@
 		});
 		if (!response.ok) {
 			addToast('error', $t('itinerary.save_failed'));
-			return false;
+			return null;
 		}
 		const data = await response.json();
-		if (data?.id) {
-			collection.itinerary = [...(collection.itinerary ?? []), data];
-			collection = { ...collection };
-		}
-		return true;
+		if (!data?.id) return null;
+		const others = (collection.itinerary ?? []).filter((item) => item.id !== data.id);
+		collection.itinerary = [...others, data];
+		collection = { ...collection };
+		return String(data.id);
 	}
+
+	// Fork: a place added from the list opens "Edit this stop" to title it or pick its day.
+	let openStopId = $state<string | null>(null);
 
 	async function addFromLink(type: PlanObjectType, id: string) {
 		const scope = linkScope;
@@ -584,9 +574,14 @@
 		}
 		const isGlobal = scope.kind === 'global';
 		const dayIndex = scope.kind === 'day' ? scope.index : null;
-		if (await placeItem(type, id, dayIndex, isGlobal)) {
-			addToast('success', $t('itinerary.placement_saved'));
+		const itemId = await placeItem(type, id, dayIndex, isGlobal);
+		if (!itemId) return;
+		if (type === 'location') {
+			linkScope = null;
+			openStopId = itemId;
+			return;
 		}
+		addToast('success', $t('itinerary.placement_saved'));
 	}
 
 	// Folder layout follows collection type. Dates no longer decide the view.
@@ -1565,6 +1560,8 @@
 								canModify={canModifyCollection}
 								readMode={currentView === 'read'}
 								onOpenLink={(scope) => (linkScope = scope)}
+								{openStopId}
+								onStopOpened={() => (openStopId = null)}
 							/>
 						</div>
 					{/if}

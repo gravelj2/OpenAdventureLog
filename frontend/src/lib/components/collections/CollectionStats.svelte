@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import type {
 		Checklist,
 		Collection,
@@ -947,7 +948,7 @@
 						<p class="mt-1 text-xs text-base-content/60">{$t('adventures.files')}</p>
 					</div>
 				{/if}
-				{#if averageLocationRating > 0}
+				{#if SHOW_RATINGS && averageLocationRating > 0}
 					<div class="rounded-xl bg-base-100 p-4">
 						<p class="text-xs font-medium text-base-content/60">{$t('adventures.avg_rating')}</p>
 						<p class="mt-1 text-2xl font-bold tabular-nums">{averageLocationRating.toFixed(1)}</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import type { Snippet } from 'svelte';
 	import type { ContentImage } from '#lib/types.js';
 	import DetailBanner from './DetailBanner.svelte';
@@ -48,7 +49,7 @@
 			{/if}
 			<div class="min-w-0 flex-1 basis-[calc(100%-4rem)] sm:basis-0">
 				<h1 class="break-words text-2xl font-bold leading-tight sm:text-3xl">{title}</h1>
-				{#if rating !== null && rating !== undefined}
+				{#if SHOW_RATINGS && rating !== null && rating !== undefined}
 					<div class="mt-1 flex items-center gap-0.5 text-warning" aria-label={`${rating}/5`}>
 						{#each [1, 2, 3, 4, 5] as star}
 							{#if star <= Math.round(rating)}

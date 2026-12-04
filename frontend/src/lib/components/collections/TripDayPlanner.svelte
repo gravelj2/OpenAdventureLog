@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { flip } from 'svelte/animate';
 	import type { Attachment } from 'svelte/attachments';
@@ -92,6 +93,9 @@
 		onSelectDay?: (dayIndex: number) => void;
 		onHighlightDay?: (dayIndex: number | null) => void;
 		onOpenLink?: (scope: LinkScope) => void;
+		/** Fork: open "Edit this stop" for this plan item once it is in the plan. */
+		openStopId?: string | null;
+		onStopOpened?: () => void;
 	}
 
 	let {
@@ -102,7 +106,9 @@
 		selectedDay = null,
 		onSelectDay,
 		onHighlightDay,
-		onOpenLink
+		onOpenLink,
+		openStopId = null,
+		onStopOpened
 	}: Props = $props();
 
 	const planning = $derived(canModify && !readMode);
@@ -669,6 +675,17 @@
 		row: PlanRow;
 		dayIndex: number | null;
 	} | null>(null);
+
+	$effect(() => {
+		if (!openStopId) return;
+		const item = (collection.itinerary ?? []).find((entry) => entry.id === openStopId);
+		if (!item) return;
+		const row = toRow(item);
+		untrack(() => {
+			placementEdit = { mode: 'edit', row, dayIndex: item.day_index ?? null };
+			onStopOpened?.();
+		});
+	});
 
 	async function savePlacement(payload: PlacementPayload): Promise<boolean> {
 		const target = placementEdit;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import Star from '~icons/mdi/star';
 	import StarOutline from '~icons/mdi/star-outline';
 
@@ -19,7 +20,7 @@
 	{#if subtitle}
 		<p class="mb-2 text-sm font-semibold text-black">{subtitle}</p>
 	{/if}
-	{#if rating}
+	{#if SHOW_RATINGS && rating}
 		<div class="mb-2 flex items-center gap-1">
 			{#each [1, 2, 3, 4, 5] as star}
 				{#if star <= rating}

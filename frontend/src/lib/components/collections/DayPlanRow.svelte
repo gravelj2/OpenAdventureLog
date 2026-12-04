@@ -81,13 +81,24 @@
 		if (row.type === 'transportation') return `/transportations/${row.objectId}`;
 		return null;
 	});
+	// Fork: for planners a stop's title opens "Edit this stop"; the place name under it links
+	// to the place's own page. The address stays plain, selectable text.
+	const editsStop = $derived(
+		row.type === 'location' &&
+			canModify &&
+			!readMode &&
+			!continuation &&
+			Boolean(item) &&
+			Boolean(onEditPlacement)
+	);
+	const address = $derived(
+		row.type === 'location' && row.object ? ((row.object as Location).location ?? null) : null
+	);
+	const placeLine = $derived(row.type === 'location' && (editsStop || stopTitle) && row.object);
 	const secondary = $derived.by(() => {
 		const obj = row.object;
 		if (!obj) return null;
-		if (row.type === 'location') {
-			const address = (obj as Location).location ?? null;
-			return stopTitle ? [placeName, address].filter(Boolean).join(' · ') : address;
-		}
+		if (row.type === 'location') return address;
 		if (row.type === 'lodging') return (obj as Lodging).location ?? null;
 		if (row.type === 'transportation') {
 			const transport = obj as Transportation;
@@ -195,7 +206,15 @@
 
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-				{#if href}
+				{#if editsStop}
+					<button
+						type="button"
+						class="truncate text-left font-semibold hover:text-primary"
+						onclick={() => onEditPlacement?.(row)}
+					>
+						{name}
+					</button>
+				{:else if href}
 					<a {href} class="truncate font-semibold hover:text-primary">{name}</a>
 				{:else if (onViewObject || onEditObject) && row.object}
 					<button
@@ -226,6 +245,12 @@
 					{row.type === 'lodging'
 						? $t('itinerary.staying_overnight')
 						: $t('itinerary.continues_from', { values: { n: item.day_index } })}
+				</p>
+			{:else if placeLine}
+				<p class="truncate text-xs opacity-60">
+					<a {href} class="link-hover font-medium">{placeName}</a>{#if address}<span
+							>{' · '}{address}</span
+						>{/if}
 				</p>
 			{:else if secondary}
 				<p class="truncate text-xs opacity-60">{secondary}</p>

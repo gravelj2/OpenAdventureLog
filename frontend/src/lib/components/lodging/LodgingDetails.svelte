@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { apiErrorMessage } from '#lib/api/index.js';
 	import { run } from 'svelte/legacy';
 
@@ -584,42 +585,44 @@
 								</select>
 							</div>
 
-							<!-- Rating Field -->
-							<div class="flex flex-col">
-								<label class="field-label" for="rating">{$t('adventures.rating')}</label>
-								<div
-									class="flex items-center gap-4 p-3 bg-base-100/80 border border-base-300 rounded-lg"
-								>
-									<div class="rating">
-										<input
-											type="radio"
-											name="rating"
-											id="rating"
-											class="rating-hidden"
-											checked={Number.isNaN(lodging.rating)}
-										/>
-										{#each [1, 2, 3, 4, 5] as star}
+							{#if SHOW_RATINGS}
+								<!-- Rating Field -->
+								<div class="flex flex-col">
+									<label class="field-label" for="rating">{$t('adventures.rating')}</label>
+									<div
+										class="flex items-center gap-4 p-3 bg-base-100/80 border border-base-300 rounded-lg"
+									>
+										<div class="rating">
 											<input
 												type="radio"
 												name="rating"
-												class="mask mask-star-2 bg-warning"
-												onclick={() => (lodging.rating = star)}
-												checked={lodging.rating === star}
+												id="rating"
+												class="rating-hidden"
+												checked={Number.isNaN(lodging.rating)}
 											/>
-										{/each}
+											{#each [1, 2, 3, 4, 5] as star}
+												<input
+													type="radio"
+													name="rating"
+													class="mask mask-star-2 bg-warning"
+													onclick={() => (lodging.rating = star)}
+													checked={lodging.rating === star}
+												/>
+											{/each}
+										</div>
+										{#if !Number.isNaN(lodging.rating)}
+											<button
+												type="button"
+												class="btn btn-sm btn-error btn-outline gap-2"
+												onclick={() => (lodging.rating = NaN)}
+											>
+												<ClearIcon class="w-4 h-4" />
+												{$t('adventures.remove')}
+											</button>
+										{/if}
 									</div>
-									{#if !Number.isNaN(lodging.rating)}
-										<button
-											type="button"
-											class="btn btn-sm btn-error btn-outline gap-2"
-											onclick={() => (lodging.rating = NaN)}
-										>
-											<ClearIcon class="w-4 h-4" />
-											{$t('adventures.remove')}
-										</button>
-									{/if}
 								</div>
-							</div>
+							{/if}
 
 							<!-- Reservation Number -->
 							<div class="flex flex-col">

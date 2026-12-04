@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import FilterChip from '#lib/components/shared/FilterChip.svelte';
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
@@ -220,7 +221,7 @@
 			{#if categories.length}
 				{@render section(categoryIcon, $t('adventures.categories'), categoryBody, categoryClear)}
 			{/if}
-			{#if hasRatings && counts.locations}
+			{#if SHOW_RATINGS && hasRatings && counts.locations}
 				{@render section(ratingIcon, $t('adventures.minimum_rating'), ratingBody, ratingClear)}
 			{/if}
 			{#if lodgingTypes.length > 1}

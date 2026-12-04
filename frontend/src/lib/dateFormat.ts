@@ -80,6 +80,8 @@ export type FormatDisplayDateOptions = {
 	month?: 'numeric' | '2-digit' | 'short' | 'long';
 	year?: 'numeric' | '2-digit';
 	day?: 'numeric' | '2-digit';
+	/** Fork: add the day of the week ("Friday, Nov 20, 2026"). */
+	weekday?: 'long' | 'short';
 };
 
 /** Format a date-only ISO string (YYYY-MM-DD or datetime truncated to date). */
@@ -98,10 +100,28 @@ export function formatDisplayDate(
 			year: opts.year ?? 'numeric',
 			month: opts.month ?? (preference === 'ymd' ? '2-digit' : 'short'),
 			day: opts.day ?? (preference === 'ymd' ? '2-digit' : 'numeric'),
+			weekday: opts.weekday,
 			timeZone: opts.timeZone
 		}).format(date);
 	} catch {
 		return date.toLocaleDateString();
+	}
+}
+
+/** Fork: the day of the week of a date-only ISO string ("Friday"). */
+export function formatWeekday(
+	iso: string | null | undefined,
+	preference: DateFormatPreference = DEFAULT_DATE_FORMAT
+): string {
+	if (!iso) return '';
+	const date = parseDateOnly(iso);
+	if (!date || Number.isNaN(date.getTime())) return '';
+	try {
+		return new Intl.DateTimeFormat(resolveDateFormatLocale(preference), {
+			weekday: 'long'
+		}).format(date);
+	} catch {
+		return '';
 	}
 }
 

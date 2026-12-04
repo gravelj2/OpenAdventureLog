@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { createEventDispatcher } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { t } from 'svelte-i18n';
@@ -263,7 +264,7 @@
 			</CardEndpoints>
 		{/if}
 
-		{#if isMultiDay || lodging.rating || (isOwnerOrCollaborator && (lodging.reservation_number || priceLabel))}
+		{#if isMultiDay || (SHOW_RATINGS && lodging.rating) || (isOwnerOrCollaborator && (lodging.reservation_number || priceLabel))}
 			<div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm">
 				{#if isMultiDay}
 					<span class="badge badge-info badge-sm gap-1">

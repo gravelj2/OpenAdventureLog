@@ -15,6 +15,9 @@
 		/** Folders show the catalog beside a clustered, auto-framed map. */
 		folder?: boolean;
 		onOpenLink?: (scope: LinkScope) => void;
+		/** Fork: open "Edit this stop" for this plan item (a place just added from a list). */
+		openStopId?: string | null;
+		onStopOpened?: () => void;
 		children?: Snippet<[CatalogFilters]>;
 	}
 
@@ -25,6 +28,8 @@
 		readMode = false,
 		folder = false,
 		onOpenLink,
+		openStopId = null,
+		onStopOpened,
 		children
 	}: Props = $props();
 
@@ -90,6 +95,8 @@
 				onSelectDay={(day) => (selectedDay = selectedDay === day ? null : day)}
 				onHighlightDay={(day) => (highlightedDay = day)}
 				{onOpenLink}
+				{openStopId}
+				{onStopOpened}
 			/>
 		{/if}
 	</div>

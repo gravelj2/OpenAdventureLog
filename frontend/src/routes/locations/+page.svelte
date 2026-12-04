@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { untrack } from 'svelte';
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -502,16 +503,18 @@
 											/>
 											<span class="text-sm leading-snug min-w-0">{$t('adventures.date')}</span>
 										</label>
-										<label class="filter-option">
-											<input
-												type="radio"
-												name="order_by"
-												class="radio radio-primary"
-												checked={orderBy === 'rating'}
-												onchange={() => updateSort('rating', orderDirection)}
-											/>
-											<span class="text-sm leading-snug min-w-0">{$t('adventures.rating')}</span>
-										</label>
+										{#if SHOW_RATINGS}
+											<label class="filter-option">
+												<input
+													type="radio"
+													name="order_by"
+													class="radio radio-primary"
+													checked={orderBy === 'rating'}
+													onchange={() => updateSort('rating', orderDirection)}
+												/>
+												<span class="text-sm leading-snug min-w-0">{$t('adventures.rating')}</span>
+											</label>
+										{/if}
 									</div>
 								</div>
 							</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import Star from '~icons/mdi/star';
 
 	interface Props {
@@ -9,7 +10,7 @@
 	let { rating = null }: Props = $props();
 </script>
 
-{#if rating}
+{#if SHOW_RATINGS && rating}
 	<span class="inline-flex items-center gap-1 text-sm" aria-label={`${rating}/5`}>
 		<Star class="h-4 w-4 text-warning" />
 		<span class="font-medium">{rating}</span><span class="-ml-0.5 text-base-content/50">/5</span>

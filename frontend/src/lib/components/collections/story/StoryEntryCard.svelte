@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { t } from 'svelte-i18n';
 	import { renderMarkdown } from '#lib/markdown.js';
 	import type { ContentImage } from '#lib/types.js';
@@ -205,7 +206,7 @@
 							<span>{entry.object.location}</span>
 						</p>
 					{/if}
-					{#if entry.object.rating}
+					{#if SHOW_RATINGS && entry.object.rating}
 						<p
 							class="mt-1 flex items-center gap-0.5 text-warning"
 							aria-label={`${entry.object.rating}/5`}

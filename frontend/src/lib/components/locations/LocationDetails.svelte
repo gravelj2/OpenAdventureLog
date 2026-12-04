@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { createEventDispatcher, onDestroy, onMount, untrack } from 'svelte';
 	import { t, locale } from 'svelte-i18n';
 	import CategoryDropdown from '../CategoryDropdown.svelte';
@@ -334,42 +335,44 @@
 						<!-- Fork (Phase 3): a place has no price of its own; costs go on its stops in a
 							trip plan. The stored value is kept (backups restore it) but not edited here. -->
 
-						<!-- Rating Field -->
-						<div class="flex flex-col">
-							<label class="field-label" for="rating">{$t('adventures.rating')}</label>
-							<div
-								class="flex items-center gap-4 p-3 bg-base-200/40 border border-base-300 rounded-lg"
-							>
-								<div class="rating">
-									<input
-										type="radio"
-										name="rating"
-										id="rating"
-										class="rating-hidden"
-										checked={Number.isNaN(location.rating)}
-									/>
-									{#each [1, 2, 3, 4, 5] as star}
+						{#if SHOW_RATINGS}
+							<!-- Rating Field -->
+							<div class="flex flex-col">
+								<label class="field-label" for="rating">{$t('adventures.rating')}</label>
+								<div
+									class="flex items-center gap-4 p-3 bg-base-200/40 border border-base-300 rounded-lg"
+								>
+									<div class="rating">
 										<input
 											type="radio"
 											name="rating"
-											class="mask mask-star-2 bg-warning"
-											onclick={() => (location.rating = star)}
-											checked={location.rating === star}
+											id="rating"
+											class="rating-hidden"
+											checked={Number.isNaN(location.rating)}
 										/>
-									{/each}
+										{#each [1, 2, 3, 4, 5] as star}
+											<input
+												type="radio"
+												name="rating"
+												class="mask mask-star-2 bg-warning"
+												onclick={() => (location.rating = star)}
+												checked={location.rating === star}
+											/>
+										{/each}
+									</div>
+									{#if !Number.isNaN(location.rating)}
+										<button
+											type="button"
+											class="btn btn-sm btn-error btn-outline gap-2"
+											onclick={() => (location.rating = NaN)}
+										>
+											<ClearIcon class="w-4 h-4" />
+											{$t('adventures.remove')}
+										</button>
+									{/if}
 								</div>
-								{#if !Number.isNaN(location.rating)}
-									<button
-										type="button"
-										class="btn btn-sm btn-error btn-outline gap-2"
-										onclick={() => (location.rating = NaN)}
-									>
-										<ClearIcon class="w-4 h-4" />
-										{$t('adventures.remove')}
-									</button>
-								{/if}
 							</div>
-						</div>
+						{/if}
 					</div>
 
 					<!-- Right Column -->

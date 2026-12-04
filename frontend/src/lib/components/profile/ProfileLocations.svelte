@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { untrack } from 'svelte';
 	import { t } from 'svelte-i18n';
 	import LocationCard from '#lib/components/cards/LocationCard.svelte';
@@ -92,7 +93,9 @@
 			<option value="recent">{$t('profile.sort_recent')}</option>
 			<option value="oldest">{$t('profile.sort_oldest')}</option>
 			<option value="name">{$t('profile.sort_name')}</option>
-			<option value="rating">{$t('profile.sort_rating')}</option>
+			{#if SHOW_RATINGS}
+				<option value="rating">{$t('profile.sort_rating')}</option>
+			{/if}
 		</select>
 	</div>
 

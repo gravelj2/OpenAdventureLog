@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { createEventDispatcher } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { t } from 'svelte-i18n';
@@ -323,7 +324,7 @@
 			</CardEndpoints>
 		{/if}
 
-		{#if transportation.rating || priceLabel || (!end && (durationLabel || distanceLabel))}
+		{#if (SHOW_RATINGS && transportation.rating) || priceLabel || (!end && (durationLabel || distanceLabel))}
 			<div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm">
 				<CardRating rating={transportation.rating} />
 				{#if priceLabel}

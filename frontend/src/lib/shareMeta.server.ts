@@ -1,3 +1,4 @@
+import { SHOW_RATINGS } from '#lib/fork.js';
 import { stripMarkdown } from './markdown.js';
 
 export { stripMarkdown };
@@ -85,7 +86,7 @@ export function buildLocationShareMeta(
 			location.location ||
 			'';
 		if (place) parts.push(place);
-		if (location.rating != null) parts.push(`Rated ${location.rating}`);
+		if (SHOW_RATINGS && location.rating != null) parts.push(`Rated ${location.rating}`);
 		if (location.tags?.length) parts.push(location.tags.slice(0, 3).join(', '));
 		description = parts.join(' · ') || location.name;
 	}

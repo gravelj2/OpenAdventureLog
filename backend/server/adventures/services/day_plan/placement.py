@@ -17,8 +17,9 @@ def place_object(collection, content_type, object_id, *, day=None, is_global=Fal
     """
     Place an object on a day, in Ideas, or trip-wide.
 
-    Locations may be placed more than once. Lodging, transport, notes, and
-    checklists have one placement; placing again moves the existing row.
+    Locations may be placed more than once, even twice on one day, but sit in Ideas once.
+    Lodging, transport, notes, and checklists have one placement; placing again moves the
+    existing row.
     Lodging and transport dates are written in the same transaction.
     """
     from adventures.models import CollectionItineraryItem
@@ -50,6 +51,14 @@ def place_object(collection, content_type, object_id, *, day=None, is_global=Fal
         span_end_index = validate_span(item_type, day.index if day else None, span_end_index, count)
 
         existing = None
+        if item_type == 'location' and day is None and not is_global:
+            # Fork: Ideas holds a place once; adding it again returns that row.
+            idea = CollectionItineraryItem.objects.filter(
+                collection=collection, content_type=content_type, object_id=object_id,
+                day__isnull=True, is_global=False,
+            ).first()
+            if idea is not None:
+                return idea, False
         if item_type != 'location':
             existing = CollectionItineraryItem.objects.filter(
                 collection=collection, content_type=content_type, object_id=object_id

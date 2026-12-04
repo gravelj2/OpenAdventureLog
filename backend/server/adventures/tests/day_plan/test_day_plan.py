@@ -307,6 +307,12 @@ class PlacementTests(DayPlanTestBase):
         idea = self.place(museum, 'location')
         self.assertEqual(idea.status_code, 201, idea.content)
         self.assertEqual(len(self.placements(self.trip, museum)), 2)
+        again = self.place(museum, 'location')
+        self.assertEqual(again.status_code, 200, again.content)
+        self.assertEqual(again.json()['id'], idea.json()['id'])
+        same_day = self.place(museum, 'location', 1)
+        self.assertEqual(same_day.status_code, 201, same_day.content)
+        self.assertEqual(len(self.placements(self.trip, museum)), 3)
 
         hotel = Lodging.objects.create(user=self.user, name='Hotel', collection=self.trip)
         self.place(hotel, 'lodging', 2)

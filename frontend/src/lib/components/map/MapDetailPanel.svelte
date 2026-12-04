@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHOW_RATINGS } from '#lib/fork.js';
 	import { run } from 'svelte/legacy';
 
 	import { createEventDispatcher } from 'svelte';
@@ -195,7 +196,9 @@
 	);
 	let rating = $derived(
 		selectionKind === 'pin'
-			? location?.rating
+			? SHOW_RATINGS
+				? location?.rating
+				: null
 			: selectionKind === 'place'
 				? place?.rating
 				: recommendation?.rating
