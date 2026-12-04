@@ -1174,7 +1174,7 @@
 		class={catalogView
 			? 'min-h-screen bg-gradient-to-b from-base-200 via-base-100 to-base-200'
 			: phoneScrollsPage
-				? 'h-[calc(100dvh-4.75rem)] overflow-y-auto lg:flex lg:min-h-0 lg:flex-col lg:overflow-visible'
+				? 'h-[calc(100dvh-4.75rem)] overflow-x-hidden overflow-y-auto lg:flex lg:min-h-0 lg:flex-col lg:overflow-visible'
 				: 'flex h-[calc(100dvh-4.75rem)] min-h-0 flex-col'}
 	>
 		<header class="relative z-[100] shrink-0 bg-base-100">
@@ -1285,6 +1285,7 @@
 						<div class="dropdown dropdown-end">
 							<button
 								type="button"
+								tabindex="0"
 								class="btn btn-outline btn-primary btn-sm btn-square tooltip tooltip-bottom"
 								data-tip={$t('collection.more')}
 								aria-label={$t('collection.more')}
@@ -1384,6 +1385,7 @@
 							<div class="dropdown dropdown-end">
 								<button
 									type="button"
+									tabindex="0"
 									class={tabButtonClass(overflowHasActive)}
 									aria-haspopup="menu"
 								>
@@ -1826,6 +1828,7 @@
 	<div class="dropdown dropdown-end">
 		<button
 			type="button"
+			tabindex="0"
 			class="btn btn-outline btn-primary btn-sm btn-square tooltip tooltip-bottom"
 			data-tip={$t('collection.add')}
 			aria-label={$t('collection.add')}
