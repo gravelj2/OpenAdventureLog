@@ -28,7 +28,7 @@ icalendar==6.1.0
 ijson==3.6.0
 tqdm==4.70.1
 overpy==0.7
-publicsuffix2==2.20191221
+publicsuffixlist==1.1.2.20261204
 geopy==2.5.0
 psutil==6.1.1
 geojson==3.3.0

@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from os import getenv
 from pathlib import Path
 from urllib.parse import urlparse
-from publicsuffix2 import get_sld
+from main.cookie_domain import cookie_domain
 
 # ---------------------------------------------------------------------------
 # Environment & Paths
@@ -236,18 +236,9 @@ SESSION_COOKIE_NAME = 'sessionid'
 SESSION_COOKIE_SECURE = FRONTEND_URL.startswith('https')
 CSRF_COOKIE_SECURE = FRONTEND_URL.startswith('https')
 
-# Dynamically determine cookie domain to support subdomains while avoiding IPs
-hostname = urlparse(FRONTEND_URL).hostname
-is_ip_address = hostname.replace('.', '').isdigit()
-is_single_label = '.' not in hostname  # single-label hostnames (e.g., "localhost")
-
-if is_ip_address or is_single_label:
-    SESSION_COOKIE_DOMAIN = None
-    CSRF_COOKIE_DOMAIN = None
-else:
-    cookie_domain = get_sld(hostname)
-    SESSION_COOKIE_DOMAIN = f".{cookie_domain}" if cookie_domain else hostname
-    CSRF_COOKIE_DOMAIN = SESSION_COOKIE_DOMAIN
+# Cookies go on the parent domain so subdomains share them; none for IPs and single labels.
+SESSION_COOKIE_DOMAIN = cookie_domain(urlparse(FRONTEND_URL).hostname)
+CSRF_COOKIE_DOMAIN = SESSION_COOKIE_DOMAIN
 
 
 # ---------------------------------------------------------------------------
